@@ -110,6 +110,47 @@
 	}
 
 	/**
+	 * Whether a settings entry has a name and an address.
+	 *
+	 * @param {*} entry The entry.
+	 * @return {boolean} True when it has both.
+	 */
+	function hasNameAndHref(entry) {
+		return (
+			!!entry
+			&& typeof entry.name === 'string'
+			&& entry.name.trim() !== ''
+			&& typeof entry.href === 'string'
+			&& entry.href !== ''
+		)
+	}
+
+	/**
+	 * Whether a route shares a three-part section with the page.
+	 *
+	 * @param {string} section The page's first three path parts.
+	 * @param {string} route An entry's route.
+	 * @return {boolean} True when it has the same first three parts.
+	 */
+	function sharesSection(section, route) {
+		return (
+			section.split('/').length === 3
+			&& route.split('/').slice(0, 3).join('/') === section
+		)
+	}
+
+	/**
+	 * Whether a route is the page or one of its parents.
+	 *
+	 * @param {string} page The page's route.
+	 * @param {string} route An entry's route.
+	 * @return {boolean} True when the route covers the page.
+	 */
+	function coversPage(page, route) {
+		return page === route || page.indexOf(route + '/') === 0
+	}
+
+	/**
 	 * The settings entry the page belongs to when Nextcloud marks none active. Nextcloud 34 marks
 	 * the Apps entry active but not Personal or Administration settings, so their pages would name no
 	 * section. The entry whose href is the longest prefix of the page path wins; else the entry that
@@ -121,11 +162,10 @@
 	 * @spec openspec/specs/workplace-header-brand/spec.md#requirement-every-app-gets-the-brand-block-in-the-workplace-bar-req-tqwh-001
 	 */
 	function routeEntry(entries, pathname) {
-		if (
-			entries === null
-			|| typeof entries !== 'object'
-			|| typeof pathname !== 'string'
-		) {
+		if (entries === null || typeof entries !== 'object') {
+			return null
+		}
+		if (typeof pathname !== 'string') {
 			return null
 		}
 		var page = routeOf(pathname)
@@ -135,35 +175,40 @@
 		var sibling = null
 		Object.keys(entries).forEach(function (key) {
 			var entry = entries[key]
-			if (
-				!entry
-				|| typeof entry.name !== 'string'
-				|| entry.name.trim() === ''
-				|| typeof entry.href !== 'string'
-				|| entry.href === ''
-			) {
-				return
-			}
-			var route = routeOf(entry.href)
+			var route = hasNameAndHref(entry) ? routeOf(entry.href) : ''
 			if (route === '') {
 				return
 			}
-			if (
-				(page === route || page.indexOf(route + '/') === 0)
-				&& route.length > bestLength
-			) {
+			if (coversPage(page, route) && route.length > bestLength) {
 				best = entry
 				bestLength = route.length
 			}
-			if (
-				sibling === null
-				&& section.split('/').length === 3
-				&& route.split('/').slice(0, 3).join('/') === section
-			) {
+			if (sibling === null && sharesSection(section, route)) {
 				sibling = entry
 			}
 		})
 		return best || sibling
+	}
+
+	/**
+	 * The brand record: the capabilities' emblem, organisation name and slogan, and the open entry.
+	 *
+	 * @param {object|null} open The open entry, or null.
+	 * @param {object|null} openApp The open app's entry, or null.
+	 * @return {object} The brand.
+	 */
+	function brandOf(open, openApp) {
+		var capabilities = readState('core', 'capabilities', {}) || {}
+		var logos = (capabilities.nldesign && capabilities.nldesign.logos) || {}
+		var theming = capabilities.theming || {}
+		return {
+			emblem: typeof logos.emblem === 'string' ? logos.emblem : '',
+			caption: typeof theming.name === 'string' ? theming.name.trim() : '',
+			slogan: typeof theming.slogan === 'string' ? theming.slogan.trim() : '',
+			name: open !== null ? open.name.trim() : '',
+			href: open !== null && typeof open.href === 'string' ? open.href : '',
+			appId: openApp !== null ? openApp.id : '',
+		}
 	}
 
 	/**
@@ -182,25 +227,34 @@
 			|| activeEntry(settings)
 			|| routeEntry(settings, window.location ? window.location.pathname : '')
 
-		var capabilities = readState('core', 'capabilities', {}) || {}
-		var logos = (capabilities.nldesign && capabilities.nldesign.logos) || {}
-		var theming = capabilities.theming || {}
-		var brand = {
-			emblem: typeof logos.emblem === 'string' ? logos.emblem : '',
-			caption: typeof theming.name === 'string' ? theming.name.trim() : '',
-			slogan: typeof theming.slogan === 'string' ? theming.slogan.trim() : '',
-			name: open !== null ? open.name.trim() : '',
-			href: open !== null && typeof open.href === 'string' ? open.href : '',
-			appId: openApp !== null ? openApp.id : '',
-		}
+		var brand = brandOf(open, openApp)
 		if (brand.emblem === '' && brand.caption === '' && brand.name === '') {
 			return null
 		}
-		if (brand.href === '') {
-			brand.href =
-				(window.OC && typeof OC.webroot === 'string' ? OC.webroot : '') + '/'
-		}
+		brand.href = brand.href || webrootHref()
 		return brand
+	}
+
+	/**
+	 * Take the block out of the bar, when it is in it, and drop the marker.
+	 *
+	 * @param {HTMLElement} header The bar.
+	 * @param {HTMLElement} host The block.
+	 */
+	function detachBrand(header, host) {
+		if (host.parentNode !== null) {
+			host.parentNode.removeChild(host)
+		}
+		header.removeAttribute(BRAND_ATTR)
+	}
+
+	/**
+	 * The address of the site's root, for a brand whose entry has none.
+	 *
+	 * @return {string} The web root and a slash.
+	 */
+	function webrootHref() {
+		return (window.OC && typeof OC.webroot === 'string' ? OC.webroot : '') + '/'
 	}
 
 	/**
@@ -229,24 +283,40 @@
 		if (typeof appId !== 'string' || appId === '') {
 			return ''
 		}
-		var menu = readState('thematiq', 'app-menu', null)
+		var apps = menuApps(readState('thematiq', 'app-menu', null))
+		var found = apps.filter(function (app) {
+			return hasMenuTitle(app, appId)
+		})
+		return found.length > 0 ? found[0].title.trim() : ''
+	}
+
+	/**
+	 * Whether a menu entry is the app and gives it a title.
+	 *
+	 * @param {*} app The menu entry.
+	 * @param {string} appId The open app's id.
+	 * @return {boolean} True when it is the app and has a non-empty title.
+	 */
+	function hasMenuTitle(app, appId) {
+		return (
+			!!app
+			&& app.id === appId
+			&& typeof app.title === 'string'
+			&& app.title.trim() !== ''
+		)
+	}
+
+	/**
+	 * The apps of every group of the apps menu, in order.
+	 *
+	 * @param {*} menu The `app-menu` state.
+	 * @return {Array<object>} The apps.
+	 */
+	function menuApps(menu) {
 		var groups = menu && Array.isArray(menu.groups) ? menu.groups : []
-		for (var i = 0; i < groups.length; i++) {
-			var apps =
-				groups[i] && Array.isArray(groups[i].apps) ? groups[i].apps : []
-			for (var j = 0; j < apps.length; j++) {
-				var app = apps[j]
-				if (
-					app
-					&& app.id === appId
-					&& typeof app.title === 'string'
-					&& app.title.trim() !== ''
-				) {
-					return app.title.trim()
-				}
-			}
-		}
-		return ''
+		return groups.reduce(function (all, group) {
+			return all.concat(group && Array.isArray(group.apps) ? group.apps : [])
+		}, [])
 	}
 
 	/**
@@ -263,15 +333,23 @@
 		}
 		var menu = readState('thematiq', 'app-menu', null)
 		var titles = menu && menu.appTitles
-		if (
-			titles === null
-			|| typeof titles !== 'object'
-			|| !Object.prototype.hasOwnProperty.call(titles, appId)
-			|| typeof titles[appId] !== 'string'
-		) {
-			return ''
-		}
-		return titles[appId].trim()
+		return hasTitle(titles, appId) ? titles[appId].trim() : ''
+	}
+
+	/**
+	 * Whether the `appTitles` map gives an app a name.
+	 *
+	 * @param {*} titles The map.
+	 * @param {string} appId The app's id.
+	 * @return {boolean} True when it holds a string for the app.
+	 */
+	function hasTitle(titles, appId) {
+		return (
+			titles !== null
+			&& typeof titles === 'object'
+			&& Object.prototype.hasOwnProperty.call(titles, appId)
+			&& typeof titles[appId] === 'string'
+		)
 	}
 
 	/**
@@ -306,10 +384,7 @@
 		if (text === null) {
 			return
 		}
-		var wanted =
-			(fromMenu ? pageName() || menuTitle(brand.appId) : '')
-			|| setTitle(brand.appId)
-			|| brand.name
+		var wanted = wantedName(brand, fromMenu)
 		var name = text.querySelector('.thematiq-brand__name')
 		if (wanted === '') {
 			if (name !== null) {
@@ -317,14 +392,38 @@
 			}
 			return
 		}
-		if (name === null) {
-			name = document.createElement('strong')
-			name.className = 'thematiq-brand__name'
-			text.appendChild(name)
-		}
+		name = name || appendNameElement(text)
 		if (name.textContent !== wanted) {
 			name.textContent = wanted
 		}
+	}
+
+	/**
+	 * The name to show: the page's own or the menu's when the sheets ask for it, else the set's, else the entry's.
+	 *
+	 * @param {{name: string, appId: string}} brand The brand.
+	 * @param {boolean} fromMenu Whether the sheets ask for the menu's title.
+	 * @return {string} The name, or ''.
+	 */
+	function wantedName(brand, fromMenu) {
+		return (
+			(fromMenu ? pageName() || menuTitle(brand.appId) : '')
+			|| setTitle(brand.appId)
+			|| brand.name
+		)
+	}
+
+	/**
+	 * Add the name element to the brand text.
+	 *
+	 * @param {HTMLElement} text The brand text element.
+	 * @return {HTMLElement} The new name element.
+	 */
+	function appendNameElement(text) {
+		var name = document.createElement('strong')
+		name.className = 'thematiq-brand__name'
+		text.appendChild(name)
+		return name
 	}
 
 	/**
@@ -335,45 +434,79 @@
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
 	function buildBrand(brand) {
-		var host = document.createElement('div')
-		host.className = HOST_CLASS
-
-		var link = document.createElement('a')
-		link.className = 'thematiq-brand'
+		var host = makeElement('div', HOST_CLASS)
+		var link = makeElement('a', 'thematiq-brand')
 		link.href = brand.href
-
 		if (brand.emblem !== '') {
-			// Decorative beside the name: the name already says whose app it is.
-			var emblem = document.createElement('img')
-			emblem.className = 'thematiq-brand__emblem'
-			emblem.src = brand.emblem
-			emblem.alt = ''
-			link.appendChild(emblem)
+			link.appendChild(emblemImage(brand.emblem))
 		}
-
-		var text = document.createElement('span')
-		text.className = 'thematiq-brand__text'
-		if (brand.caption !== '') {
-			var caption = document.createElement('span')
-			caption.className = 'thematiq-brand__caption'
-			caption.textContent = brand.caption
-			text.appendChild(caption)
-		}
-		if (brand.name !== '') {
-			var name = document.createElement('strong')
-			name.className = 'thematiq-brand__name'
-			name.textContent = brand.name
-			text.appendChild(name)
-		}
-		link.appendChild(text)
+		link.appendChild(brandText(brand))
 		host.appendChild(link)
 
-		var divider = document.createElement('span')
-		divider.className = 'thematiq-brand__divider'
+		var divider = makeElement('span', 'thematiq-brand__divider')
 		divider.setAttribute('aria-hidden', 'true')
 		host.appendChild(divider)
 
 		return host
+	}
+
+	/**
+	 * The nodes a mutation record added and removed.
+	 *
+	 * @param {MutationRecord} record The record.
+	 * @return {Array<Node>} The added nodes, then the removed ones.
+	 */
+	function changedNodes(record) {
+		return Array.prototype.slice
+			.call(record.addedNodes)
+			.concat(Array.prototype.slice.call(record.removedNodes))
+	}
+
+	/**
+	 * An element with a class.
+	 *
+	 * @param {string} tag The tag name.
+	 * @param {string} className The class.
+	 * @return {HTMLElement} The element.
+	 */
+	function makeElement(tag, className) {
+		var element = document.createElement(tag)
+		element.className = className
+		return element
+	}
+
+	/**
+	 * The emblem beside the name. Decorative: the name already says whose app it is.
+	 *
+	 * @param {string} src The emblem's address.
+	 * @return {HTMLElement} The image.
+	 */
+	function emblemImage(src) {
+		var emblem = makeElement('img', 'thematiq-brand__emblem')
+		emblem.src = src
+		emblem.alt = ''
+		return emblem
+	}
+
+	/**
+	 * The text of the block: the organisation and the name, when there are any.
+	 *
+	 * @param {{caption: string, name: string}} brand The brand.
+	 * @return {HTMLElement} The text element.
+	 */
+	function brandText(brand) {
+		var text = makeElement('span', 'thematiq-brand__text')
+		if (brand.caption !== '') {
+			var caption = makeElement('span', 'thematiq-brand__caption')
+			caption.textContent = brand.caption
+			text.appendChild(caption)
+		}
+		if (brand.name !== '') {
+			var name = makeElement('strong', 'thematiq-brand__name')
+			name.textContent = brand.name
+			text.appendChild(name)
+		}
+		return text
 	}
 
 	/**
@@ -451,10 +584,7 @@
 		var fromMenu = false
 		var sync = function () {
 			if (document.querySelector(OWN_BRAND) !== null) {
-				if (host.parentNode !== null) {
-					host.parentNode.removeChild(host)
-				}
-				header.removeAttribute(BRAND_ATTR)
+				detachBrand(header, host)
 				return
 			}
 			if (header.firstChild !== host) {
@@ -471,8 +601,7 @@
 				}
 			}
 			if (!sheetStylesBlock) {
-				header.removeChild(host)
-				header.removeAttribute(BRAND_ATTR)
+				detachBrand(header, host)
 				return
 			}
 			applyName(host, brand, fromMenu)
@@ -493,21 +622,12 @@
 			)
 		}
 		var relevant = function (records) {
-			for (var i = 0; i < records.length; i++) {
-				var record = records[i]
-				if (record.target === header) {
-					return true
-				}
-				var nodes = Array.prototype.slice
-					.call(record.addedNodes)
-					.concat(Array.prototype.slice.call(record.removedNodes))
-				for (var j = 0; j < nodes.length; j++) {
-					if (concernsBrand(nodes[j])) {
-						return true
-					}
-				}
-			}
-			return false
+			return records.some(function (record) {
+				return (
+					record.target === header
+					|| changedNodes(record).some(concernsBrand)
+				)
+			})
 		}
 
 		sync()
