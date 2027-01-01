@@ -1347,11 +1347,10 @@ html {
 	--lp-title-summary-size: 16px;
 }
 
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__date {
-	font-size: 14px;
-	color: var(--frankendesk-workplace-subtle) !important;
+body {
+	--thematiq-title-band-text: 1;
+	--thematiq-title-band-date-color: var(--frankendesk-workplace-subtle);
+	--thematiq-title-band-summary-color: var(--frankendesk-workplace-text);
 }
 
 #app-content-vue
@@ -1361,13 +1360,6 @@ html {
 	line-height: 1.25 !important;
 	letter-spacing: 0 !important;
 	color: var(--frankendesk-workplace-ink) !important;
-}
-
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__summary {
-	font-weight: 400;
-	color: var(--frankendesk-workplace-text) !important;
 }
 
 /* The status pills in a card's record list (board LpToday's "Mijn zaken": .f
