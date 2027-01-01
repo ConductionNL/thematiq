@@ -131,25 +131,14 @@
 	 * @return {Object<string,string>} name => value.
 	 */
 	function parseDeclarations(content) {
-		var parsed = {}
-		var buffer = ''
-		var depth = 0
-		var quote = null
+		var state = { parsed: {}, buffer: '', depth: 0, quote: null }
 		var i
 
 		for (i = 0; i < content.length; i++) {
 			var char = content.charAt(i)
 
-			if (quote !== null) {
-				buffer += char
-				if (char === '\\' && i + 1 < content.length) {
-					buffer += content.charAt(i + 1)
-					i++
-					continue
-				}
-				if (char === quote) {
-					quote = null
-				}
+			if (state.quote !== null) {
+				i = scanQuoted(state, content, i)
 				continue
 			}
 
@@ -162,39 +151,60 @@
 				continue
 			}
 
-			if (char === '"' || char === "'") {
-				quote = char
-				buffer += char
-				continue
-			}
-
-			if (char === '(') {
-				depth++
-				buffer += char
-				continue
-			}
-
-			if (char === ')') {
-				depth = Math.max(0, depth - 1)
-				buffer += char
-				continue
-			}
-
-			if ((char === ';' && depth === 0) || char === '}') {
-				collectDeclaration(buffer, parsed)
-				buffer = ''
-				if (char === '}') {
-					depth = 0
-				}
-				continue
-			}
-
-			buffer += char
+			scanChar(state, char)
 		}
 
-		collectDeclaration(buffer, parsed)
+		collectDeclaration(state.buffer, state.parsed)
 
-		return parsed
+		return state.parsed
+	}
+
+	/**
+	 * Take one character inside a string into the buffer, with the escaped
+	 * character after a backslash, and close the string on its quote.
+	 *
+	 * @param {object} state The scanner state, mutated.
+	 * @param {string} content Raw CSS.
+	 * @param {number} i Index of the character.
+	 * @return {number} Index of the last character consumed.
+	 */
+	function scanQuoted(state, content, i) {
+		var char = content.charAt(i)
+		state.buffer += char
+		if (char === '\\' && i + 1 < content.length) {
+			state.buffer += content.charAt(i + 1)
+			return i + 1
+		}
+		if (char === state.quote) {
+			state.quote = null
+		}
+		return i
+	}
+
+	/**
+	 * Take one character outside strings and comments: open a string, track
+	 * paren depth, and end a declaration on `;` at depth 0 or on `}`.
+	 *
+	 * @param {object} state The scanner state, mutated.
+	 * @param {string} char The character.
+	 * @return {void}
+	 */
+	function scanChar(state, char) {
+		if (char === '"' || char === "'") {
+			state.quote = char
+		} else if (char === ')') {
+			state.depth = Math.max(0, state.depth - 1)
+		} else if (char === '(') {
+			state.depth++
+		} else if ((char === ';' && state.depth === 0) || char === '}') {
+			collectDeclaration(state.buffer, state.parsed)
+			state.buffer = ''
+			if (char === '}') {
+				state.depth = 0
+			}
+			return
+		}
+		state.buffer += char
 	}
 
 	/**
