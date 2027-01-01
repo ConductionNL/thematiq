@@ -495,6 +495,67 @@ html {
 :root body:not(#body-login) {
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-footer-fixed: 1;
+	/* The apps button: a cool grey ground, darker while hovered or open, and a
+	   lintblauw ring while open; shared rules in component-scopes.css. */
+	--thematiq-app-menu-waffle-ground: 1;
+	--thematiq-app-menu-waffle-ground-color: var(
+		--rijkshuisstijl-color-cool-grey-100
+	);
+	--thematiq-app-menu-waffle-hover: 1;
+	--thematiq-app-menu-waffle-hover-color: var(
+		--rijkshuisstijl-color-cool-grey-200
+	);
+	--thematiq-app-menu-waffle-open: 1;
+	--thematiq-app-menu-waffle-open-color: var(--rijkshuisstijl-color-cool-grey-200);
+	--thematiq-app-menu-waffle-ring: 1;
+	--thematiq-app-menu-waffle-ring-color: var(--nldesign-color-primary);
+	/* The menu panel and its cards: shared rules in app-menu.css, tokens here
+	   on the body so the dark scheme's values apply. */
+	--thematiq-app-menu-width: 800px;
+	--thematiq-app-menu-padding: 20px 22px 18px;
+	--thematiq-app-menu-grid-gap: 10px;
+	--thematiq-app-menu-glyph-size: 28px;
+	--thematiq-app-menu-border-color: var(--rijkshuisstijl-color-cool-grey-300);
+	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-title-margin: 0;
+	--thematiq-app-menu-title-color: var(--nldesign-color-primary);
+	--thematiq-app-menu-title-size: 24px;
+	--thematiq-app-menu-title-line-height: 1.25;
+	--thematiq-app-menu-title-row-end: 8px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-align: center;
+	--thematiq-app-menu-section-margin-start: 8px;
+	--thematiq-app-menu-section-margin-end: 0;
+	--thematiq-app-menu-section-ink: var(--rijkshuisstijl-color-cool-grey-700);
+	--thematiq-app-menu-section-size: 14px;
+	--thematiq-app-menu-section-line: 1;
+	--thematiq-app-menu-section-line-ink: var(--rijkshuisstijl-color-cool-grey-300);
+	--thematiq-app-menu-note-ink: var(--rijkshuisstijl-color-cool-grey-700);
+	--thematiq-app-menu-note-size: 14px;
+	--thematiq-app-menu-note-leading: normal;
+	--thematiq-app-menu-count-size: 16px;
+	--thematiq-app-menu-shadow: 0 12px 32px
+		color-mix(
+			in srgb,
+			var(--rijkshuisstijl-color-cool-grey-900) 18%,
+			transparent
+		);
+	--thematiq-app-menu-card-fixed: 1;
+	--thematiq-app-menu-card-line: var(--rijkshuisstijl-color-cool-grey-300);
+	--thematiq-app-menu-card-ground: var(--color-main-background);
+	--thematiq-app-menu-card-hover-ground: var(--nldesign-color-primary-light);
+	--thematiq-app-menu-card-active-line: var(--nldesign-color-primary);
+	--thematiq-app-menu-card-active-ground: var(--nldesign-color-primary-light);
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 6px;
+	--thematiq-app-menu-tile-min-height: 0;
+	--thematiq-app-menu-tile-padding: 16px 10px 14px;
+	--thematiq-app-menu-tile-radius: 0;
+	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 	--thematiq-app-menu-footer-gap: 8px;
 	--thematiq-app-menu-footer-pad: 14px;
 	--thematiq-app-menu-footer-rule: var(--rijkshuisstijl-color-cool-grey-300);
@@ -575,22 +636,6 @@ html {
 	height: 40px !important;
 	min-height: 40px !important;
 	border-radius: 0 !important;
-	background-color: var(--rijkshuisstijl-color-cool-grey-100) !important;
-}
-
-:root body:not(#body-login) #header .app-menu__waffle.button-vue:hover,
-:root
-	body:not(#body-login)
-	#header
-	.app-menu__waffle.button-vue[aria-expanded='true'] {
-	background-color: var(--rijkshuisstijl-color-cool-grey-200) !important;
-}
-
-:root
-	body:not(#body-login)
-	#header
-	.app-menu__waffle.button-vue[aria-expanded='true'] {
-	box-shadow: inset 0 0 0 2px var(--nldesign-color-primary);
 }
 
 /* The pins keep their width, as the board's nav (flex: none): shrunk, the
@@ -767,73 +812,11 @@ html {
    bold capitals with a rule to the note; the footer's settings link and
    count. The words, the purposes and the icons are menu config (the ministry
    seed sets them); this block draws them. */
-:root body:not(#body-login) .app-menu__popover-base {
-	--thematiq-app-menu-width: 800px;
-	--thematiq-app-menu-padding: 20px 22px 18px;
-	--thematiq-app-menu-grid-gap: 10px;
-	--thematiq-app-menu-glyph-size: 28px;
-	--thematiq-app-menu-border-color: var(--rijkshuisstijl-color-cool-grey-300);
-	--thematiq-app-menu-radius: 0;
-	--thematiq-app-menu-title-margin: 0;
-	--thematiq-app-menu-title-color: var(--nldesign-color-primary);
-	--thematiq-app-menu-title-size: 24px;
-	--thematiq-app-menu-title-line-height: 1.25;
-	--thematiq-app-menu-title-row-end: 8px;
-	--thematiq-app-menu-section-fixed: 1;
-	--thematiq-app-menu-section-align: center;
-	--thematiq-app-menu-section-margin-start: 8px;
-	--thematiq-app-menu-section-margin-end: 0;
-	--thematiq-app-menu-section-ink: var(--rijkshuisstijl-color-cool-grey-700);
-	--thematiq-app-menu-section-size: 14px;
-	--thematiq-app-menu-section-line: 1;
-	--thematiq-app-menu-section-line-ink: var(--rijkshuisstijl-color-cool-grey-300);
-	--thematiq-app-menu-note-ink: var(--rijkshuisstijl-color-cool-grey-700);
-	--thematiq-app-menu-note-size: 14px;
-	--thematiq-app-menu-note-leading: normal;
-	--thematiq-app-menu-count-size: 16px;
-	--thematiq-app-menu-shadow: 0 12px 32px
-		color-mix(
-			in srgb,
-			var(--rijkshuisstijl-color-cool-grey-900) 18%,
-			transparent
-		);
-}
-
 :root
 	body:not(#x):not(#y)
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu] {
 	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-}
-
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item {
-	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
-	--thematiq-app-menu-tile-display: flex;
-	--thematiq-app-menu-tile-direction: column;
-	--thematiq-app-menu-tile-align: center;
-	--thematiq-app-menu-tile-justify: flex-start;
-	--thematiq-app-menu-tile-gap: 6px;
-	--thematiq-app-menu-tile-min-height: 0;
-	--thematiq-app-menu-tile-padding: 16px 10px 14px;
-	--thematiq-app-menu-tile-radius: 0;
-	--thematiq-app-menu-tile-text-align: center;
-	--thematiq-app-menu-tile-text-self: center;
-
-	/* Brand: the card's line and ground. */
-	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300);
-	background: var(--color-main-background);
-}
-
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:hover {
-	background: var(--nldesign-color-primary-light);
 }
 
 :root
@@ -901,15 +884,6 @@ html {
 	.thematiq-app-menu__description {
 	color: var(--rijkshuisstijl-color-cool-grey-700);
 	font-size: 14px;
-}
-
-:root
-	body:not(#x):not(#y)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item.app-item--active {
-	border-color: var(--nldesign-color-primary);
-	background: var(--nldesign-color-primary-light);
 }
 
 :root

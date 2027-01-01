@@ -712,6 +712,63 @@
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-app-menu-entry-fixed: 1;
+	/* The menu panel, its cards and its entries: shared rules in app-menu.css,
+	   tokens here on the body so the dark scheme's values apply. */
+	--thematiq-app-menu-width: 760px;
+	--thematiq-app-menu-padding: 20px 24px 18px;
+	--thematiq-app-menu-glyph-size: 26px;
+	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
+	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-title-margin: 0;
+	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
+	--thematiq-app-menu-title-size: 18px;
+	--thematiq-app-menu-title-row-end: 6px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-margin-start: 6px;
+	--thematiq-app-menu-section-pad: 18px;
+	--thematiq-app-menu-section-band: var(--frankendesk-workplace-band) top / 100%
+		var(--frankendesk-workplace-band-height) no-repeat;
+	--thematiq-app-menu-section-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-section-size: 12px;
+	--thematiq-app-menu-section-tracking: 0.04em;
+	--thematiq-app-menu-note-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-count-size: 14px;
+	--thematiq-app-menu-shadow:
+		0 8px 24px
+			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
+		0 2px 6px
+			color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
+	--thematiq-app-menu-card-fixed: 1;
+	--thematiq-app-menu-card-line: var(--frankendesk-workplace-line);
+	--thematiq-app-menu-card-ground: var(--frankendesk-workplace-card);
+	--thematiq-app-menu-card-hover-line: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-card-active-line: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-card-active-ground: var(--frankendesk-workplace-active);
+	--thematiq-app-menu-entry-tokens: 1;
+	--thematiq-app-menu-entry-square: 1;
+	--thematiq-app-menu-entry-box: border-box;
+	--thematiq-app-menu-entry-size: 44px;
+	--thematiq-app-menu-entry-margin: 0;
+	--thematiq-app-menu-entry-ground: var(--frankendesk-workplace-soft);
+	--thematiq-app-menu-entry-ink: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-entry-svg-size: 26px;
+	--thematiq-app-menu-entry-label-ink: var(--frankendesk-workplace-ink);
+	--thematiq-app-menu-entry-note-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-entry-note-wrap: normal;
+	--thematiq-app-menu-entry-active-ground: var(--frankendesk-workplace-card);
+	--thematiq-app-menu-entry-active-ink: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-entry-external-ground: var(--frankendesk-workplace-hover);
+	--thematiq-app-menu-entry-external-ink: var(--frankendesk-workplace-text);
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 6px;
+	--thematiq-app-menu-tile-min-height: 0;
+	--thematiq-app-menu-tile-padding: 14px 10px 12px;
+	--thematiq-app-menu-tile-radius: 0;
+	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 6px;
 	--thematiq-app-menu-footer-pad: 12px;
@@ -2313,123 +2370,6 @@ body {
    is a set token, so the dark scheme follows. Only this set loads the file:
    kvk, zuiddrecht and every other set keep their menu.
    ================================================================ */
-:root body:not(#body-login) .app-menu__popover-base {
-	--thematiq-app-menu-width: 760px;
-	--thematiq-app-menu-padding: 20px 24px 18px;
-	--thematiq-app-menu-glyph-size: 26px;
-	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
-	--thematiq-app-menu-radius: 0;
-	--thematiq-app-menu-title-margin: 0;
-	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
-	--thematiq-app-menu-title-size: 18px;
-	--thematiq-app-menu-title-row-end: 6px;
-	--thematiq-app-menu-section-fixed: 1;
-	--thematiq-app-menu-section-margin-start: 6px;
-	--thematiq-app-menu-section-pad: 18px;
-	--thematiq-app-menu-section-band: var(--frankendesk-workplace-band) top / 100%
-		var(--frankendesk-workplace-band-height) no-repeat;
-	--thematiq-app-menu-section-ink: var(--frankendesk-workplace-muted);
-	--thematiq-app-menu-section-size: 12px;
-	--thematiq-app-menu-section-tracking: 0.04em;
-	--thematiq-app-menu-note-ink: var(--frankendesk-workplace-muted);
-	--thematiq-app-menu-count-size: 14px;
-	--thematiq-app-menu-shadow:
-		0 8px 24px
-			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
-		0 2px 6px
-			color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item {
-	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
-	--thematiq-app-menu-tile-display: flex;
-	--thematiq-app-menu-tile-direction: column;
-	--thematiq-app-menu-tile-align: center;
-	--thematiq-app-menu-tile-justify: flex-start;
-	--thematiq-app-menu-tile-gap: 6px;
-	--thematiq-app-menu-tile-min-height: 0;
-	--thematiq-app-menu-tile-padding: 14px 10px 12px;
-	--thematiq-app-menu-tile-radius: 0;
-	--thematiq-app-menu-tile-text-align: center;
-	--thematiq-app-menu-tile-text-self: center;
-
-	/* Brand: the card's line and ground. */
-	border: 1px solid var(--frankendesk-workplace-line);
-	background: var(--frankendesk-workplace-card);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:hover {
-	border-color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__circle {
-	box-sizing: border-box;
-	width: 44px;
-	height: 44px;
-	margin: 0;
-	border-radius: 0;
-	background: var(--frankendesk-workplace-soft);
-	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__circle
-	svg {
-	width: 26px;
-	height: 26px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__label {
-	color: var(--frankendesk-workplace-ink);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.thematiq-app-menu__description {
-	color: var(--frankendesk-workplace-muted);
-	white-space: normal;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item.app-item--active {
-	border-color: var(--frankendesk-workplace-link);
-	background: var(--frankendesk-workplace-active);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__circle,
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
@@ -2448,16 +2388,6 @@ body {
 	.app-item__circle {
 	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.thematiq-app-menu__external
-	.app-item__circle {
-	background: var(--frankendesk-workplace-hover);
-	color: var(--frankendesk-workplace-text);
 }
 
 /* An external entry's name in the ink like every other tile (board AppMenu);

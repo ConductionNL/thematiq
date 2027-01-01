@@ -33,7 +33,7 @@ function bodies(css, end) {
 }
 
 const GLYPH = /\.app-item__circle::before\s*$/
-const PANEL = /\.app-menu__popover-base\s*$/
+const PANEL = /:root body:not\(#body-login\)$/
 const SIZES = {
 	'frankendesk.css': '26px',
 	'kvk.css': '28px',
