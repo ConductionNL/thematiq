@@ -157,7 +157,7 @@
 					{
 						"id": "pin",
 						"title": "Pin an app to the top bar",
-						"body": "Drag an app from the menu to the top bar and drop it on the dashed slot. It is then always one click away. Drag a pinned app off the bar to unpin it. You can pin five.",
+						"body": "Drag an app from the menu to the top bar and drop it on the dashed slot. It is then always one click away. Drag a pinned app off the bar to unpin it. You can pin six.",
 						"keys": [
 							{
 								"key": "Alt"

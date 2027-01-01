@@ -8,11 +8,11 @@ Each group is one story (one PR from fresh `main`). Order: 1, 2, 3, then 4 (wait
 - [ ] Vitest: pin `integration_openproject` linking to `https://openproject.example.org`, save sends `integration_openproject`, a reload draws the pin; the saved order keeps its key when another app is added
 
 ## 2. Six pins, and the full bar on screen
-- [ ] `AppMenuPins::MAX`, `AppMenuSettings::MAX_PINNED`, `PINS_MAX` (`js/app-menu.js`), `MAX_PINNED` (`js/dialogs/menu-settings-dialog.js`) to 6
-- [ ] Pin bar `full()` and `fullText()`; while dragging over a full bar: no slot, chip with `fullText()`; Alt+P uses `full()`
-- [ ] l10n: "You can pin up to {max} apps." exists; check nl "Je kunt maximaal {max} apps vastzetten."
-- [ ] Walkthrough copy of step `pin` in `openspec/specs/apps-menu-walkthrough/spec.md` and its l10n strings: "at most five" becomes "at most six" (en and nl)
-- [ ] PHPUnit: AppMenuPinsTest (six kept), AppMenuPolicyTest::testSixPinsInTotal, AppMenuSettingsTest, AppMenuValueRulesTest; Vitest: the chip on a full bar, menuSettingsDialog six
+- [x] `AppMenuPins::MAX`, `AppMenuSettings::MAX_PINNED`, `PINS_MAX` (`js/app-menu.js`), `MAX_PINNED` (`js/dialogs/menu-settings-dialog.js`) to 6
+- [x] Pin bar `full()` and `fullText()`; while dragging over a full bar: no slot, chip with `fullText()`; Alt+P uses `full()`
+- [x] l10n: "You can pin up to {max} apps." exists; check nl "Je kunt maximaal {max} apps vastzetten."
+- [x] Walkthrough copy of step `pin` in `openspec/specs/apps-menu-walkthrough/spec.md` and its l10n strings: "at most five" becomes "at most six" (en and nl)
+- [x] PHPUnit: AppMenuPinsTest (six kept), AppMenuPolicyTest::testSixPinsInTotal, AppMenuSettingsTest, AppMenuValueRulesTest; Vitest: the chip on a full bar, menuSettingsDialog six
 
 ## 3. Drag a pin along the bar
 - [ ] Pin drags use `bar.over()`; `place(el, x)` while dragging over the bar; `reorder(key)` on release over the bar; unpin off the bar; cancel re-renders
