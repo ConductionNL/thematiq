@@ -86,6 +86,22 @@
 	}
 
 	/**
+	 * Draw an icon as a line: unfilled, with round joins and ends.
+	 *
+	 * @param {SVGElement} svg The icon.
+	 * @param {number} [width] The line's width, 1.75 by default.
+	 */
+	function strokeIcon(svg, width) {
+		// Named, so the header's solid-fill rule leaves the line unfilled.
+		svg.setAttribute('class', 'thematiq-icon-line')
+		svg.setAttribute('fill', 'none')
+		svg.setAttribute('stroke', 'currentColor')
+		svg.setAttribute('stroke-width', String(width || 1.75))
+		svg.setAttribute('stroke-linejoin', 'round')
+		svg.setAttribute('stroke-linecap', 'round')
+	}
+
+	/**
 	 * An icon: a filled path, or the board's stroked plus.
 	 *
 	 * @param {string} d The path data.
@@ -102,20 +118,24 @@
 		svg.setAttribute('height', String(size))
 		svg.setAttribute('aria-hidden', 'true')
 		if (stroked) {
-			// Named, so the header's solid-fill rule leaves the line unfilled.
-			svg.setAttribute('class', 'thematiq-icon-line')
-			svg.setAttribute('fill', 'none')
-			svg.setAttribute('stroke', 'currentColor')
-			svg.setAttribute('stroke-width', String(width || 1.75))
-			svg.setAttribute('stroke-linejoin', 'round')
-			svg.setAttribute('stroke-linecap', 'round')
+			strokeIcon(svg, width)
 		} else {
 			svg.setAttribute('fill', 'currentColor')
 		}
+		svg.appendChild(iconPath(d))
+		return svg
+	}
+
+	/**
+	 * The path element of an icon.
+	 *
+	 * @param {string} d The path data.
+	 * @return {SVGElement} The path.
+	 */
+	function iconPath(d) {
 		var path = document.createElementNS(SVG_NS, 'path')
 		path.setAttribute('d', d)
-		svg.appendChild(path)
-		return svg
+		return path
 	}
 
 	/**
@@ -190,15 +210,34 @@
 			above && above.getAttribute('role') === 'menuitem'
 				? above.getAttribute('data-group')
 				: null
-		if (
-			typeof group !== 'string'
-			|| group === ''
-			|| before === null
-			|| before === ''
-			|| before === group
-		) {
-			return
+		if (changesGroup(before, group)) {
+			target.appendChild(groupDivider())
 		}
+	}
+
+	/**
+	 * Whether an entry starts a new group under an entry of another group.
+	 *
+	 * @param {string|null} before The group of the entry above, or null when there is none.
+	 * @param {*} group The entry's group.
+	 * @return {boolean} True when both have a group and the groups differ.
+	 */
+	function changesGroup(before, group) {
+		return (
+			typeof group === 'string'
+			&& group !== ''
+			&& before !== null
+			&& before !== ''
+			&& before !== group
+		)
+	}
+
+	/**
+	 * The line between two groups of entries.
+	 *
+	 * @return {HTMLElement} The divider.
+	 */
+	function groupDivider() {
 		var divider = document.createElement('div')
 		divider.className = BLOCK + '__divider'
 		divider.setAttribute('role', 'separator')
@@ -206,7 +245,7 @@
 		// pays for sit at their byte budget (tests/vitest/layoutBudget.spec.js).
 		divider.style.cssText =
 			'height:0;margin:4px 8px;border-top:1px solid var(--color-border)'
-		target.appendChild(divider)
+		return divider
 	}
 
 	/**
