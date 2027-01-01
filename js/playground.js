@@ -2727,47 +2727,13 @@
 
 		row.querySelectorAll('input[data-token]').forEach(function (input) {
 			input.addEventListener('input', function () {
-				var twin = original.querySelector(
-					'input.' + input.className.split(' ')[0] + '[data-token]',
-				)
-				if (twin !== null && twin.value !== input.value) {
-					twin.value = input.value
-					twin.dispatchEvent(new Event('input', { bubbles: true }))
-				}
+				copyToTwin(original, input)
 				// Both directions, the way admin.js does it on the originals.
 				// Mirroring only picker → text left the swatch beside a
 				// hand-typed hex showing the previous colour, which is the one
 				// thing in the row that is not a number an admin can check.
-				// On an `rgb` row the picker reports #RRGGBB but the token holds
-				// the bare `r, g, b` triplet, so the value is converted once here
-				// and everything below writes the converted one.
-				var value = input.value
-				var transforms = window.NldesignTokenTransforms || {}
-				if (
-					input.type === 'color'
-					&& input.dataset.format === 'rgb'
-					&& typeof transforms.hexToRgbTriplet === 'function'
-				) {
-					value = transforms.hexToRgbTriplet(input.value) || input.value
-				}
-
-				var text = row.querySelector('.nldesign-color-text')
-				if (input.type === 'color' && text !== null) {
-					text.value = value
-				}
-				var swatch = row.querySelector('.nldesign-color-picker')
-				if (input.type === 'text' && swatch !== null) {
-					var typed = input.value.trim()
-					if (/^#[0-9a-fA-F]{6}$/.test(typed) === true) {
-						swatch.value = typed
-					} else if (
-						swatch.dataset.format === 'rgb'
-						&& typeof transforms.normaliseColorForPicker === 'function'
-						&& transforms.normaliseColorForPicker(typed) !== null
-					) {
-						swatch.value = transforms.normaliseColorForPicker(typed)
-					}
-				}
+				var value = tokenValueOf(input)
+				syncColourPair(row, input, value)
 
 				state.preview.style.setProperty(spec.name, value)
 
@@ -2784,6 +2750,56 @@
 		wireReset(state, row, original, spec)
 
 		return row
+	}
+
+	// The editor's own input that matches a clone's input takes its value, so
+	// the save still reads the original.
+	function copyToTwin(original, input) {
+		var twin = original.querySelector(
+			'input.' + input.className.split(' ')[0] + '[data-token]',
+		)
+		if (twin !== null && twin.value !== input.value) {
+			twin.value = input.value
+			twin.dispatchEvent(new Event('input', { bubbles: true }))
+		}
+	}
+
+	// On an `rgb` row the picker reports #RRGGBB but the token holds the bare
+	// `r, g, b` triplet, so the value is converted once and everything that
+	// writes afterwards writes the converted one.
+	function tokenValueOf(input) {
+		var transforms = window.NldesignTokenTransforms || {}
+		if (
+			input.type === 'color'
+			&& input.dataset.format === 'rgb'
+			&& typeof transforms.hexToRgbTriplet === 'function'
+		) {
+			return transforms.hexToRgbTriplet(input.value) || input.value
+		}
+		return input.value
+	}
+
+	// The picker and the text box of one colour row follow each other.
+	function syncColourPair(row, input, value) {
+		var transforms = window.NldesignTokenTransforms || {}
+		var text = row.querySelector('.nldesign-color-text')
+		if (input.type === 'color' && text !== null) {
+			text.value = value
+		}
+		var swatch = row.querySelector('.nldesign-color-picker')
+		if (input.type !== 'text' || swatch === null) {
+			return
+		}
+		var typed = input.value.trim()
+		if (/^#[0-9a-fA-F]{6}$/.test(typed) === true) {
+			swatch.value = typed
+		} else if (
+			swatch.dataset.format === 'rgb'
+			&& typeof transforms.normaliseColorForPicker === 'function'
+			&& transforms.normaliseColorForPicker(typed) !== null
+		) {
+			swatch.value = transforms.normaliseColorForPicker(typed)
+		}
 	}
 
 	/**
