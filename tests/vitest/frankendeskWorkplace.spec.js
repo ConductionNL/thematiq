@@ -773,9 +773,16 @@ describe('the La Frankendesk navigation create button', () => {
 			}
 		})
 		expect(out.height).toBe('40px')
-		expect(out['font-size']).toBe('15px')
-		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
-		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
+		// The fill, colour and 15px words come from the shared
+		// --thematiq-nav-primary-filled rule (tests/vitest/navPrimaryFilled.spec.js).
+		const tokens = {}
+		CSS.walkDecls(/^--thematiq-nav-primary-/, (decl) => {
+			tokens[decl.prop] = decl.value
+		})
+		expect(tokens['--thematiq-nav-primary-filled']).toBe('1')
+		expect(tokens['--thematiq-nav-primary-font-size']).toBe('15px')
+		expect(tokens['--thematiq-nav-primary-background']).toBe('var(--frankendesk-workplace-button)')
+		expect(tokens['--thematiq-nav-primary-text']).toBe('var(--frankendesk-workplace-button-text)')
 	})
 })
 

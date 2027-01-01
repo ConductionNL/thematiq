@@ -160,6 +160,11 @@
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
+	--thematiq-nav-primary-filled: 1;
+	--thematiq-nav-primary-background: var(--frankendesk-workplace-button);
+	--thematiq-nav-primary-text: var(--frankendesk-workplace-button-text);
+	--thematiq-nav-primary-font-size: 15px;
+	--thematiq-nav-primary-font-weight: 500;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-launchpad-column-pad: 24px;
 	--thematiq-launchpad-item-margin: 8px;
@@ -831,26 +836,9 @@
 	#app-navigation-vue
 	.cn-app-nav__primary-action
 	.button-vue {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
-
 	height: 40px !important;
 	min-height: 40px !important;
 	border-radius: 0 !important;
-	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue
-	:is(.button-vue__text, .button-vue__icon) {
-	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
 }
 
 :root

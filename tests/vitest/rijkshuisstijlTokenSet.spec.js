@@ -533,10 +533,9 @@ describe('the Rijkshuisstijl override layer', () => {
 			rule.selector.endsWith('.cn-app-nav__primary-action .button-vue'),
 		)
 		// 48px and square come from the shared --thematiq-nav-new-sized rule
-		// (tests/vitest/navNewSized.spec.js); the set draws the fill.
-		expect(create.body).toContain(
-			'background-color: var(--nldesign-color-primary) !important',
-		)
+		// (tests/vitest/navNewSized.spec.js), the fill from the shared
+		// --thematiq-nav-primary-filled rule (tests/vitest/navPrimaryFilled.spec.js).
+		expect(create.body).not.toContain('background-color')
 		expect(create.body).not.toContain('border-radius')
 	})
 

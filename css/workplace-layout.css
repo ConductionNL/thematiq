@@ -648,6 +648,33 @@ body:not(#body-login) {
 	}
 }
 
+/* `--thematiq-nav-primary-filled: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): CnAppNav's create button filled with
+ * --thematiq-nav-primary-background, its words and icon in
+ * --thematiq-nav-primary-text at --thematiq-nav-primary-font-size and
+ * --thematiq-nav-primary-font-weight. A set that sets the flag sets all four;
+ * its own height, width or hover stay in the set. */
+@container style(--thematiq-nav-primary-filled: 1) {
+	:where(body:not(#body-login))
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		--nldesign-color-on-surface: var(--thematiq-nav-primary-text);
+
+		background-color: var(--thematiq-nav-primary-background) !important;
+		color: var(--thematiq-nav-primary-text) !important;
+		font-size: var(--thematiq-nav-primary-font-size) !important;
+		font-weight: var(--thematiq-nav-primary-font-weight) !important;
+
+		& :is(.button-vue__text, .button-vue__icon) {
+			color: var(--thematiq-nav-primary-text) !important;
+			font-size: var(--thematiq-nav-primary-font-size) !important;
+			font-weight: var(--thematiq-nav-primary-font-weight) !important;
+		}
+	}
+}
+
 /* `--thematiq-nav-gap-fixed: 1`: the gap beats Deck's. */
 @container style(--thematiq-nav-gap-fixed: 1) {
 	:where(body:not(#body-login))
