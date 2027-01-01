@@ -903,8 +903,10 @@
 	.app-sidebar-tabs__nav
 	[class*='_sidebarTabsButton__icon_'] {
 	width: 18px;
-	height: 18px;
 	position: static;
+	overflow: visible;
+	height: auto;
+	min-height: 18px;
 }
 
 /* Talk draws the icon 20px high; at 18px it fits the box and is not reported as clipped. */
