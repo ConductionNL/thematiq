@@ -23,6 +23,11 @@ use PHPUnit\Framework\TestCase;
 class FrankendeskStartPageScenarioSheetTest extends TestCase {
 
 	/**
+	 * The settings foldout container's selector, as the sheet writes it.
+	 */
+	private const SETTINGS = ":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings']";
+
+	/**
 	 * The set's override sheet with whitespace folded.
 	 *
 	 * @return string The sheet's text.
@@ -106,7 +111,8 @@ class FrankendeskStartPageScenarioSheetTest extends TestCase {
 	 */
 	public function testQuickFiltersDrawnAsChipsAreJoined36pxButtons(): void {
 		$this->assertMatchesRegularExpression(
-			pattern: '/height: 36px; min-height: 36px; margin: 0 0 0 -1px; padding: 0 14px; border: 1px solid var\(--frankendesk-workplace-control-edge\) !important; border-radius: 0 !important;/',
+			pattern: '/height: 36px; min-height: 36px; margin: 0 0 0 -1px; padding: 0 14px; '
+				. 'border: 1px solid var\(--frankendesk-workplace-control-edge\) !important; border-radius: 0 !important;/',
 			string: $this->sheet()
 		);
 	}//end testQuickFiltersDrawnAsChipsAreJoined36pxButtons()
@@ -120,7 +126,8 @@ class FrankendeskStartPageScenarioSheetTest extends TestCase {
 	 */
 	public function testATableHeadOnAStartPageCardStartsAtTheCardsBorder(): void {
 		$this->assertMatchesRegularExpression(
-			pattern: '/\.cn-widget-wrapper__content:has\( :is\(\.cn-widget-object-table, \.cn-object-list-widget\) thead:not\(\.cn-data-table__hidden-head\) th \) \{ padding: 0 !important; \}/',
+			pattern: '/\.cn-widget-wrapper__content:has\( :is\(\.cn-widget-object-table, \.cn-object-list-widget\) '
+				. 'thead:not\(\.cn-data-table__hidden-head\) th \) \{ padding: 0 !important; \}/',
 			string: $this->sheet()
 		);
 	}//end testATableHeadOnAStartPageCardStartsAtTheCardsBorder()
@@ -166,17 +173,17 @@ class FrankendeskStartPageScenarioSheetTest extends TestCase {
 	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-settings-foldout
 	 */
 	public function testTheSettingsFoldoutIsAnEntryWithWordsAndAnIconAsTheBoardDrawsThem(): void {
-		$container = $this->block(selectorTail: ":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings']");
+		$container = $this->block(selectorTail: self::SETTINGS . ')';
 		$this->assertStringContainsString(needle: 'margin-inline: 14px !important;', haystack: $container);
 		$this->assertStringContainsString(needle: 'padding-inline: 0 !important;', haystack: $container);
 
-		$button = $this->block(selectorTail: ":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child > .button-vue");
+		$button = $this->block(selectorTail: self::SETTINGS . ' > :first-child > .button-vue');
 		$this->assertStringContainsString(needle: 'padding: 0 0 0 12px !important;', haystack: $button);
 		$this->assertStringContainsString(needle: 'font-size: 15px !important;', haystack: $button);
 		$this->assertStringContainsString(needle: 'font-weight: 400 !important;', haystack: $button);
 		$this->assertStringContainsString(needle: 'color: var(--frankendesk-workplace-text) !important;', haystack: $button);
 
-		$icon = $this->block(selectorTail: ":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon");
+		$icon = $this->block(selectorTail: self::SETTINGS . ' > :first-child .button-vue__icon');
 		$this->assertStringContainsString(needle: 'height: 20px !important;', haystack: $icon);
 	}//end testTheSettingsFoldoutIsAnEntryWithWordsAndAnIconAsTheBoardDrawsThem()
 
@@ -187,7 +194,8 @@ class FrankendeskStartPageScenarioSheetTest extends TestCase {
 	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-the-band-and-tiles-follow-the-board
 	 */
 	public function testTheBandIsCardWhiteUnderA1pxLineAndTheGreetingIs32px(): void {
-		$band = $this->block(selectorTail: '#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures) > .grid-stack-item-content');
+		$band = $this->block(selectorTail: '#launchpad-app .launchpad-container .grid-stack-item:has(.lp-title-widget__figures)'
+			. ' > .grid-stack-item-content');
 		$this->assertStringContainsString(needle: 'border-bottom: 1px solid var(--frankendesk-workplace-line) !important;', haystack: $band);
 		$this->assertStringContainsString(needle: 'background: var(--frankendesk-workplace-card) !important;', haystack: $band);
 
