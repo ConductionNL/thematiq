@@ -1244,7 +1244,11 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 	})
 
 	it('draws every app as a white card under a hairline, 8px apart', () => {
-		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBe('8px')
+		// The 8px is the base's default of --thematiq-app-menu-grid-gap (appMenuGridGapToken.spec.js).
+		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBeUndefined()
+		expect(
+			decls('.app-menu__popover-base')['--thematiq-app-menu-grid-gap'],
+		).toBeUndefined()
 		const tile = decls(`${GRID} > a.app-item`)
 		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
 		expect(tile['--thematiq-app-menu-tile-direction']).toBe('column')
