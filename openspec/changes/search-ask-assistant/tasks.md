@@ -13,9 +13,9 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 ## 2. Availability and the admin block
 - [x] 2.1 `HeaderSearchService`: `enabled`, `askAvailable`, `assistantEnabled`, `chatAvailable`, suggestions, placeholder; fails closed for Ask
 - [x] 2.2 App config keys `header_search`, `header_search_ask`, `header_search_suggestions` (en, nl) with lexicon defaults
-- [ ] 2.3 "Search and Ask AI" block on the Theming page: two switches, the disabled reason, suggestions, provider statement
+- [x] 2.3 "Search and Ask AI" block on the Theming page: two switches, the disabled reason, suggestions, provider statement
 - [x] 2.4 Load `js/header-search.js` and `css/header-search.css` as a layer of `CssInjectionService::inject()` only when enabled
-- [ ] 2.5 PHPUnit for the service and the settings save; vitest for the block; Dutch strings
+- [x] 2.5 PHPUnit for the service and the settings save; vitest for the block; Dutch strings
 
 ## 3. The panel shell in the top bar
 - [ ] 3.1 Hide `.unified-search-menu`, draw the field (combobox) with the placeholder words and the Ask AI button when available

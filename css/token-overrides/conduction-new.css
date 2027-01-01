@@ -50,6 +50,9 @@
 	/* A focused field keeps its edge and gets a separate ring outside it
 	   (css/systems/nldesign/element-overrides.css, FIELD FOCUS). */
 	--thematiq-field-focus-outside: 1;
+	/* The bar is painted in the set's own cobalt (the shared rule in
+	   css/component-scopes.css, colours on the #header rule below). */
+	--thematiq-bar-painted: 1;
 	/* The backdrop is the ::before layer below, so the mask itself is
 	   clear; a 1px outline on the container only (NcDialog's inner .dialog
 	   drew a second line before); the action row is 8px apart and 28px in
@@ -356,18 +359,18 @@
 	--header-height: 64px;
 }
 
+/* The bar's colours, painted by the shared `--thematiq-bar-painted` rule in
+   css/component-scopes.css. */
 :root body:not(#body-login) #header:not(#x) {
+	--thematiq-bar-background: var(--conduction-new-bar-background);
+	--thematiq-bar-ink: var(--conduction-new-bar-ink);
 	--color-background-plain-text: var(--conduction-new-bar-ink);
-	--nldesign-header-icon-filter: none;
-	--background-image-invert-if-bright: no;
-
+	--thematiq-bar-focus: var(--conduction-new-bar-focus);
+	--thematiq-bar-line: var(--conduction-new-bar-line);
 	--thematiq-bar-inset-start: 20px;
 
 	box-sizing: border-box;
 	padding-inline: var(--thematiq-bar-inset-start) 16px !important;
-	background-color: var(--conduction-new-bar-background) !important;
-	border-bottom: 0 !important;
-	color: var(--conduction-new-bar-ink);
 }
 
 /* The hex mesh in the bar's right corner: 520px of pointy-top hexagon
@@ -391,14 +394,13 @@
 	mask: var(--conduction-new-bar-mesh) right top / 520px 100% no-repeat;
 }
 
-/* Focus on the bar: the kit's orange ring with a cobalt-900 halo. */
+/* Focus on the bar: the shared ring is the kit's orange
+   (`--thematiq-bar-focus`); the cobalt-900 halo around it is this set's own. */
 :root
 	body:not(#body-login)
 	#header:not(#x)
 	> *
 	:is(a, button, input, [tabindex]):focus-visible {
-	outline: 2px solid var(--conduction-new-bar-focus) !important;
-	outline-offset: 2px;
 	box-shadow: 0 0 0 4px var(--conduction-new-bar-focus-halo) !important;
 }
 
@@ -421,11 +423,6 @@
 :root body:not(#body-login) #header:not(#x) .thematiq-brand__name {
 	--thematiq-brand-name-color: var(--conduction-new-bar-ink);
 	--thematiq-brand-name-size: 17px;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-brand__divider,
-:root body:not(#body-login) #header:not(#x) .header-end > :has(+ #user-menu)::after {
-	background: var(--conduction-new-bar-line);
 }
 
 /* The app grid button: no fill, a white icon, cobalt-600 under the pointer
@@ -474,8 +471,7 @@
 		--conduction-new-header-current-rail-width
 	);
 	--thematiq-pin-current-rail-color: var(--conduction-new-header-current-color);
-
-	gap: 2px;
+	--thematiq-pin-gap: 2px;
 }
 
 :root
@@ -697,10 +693,15 @@
 }
 
 /* The person: a white hexagon with the initials in cobalt, the name in
-   white, the role in cobalt-100. The board's bar keeps 20px before the
+   white, the role in cobalt-100 (the shared `--thematiq-bar-painted` rule
+   draws both from the bar's tokens; the role's colour is set on the chip
+   only, so the search field keeps its own muted ink). The board's bar keeps 20px before the
    emblem and 16px after the account, whose chevron sits 6px in, at every
    width: on a phone too the account closes the bar 22px from the edge. */
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip {
+	--thematiq-bar-muted: var(--conduction-new-bar-muted);
+	--thematiq-user-chip-role-size: 12px;
+
 	padding: 0 6px 0 4px;
 	color: var(--conduction-new-bar-ink) !important;
 }
@@ -727,13 +728,7 @@
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__name {
-	color: var(--conduction-new-bar-ink) !important;
 	font-weight: 600;
-}
-
-:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
-	color: var(--conduction-new-bar-muted) !important;
-	font-size: 12px;
 }
 
 :root body:not(#body-login) #header:not(#x) .thematiq-user-chip__chevron {
@@ -945,7 +940,9 @@
 	z-index: 0;
 	box-sizing: border-box;
 	width: calc(var(--thematiq-login-split) - 96px);
-	max-width: 560px;
+	/* The board's copy column is 360px: it stays left of the app ring at
+	   440px, so the headline wraps over two lines as drawn. */
+	max-width: 360px;
 	margin: 0;
 	color: var(--c-white);
 	pointer-events: none;
@@ -953,17 +950,21 @@
 	text-align: start;
 }
 
+/* The board centres the copy on the panel's height, beside the app ring:
+   the headline ends just under the middle and the lead starts 24px below
+   it. */
 :root body#body-login::after {
 	content: 'Cases, documents and customers in one workspace. Our own apps, on our own Nextcloud.';
-	inset-block-end: 56px;
-	font-size: 17px;
-	line-height: 1.5;
+	inset-block: calc(50% + 49px) auto;
+	color: var(--c-cobalt-100);
+	font-size: 18px;
+	line-height: 1.55;
 }
 
 :root body#body-login .wrapper::before {
 	content: 'Welcome back to your workplace.';
-	inset-block-end: 152px;
-	font-size: 40px;
+	inset-block: auto calc(50% - 29px);
+	font-size: 44px;
 	font-weight: 700;
 	line-height: 1.15;
 	letter-spacing: -0.02em;
@@ -975,6 +976,79 @@
 
 :root:lang(nl) body#body-login .wrapper::before {
 	content: 'Welkom terug op je werkplek.';
+}
+
+/* The eyebrow over the headline (board conduction/SignIn, .cn-eyebrow in
+   the pitch): an orange pointy-top hex and "Werkplek · Conduction" in IBM
+   Plex Mono, 20px above the headline. The wrapper's other pseudo-element
+   is free on the panel; the hex wave draws its own kicker there. */
+:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after {
+	content: 'Workplace · Conduction';
+	position: fixed;
+	inset-block: calc(50% - 106px) auto;
+	inset-inline-start: 48px;
+	z-index: 0;
+	box-sizing: border-box;
+	max-width: 360px;
+	margin: 0;
+	padding-inline-start: 22px;
+	background: url('../../img/login-eyebrow-hex.svg') no-repeat left center / 12px 14px;
+	color: var(--c-cobalt-100);
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.2;
+	text-align: start;
+	text-transform: uppercase;
+	pointer-events: none;
+}
+
+:root:lang(nl) body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after {
+	content: 'Werkplek · Conduction';
+}
+
+@media (max-width: 719px) {
+	:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after {
+		display: none;
+	}
+}
+
+/* The trust line at the foot of the panel (board conduction/SignIn,
+   .cn-trust): 11px IBM Plex Mono capitals in cobalt-100, 48px from the
+   bottom. The wrapper's own pseudo-elements carry the copy, so the inner
+   column's draws this one. It leaves when the window is too short to keep
+   it clear of the lead, and on phones, as the board drops it. */
+:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before {
+	content: 'Nextcloud  ·  Open source, EUPL-1.2  ·  Hosted in the Netherlands';
+	position: fixed;
+	inset-block: auto 48px;
+	inset-inline-start: 48px;
+	z-index: 0;
+	display: none;
+	box-sizing: border-box;
+	width: calc(var(--thematiq-login-split) - 96px);
+	margin: 0;
+	color: var(--c-cobalt-100);
+	font-family: var(--conduction-typography-font-family-code);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	line-height: 1.4;
+	text-align: start;
+	text-transform: uppercase;
+	white-space: pre-wrap;
+	pointer-events: none;
+}
+
+:root:lang(nl) body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before {
+	content: 'Nextcloud  ·  Open source, EUPL-1.2  ·  Gehost in Nederland';
+}
+
+@media (min-width: 720px) and (min-height: 700px) {
+	:root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before {
+		display: block;
+	}
 }
 
 /* The wordmark sits in the panel's top left corner, white. */
@@ -995,6 +1069,24 @@
 	   so the white wordmark was a 404. */
 	background-image: url('../../img/logos/conduction-new-dark.svg') !important;
 	background-position: left center !important;
+}
+
+/* The brand block of the panel (board conduction/SignIn): the white emblem
+   (35 by 40px), 12px apart from the white wordmark at 28px high. Only on
+   the sign-in form itself: error pages and the hex wave size their own
+   logo. */
+:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) #header.header-guest:not(#x) .logo {
+	width: 164px !important;
+	background-image:
+		url('../../img/logos/conduction-new-emblem-white.svg'),
+		url('../../img/logos/conduction-new-dark.svg') !important;
+	background-repeat: no-repeat !important;
+	background-position:
+		left center,
+		left 47px center !important;
+	background-size:
+		35px 40px,
+		auto 28px !important;
 }
 
 /* The cobalt panel is the same in dark mode, but the form column and its card
@@ -1232,7 +1324,9 @@
 :root body#body-login .login-form .warning {
 	border: 0;
 	border-inline-start: 3px solid var(--c-red-700);
-	border-radius: 0 6px 6px 0;
+	border-radius: 0;
+	border-start-end-radius: 6px;
+	border-end-end-radius: 6px;
 	background: var(--c-red-50);
 	color: var(--c-red-700);
 }
@@ -1241,9 +1335,66 @@
 	border: 2px solid var(--c-red-700);
 }
 
+/* The banner js/login-copy.js draws under the headline after a failed
+   sign-in, as board SignIn draws it: the same red rail, a bold first line. */
+:root body#body-login .login-form .thematiq-login-error {
+	display: flex;
+	flex-direction: column;
+	padding: 12px 14px;
+	border-inline-start: 3px solid var(--c-red-700);
+	border-radius: 0;
+	border-start-end-radius: 6px;
+	border-end-end-radius: 6px;
+	background: var(--c-red-50);
+	color: var(--c-red-700);
+	font-size: 14px;
+	line-height: 1.45;
+}
+
+:root body#body-login .login-form .thematiq-login-error__title {
+	font-weight: 700;
+}
+
 :root body#body-login footer.guest-box {
 	color: var(--c-cobalt-400);
 	font-size: 13px;
+}
+
+/* The footer of the form column (board conduction/SignIn, .cn-foot): the
+   line "Conduction · werkplek op Nextcloud" at the foot of the column, as
+   wide as the form, under a cobalt-200 rule with 20px above the text. Only
+   where the window is tall enough to keep it clear of the form; in a
+   shorter one it stays under the form in the page flow. */
+@media (min-width: 720px) and (min-height: 700px) {
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box {
+		/* !important: a shared guest rule pins the footer relative. */
+		position: fixed !important;
+		inset-block-end: 32px;
+		/* The middle of the form column, less half the form's width (the
+		   card's 358px inside its 32px padding). */
+		inset-inline-start: calc(
+			var(--thematiq-login-split) + (100% - var(--thematiq-login-split)) / 2 - 179px
+		);
+		z-index: 1;
+		box-sizing: border-box;
+		width: 358px;
+		margin: 0 !important;
+		padding-block-start: 20px !important;
+		/* !important: the guest-box rules zero every border. */
+		border-block-start: 1px solid var(--c-cobalt-200) !important;
+		/* Square, so the rule runs straight to both ends instead of curling
+		   round the guest-box radius. */
+		border-radius: 0 !important;
+		text-align: start;
+	}
+
+	/* On the white column the line reads cobalt-400; the shared rule gives it
+	   the plain text colour, white, which a shorter window keeps because
+	   there the line sits under the form over the cobalt panel. */
+	:root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box p.info {
+		color: var(--c-cobalt-400) !important;
+		text-align: start;
+	}
 }
 
 @media (max-width: 719px) {

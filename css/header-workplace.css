@@ -309,16 +309,23 @@ body:not(#body-login) #header .unified-search-input__field {
 	box-shadow: none;
 }
 
-/* `--thematiq-search-fixed: 1`: height, edge, corner and fill from tokens. */
+/* `--thematiq-search-fixed: 1`: height, edge, underline, corner and fill
+ * from tokens; `:not(#x)` outranks the hairline field (2,2,2). */
 @container style(--thematiq-search-fixed: 1) {
-	:root body:not(#body-login) #header .unified-search-input__button,
-	:root body:not(#body-login) #header .unified-search-input__field {
+	:root
+		body:not(#body-login)
+		#header:not(#x)
+		:is(.unified-search-input__button, .unified-search-input__field) {
 		box-sizing: border-box;
 		height: var(--thematiq-search-height, 40px) !important;
 		min-height: var(--thematiq-search-height, 40px) !important;
 		border: var(
 			--thematiq-search-border,
 			1px solid var(--color-border-maxcontrast)
+		) !important;
+		border-bottom: var(
+			--thematiq-search-border-bottom,
+			var(--thematiq-search-border, 1px solid var(--color-border-maxcontrast))
 		) !important;
 		border-radius: var(--thematiq-search-radius, 0) !important;
 		background-color: var(
@@ -642,8 +649,8 @@ body:not(#body-login) #header .thematiq-quick-add__menu {
 	padding: var(--thematiq-menu-padding, 8px);
 	border: 1px solid var(--color-border);
 	border-radius: var(
-		--thematiq-menu-radius,
-		var(--border-radius-container-large, 12px)
+		--thematiq-quick-add-menu-radius,
+		var(--thematiq-menu-radius, var(--border-radius-container-large, 12px))
 	);
 	background: var(--color-main-background);
 	box-shadow: var(--thematiq-menu-shadow, 0 8px 24px rgba(27, 28, 29, 0.12));
@@ -805,7 +812,7 @@ body:not(#body-login)
 
 #header .thematiq-user-chip__role {
 	color: var(--color-text-maxcontrast) !important;
-	font-size: 13px;
+	font-size: var(--thematiq-user-chip-role-size, 13px);
 }
 
 #header .thematiq-user-chip__chevron {

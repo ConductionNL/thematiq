@@ -101,14 +101,15 @@ export function emblemUrl(path, oc = window.OC) {
 }
 
 /**
- * Mount the wave on its ground layer and keep it in step with the narrow-screen query.
+ * Mount the wave on a new ground layer and keep it in step with the narrow-screen query.
  *
  * @param {object} block The hex wave block
- * @param {HTMLElement} ground The ground element
- * @param {Window|null} view The window of the document
+ * @param {Document} doc The document
  * @return {object} The mountHexWave handle
  */
-function mountOn(block, ground, view) {
+function mountOn(block, doc) {
+	const ground = addGround(doc)
+	const view = doc.defaultView
 	const narrow = narrowQuery(view)
 	const options = () => originFor(block, narrow !== null && narrow.matches)
 	const wave = mountHexWave(ground, {
@@ -132,7 +133,7 @@ export function drawHexWave(block, doc = document) {
 		return null
 	}
 	addWaveStyle(doc)
-	return mountOn(block, addGround(doc), doc.defaultView)
+	return mountOn(block, doc)
 }
 
 /**

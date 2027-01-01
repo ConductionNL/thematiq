@@ -110,8 +110,8 @@ implementation of "what an edit is" and it cannot disagree with itself.
 - GIVEN the admin clicks Save with a new set of token values
 - WHEN a POST request is made to `/settings/overrides` with the token map
 - THEN the backend MUST validate each token name against the editable token registry
-- AND it MUST write the validated tokens to `custom-overrides.css` atomically (write to temp file, rename)
-- AND it MUST return HTTP 200 with the final set of written tokens
+- AND it MUST write the validated tokens to `custom-overrides.css` through Nextcloud's app data, replacing the file's content in one `putContent` call
+- AND it MUST return HTTP 200 with the final set of written tokens, as `tokens`, next to the `written` count
 
 #### Scenario: Write fails due to filesystem permissions
 @e2e exclude covered by tests/Unit/Service/CustomOverridesWriteRefusedTest.php::testARefusedWriteThrowsAndLeavesTheExistingFileUnchanged and tests/Unit/Controller/OverridesControllerValidationTest.php::testWriteFailureHidesPath (phpunit)

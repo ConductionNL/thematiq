@@ -597,12 +597,9 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
 		)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
-		expect(rule('> .button-vue {')).not.toMatch(/border-radius/)
-		expect(
-			rule(
-				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
-			),
-		).toMatch(/border-radius:\s*0 !important;/)
+		expect(rule('.button-vue__icon {')).not.toMatch(/border-radius/)
+		// The count badge is squared through the shared badge's radius token.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-count-radius:\s*0;/)
 	})
 
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
@@ -678,8 +675,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		const count = rule(
 			':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
 		)
-		expect(count).toMatch(/min-width: 22px;/)
-		expect(count).toMatch(/[^-]height: 22px;/)
+		// The 22px shape comes from the shared count badge flag.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-count-badge:\s*1;/)
 		expect(count).toMatch(
 			/color: var\(--nldesign-component-navigation-badge-color\) !important;/,
 		)
@@ -744,9 +741,12 @@ describe('baarn: the light blue headings of the launchpad boards', () => {
 		)
 	})
 
-	it('squares the launchpad cards', () => {
-		expect(section).toMatch(
-			/\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\):not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius:\s*0 !important;/,
+	it('squares the launchpad cards through the shared square card rule', () => {
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-widget-card-square:\s*1;/,
+		)
+		expect(section).not.toMatch(
+			/\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\):not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius/,
 		)
 	})
 

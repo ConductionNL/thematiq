@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: EUPL-1.2
+   SPDX-FileCopyrightText: 2026 Conduction B.V.
+
+   Northwind overrides: the bar's own ink on a white bar.
+
+   conduction-new's overrides (loaded before this file, as the first member
+   of the chain) draw the workplace bar from a few `--conduction-new-bar-*`
+   tokens that assume a cobalt bar: a cobalt-100 caption, white badges and a
+   white user hexagon, a cobalt-600 hex mesh, and an emblem whitened with a
+   filter. On Northwind's white bar those read white on white. This file sets
+   them for a white bar, in light mode only; dark mode keeps conduction-new's
+   dark bar and its tokens (see css/tokens/northwind.css).
+
+   Contrast on white: caption cobalt-400 #4D69A4 is 5.6:1, badge ink white on
+   cobalt-500 #21468B is 9.3:1, the search border cobalt-400 is 5.6:1. */
+:root:not(:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark']))) {
+	--conduction-new-bar-muted: var(--c-cobalt-400);
+	--conduction-new-bar-line: var(--c-cobalt-100);
+	--conduction-new-bar-badge: var(--c-cobalt-500);
+	--conduction-new-bar-badge-ink: var(--c-white);
+	--thematiq-search-border: 1px solid var(--c-cobalt-400);
+}
+
+/* The emblem is the coloured cobalt mark on a white bar, not a white
+   silhouette (conduction-new whitens it for its cobalt bar). */
+:root:not(:is(:has(> body[data-theme-dark]), :has(> body[data-themes*='dark'])))
+	body:not(#body-login)
+	#header:not(#x)
+	.thematiq-brand__emblem {
+	filter: none;
+}

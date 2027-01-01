@@ -49,21 +49,20 @@ function svgNode(vm, d) {
  * The markup of an icon: the span the package draws, around its svg.
  *
  * @param {object} vm The icon component.
- * @param {string} cls The icon's class.
- * @param {string} d The path.
+ * @param {object} shape The icon's `cls` (class) and `d` (path).
  * @return {object} The vnode.
  */
-function iconNode(vm, cls, d) {
+function iconNode(vm, shape) {
 	return h(
 		'span',
 		{
 			'aria-hidden': vm.title ? null : 'true',
 			'aria-label': vm.title,
-			class: 'material-design-icon ' + cls,
+			class: 'material-design-icon ' + shape.cls,
 			role: 'img',
 			onClick: (event) => vm.$emit('click', event),
 		},
-		[svgNode(vm, d)],
+		[svgNode(vm, shape.d)],
 	)
 }
 
@@ -85,7 +84,7 @@ export function icon(name, cls, d) {
 			size: { type: Number, default: 24 },
 		},
 		render() {
-			return iconNode(this, cls, d)
+			return iconNode(this, { cls, d })
 		},
 	}
 }
