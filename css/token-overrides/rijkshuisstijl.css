@@ -1146,7 +1146,7 @@ html {
 	padding: 0 10px 6px !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+:root body {
 	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
 	--thematiq-nav-caption-size: 14px;
 	--thematiq-nav-caption-weight: 700;

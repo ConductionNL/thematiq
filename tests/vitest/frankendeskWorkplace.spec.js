@@ -391,11 +391,14 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('sets a caption 12px bold in the subtle grey', () => {
-		const caption = decls('.app-navigation-caption__name')
-		expect(caption['--thematiq-nav-caption-color']).toBe(
+		const tokens = decls(':root body')
+		expect(tokens['--thematiq-nav-caption-color']).toBe(
 			'var(--frankendesk-workplace-subtle)',
 		)
-		expect(caption['--thematiq-nav-caption-weight']).toBe('700')
+		expect(tokens['--thematiq-nav-caption-weight']).toBe('700')
+		expect(tokens['--thematiq-nav-caption-tracking']).toBe('0.04em')
+		const caption = decls('.app-navigation-caption__name')
+		expect(caption['--thematiq-nav-caption-color']).toBeUndefined()
 		expect(caption['font-size']).toBeUndefined()
 	})
 
