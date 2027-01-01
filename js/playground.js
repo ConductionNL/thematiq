@@ -4122,6 +4122,37 @@
 	 *
 	 * @type {Object<string, function(?string, Object): string>}
 	 */
+	// The login form's fields, as `Login.vue` renders them.
+	function loginFieldset() {
+		return (
+			'<fieldset class="login-form__fieldset nldesign-pg-loginfields">'
+			+ '<h2 class="login-form__headline">'
+			+ t('thematiq', 'Log in to Nextcloud')
+			+ '</h2>'
+			+ field(t('thematiq', 'Account name or email'), 'default', {
+				inside: true,
+			})
+			+ field(t('thematiq', 'Password'), 'default', {
+				inside: true,
+				type: 'password',
+				trailing: revealEye(),
+			})
+			+ choice('checkbox', true, t('thematiq', 'Remember me'))
+			// Named as the login button, because on the real page it IS one:
+			// `#body-login .button-vue--primary` puts it in the login button's
+			// scope. This stage is named `login-card`, so without the hook the
+			// submit resolved the PRIMARY button's token, and a login colour —
+			// saved or still being edited — never reached the card.
+			+ button('primary', 'default', t('thematiq', 'Log in'), {
+				icon: submitArrow(),
+				wide: true,
+				done: t('thematiq', 'Signing in …'),
+				attrs: ' data-thematiq-component="login-button"',
+			})
+			+ '</fieldset>'
+		)
+	}
+
 	var STAGES = {
 		'header-bar': function (state, component, version) {
 			var major = headerMajor(version)
@@ -4186,31 +4217,7 @@
 				+ '<div class="guest-box login-box nldesign-pg-logincard">'
 				+ '<div class="login-box__wrapper nldesign-pg-loginwrap">'
 				+ '<form method="post" name="login" class="login-form">'
-				+ '<fieldset class="login-form__fieldset nldesign-pg-loginfields">'
-				+ '<h2 class="login-form__headline">'
-				+ t('thematiq', 'Log in to Nextcloud')
-				+ '</h2>'
-				+ field(t('thematiq', 'Account name or email'), 'default', {
-					inside: true,
-				})
-				+ field(t('thematiq', 'Password'), 'default', {
-					inside: true,
-					type: 'password',
-					trailing: revealEye(),
-				})
-				+ choice('checkbox', true, t('thematiq', 'Remember me'))
-				// Named as the login button, because on the real page it IS one:
-				// `#body-login .button-vue--primary` puts it in the login button's
-				// scope. This stage is named `login-card`, so without the hook the
-				// submit resolved the PRIMARY button's token, and a login colour —
-				// saved or still being edited — never reached the card.
-				+ button('primary', 'default', t('thematiq', 'Log in'), {
-					icon: submitArrow(),
-					wide: true,
-					done: t('thematiq', 'Signing in …'),
-					attrs: ' data-thematiq-component="login-button"',
-				})
-				+ '</fieldset>'
+				+ loginFieldset()
 				+ '</form>'
 				// Both of these are NcButtons on the real card, not links: wide,
 				// tertiary, stacked under the form, and siblings of it rather
