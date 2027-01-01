@@ -24,6 +24,7 @@ const block = (sheet, selector) => {
 }
 
 describe('the KVK top bar', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-one-divider-after-the-label
 	it('draws the logo without a divider of its own: the block draws it after the label', () => {
 		const logo = block(
 			wordmark,
@@ -36,6 +37,7 @@ describe('the KVK top bar', () => {
 		expect(logo).toMatch(/background-size: contain;/)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-pin-is-a-text-tab
 	it('draws a pin as a text tab without the icon tile', () => {
 		const pins = block(
 			kvk,
@@ -87,6 +89,7 @@ describe('the KVK top bar', () => {
 		expect(tokens).toMatch(/--kvk-basis-color-action-1-bg-default: #aa418c;/)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-other-sets-keep-their-icon-pins
 	it('leaves the shared pin sheets alone: other sets keep their icon pins', () => {
 		expect(read('css/app-menu.css')).toMatch(
 			/#header \.thematiq-app-pins__pin,\nbody:not\(#body-login\) #header \.thematiq-app-pins__drop \{[\s\S]*?width: 40px;/,
@@ -98,6 +101,7 @@ describe('the KVK top bar', () => {
 })
 
 describe('the KVK top bar, its end', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-sheet-draws-the-board
 	it('is 75px high with the row centred under the 6px band', () => {
 		expect(block(kvk, ':root body:not(#body-login)')).toMatch(
 			/--header-height: 75px;/,
@@ -167,6 +171,29 @@ describe('the KVK top bar, its end', () => {
 		expect(menu).toMatch(/max-width: 420px;/)
 	})
 
+	/*
+	 * @spec openspec/specs/kvk-token-set/spec.md#scenario-the-bar-s-end
+	 * Asserts the 4px between the end's parts and the 16px between the field and
+	 * the create button. Not asserted: "(8px after the create button)"; the set
+	 * declares an 8px end margin on the create button, which the 4px gap adds to.
+	 */
+	it("spaces the bar's end 4px apart and ends the field 16px before the create button", () => {
+		const end = block(
+			kvk,
+			':root body:not(#body-login) #header:has(.thematiq-quick-add) .header-end',
+		)
+		expect(end).toMatch(/\n\tgap: 4px;/)
+		const menu = block(
+			kvk,
+			':root body:not(#body-login) #header:has(.thematiq-quick-add) .unified-search-menu',
+		)
+		const [, fieldEnd] = menu.match(/margin-inline: 0 (\d+)px;/) ?? []
+		expect(Number(fieldEnd) + 4).toBe(16)
+		expect(block(kvk, ':root body:not(#body-login) #header .thematiq-quick-add')).toMatch(
+			/margin-inline-end: 8px;/,
+		)
+	})
+
 	it('lets the search field fill the bar beside titled pins without a create button', () => {
 		const menu = block(
 			kvk,
@@ -192,6 +219,7 @@ describe('the KVK top bar, its end', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-kvk-top-bar
 	it('draws the contacts button as the board card with a solid person', () => {
 		const icon = block(
 			kvk,

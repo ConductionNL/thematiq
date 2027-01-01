@@ -16,10 +16,14 @@ sizing under `--thematiq-nav-new-sized`, which must outrank the shell canon's ow
 
 #### Scenario: An app draws its own primary button
 
+@e2e tests/e2e/spec-coverage/nldesign-rules-not-forced.spec.ts
 - **GIVEN** an app rule more specific than the theme's that sets its primary button's padding
 - **THEN** that padding shows
+- @e2e exclude covered by tests/vitest/buttonPaddingNotForced.spec.js::forces no button padding with !important, except the shell navigation toggle and tests/vitest/primaryButtonsNotForced.spec.js::forces no button padding (vitest)
 
 #### Scenario: An app draws its own primary button label and border
 
+@e2e tests/e2e/spec-coverage/nldesign-rules-not-forced.spec.ts
 - **GIVEN** an app rule more specific than the theme's that sets its primary button's label colour or border
 - **THEN** that label colour and border show, because no theme rule forces them with `!important`
+- @e2e exclude covered by tests/vitest/primaryButtonsNotForced.spec.js::forces no ground, label, border, weight or corner on an enabled primary button (vitest)

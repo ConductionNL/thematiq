@@ -204,6 +204,7 @@ final class TokenSetChainTest extends TestCase {
 	 * Tokens, overrides and dark files are emitted parent before child.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-default-is-enabled
 	 */
 	public function testLayersAreEmittedParentFirst(): void {
 		$this->meta = ['c' => ['extends' => 'b'], 'b' => ['extends' => 'a'], 'a' => ['id' => 'a']];
@@ -239,6 +240,7 @@ final class TokenSetChainTest extends TestCase {
 	 * A set without a parent keeps exactly the layers it had.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-missing-dark-file-degrades-silently
 	 */
 	public function testSetWithoutParentIsUnchanged(): void {
 		$this->meta = ['a' => ['id' => 'a']];

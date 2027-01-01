@@ -97,6 +97,7 @@ describe('the hide-slogan checkbox', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-checkbox-change-triggers-save
 	it('posts the choice as a boolean when it changes', async () => {
 		await mount()
 
@@ -123,5 +124,20 @@ describe('the hide-slogan checkbox', () => {
 		answer = { status: 'error' }
 		await toggle(false)
 		expect(toasts).toEqual(['Failed to save setting.'])
+	})
+
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-setting-change-not-immediate
+	it('adds no stylesheet to the page that saves it: the slogan is hidden from the next load on', async () => {
+		await mount()
+		const styled = () =>
+			document.querySelectorAll('link[href*="hide-slogan"], style').length
+
+		const before = styled()
+		await toggle(true)
+
+		expect(sloganPosts()).toHaveLength(1)
+		expect(styled()).toBe(before)
+		expect(document.head.innerHTML).not.toContain('hide-slogan')
+		expect(document.head.innerHTML).not.toContain('guest-box')
 	})
 })

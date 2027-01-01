@@ -42,6 +42,7 @@ function declsFor(tail) {
 const px = (value) => Number.parseFloat(String(value).replace('px', ''))
 
 describe('Mail sheet', () => {
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-an-unread-row
 	it('draws an unread conversation as an 8px primary dot standing before the avatar', () => {
 		const dot = declsFor(
 			'.envelope-list .list-item-content__inner__details__extra__indicator',
@@ -64,6 +65,7 @@ describe('Mail sheet', () => {
 		).toBe('none')
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-the-empty-reading-pane
 	it('shows the envelope and the translated "Select a conversation" in the empty reading pane', () => {
 		const icon = declsFor('.app-mail .no-message-selected__heading::after')
 		// The envelope path of the Material "email-outline" icon.

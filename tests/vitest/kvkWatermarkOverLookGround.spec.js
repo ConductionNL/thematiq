@@ -64,6 +64,7 @@ describe('the page watermark over a look ground', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-another-set-page-watermark-is-not-hidden-by-a-ground-inside
 	it('is read by the kvk sheet only, so another set such as zuiddrecht draws nothing new', () => {
 		const readers = []
 		const walk = (dir) => {

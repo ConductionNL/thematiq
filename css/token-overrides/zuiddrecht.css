@@ -63,10 +63,12 @@
  * another width or the plain entry. */
 :root {
 	--thematiq-nav-settings-entry: 1;
+	--thematiq-nav-count-badge: 1;
 	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-block: 1;
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
@@ -339,33 +341,19 @@ body {
 /* A group caption: 12px small capitals in grey, 6px above its first entry
  * and 20px under the group before it. */
 
-/* A caption drawn as a heading (Settings: "Personal", "Administration") is
- * an h2, which the NL Design heading sheet sizes with !important. */
+/* The caption's box (a plain 16px line, also for a caption drawn as a
+ * heading) comes from --thematiq-nav-caption-block in css/component-scopes.css. */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	/* The NL Design text sheet paints every span the surface text with an
-	 * id-strength !important rule; it reads this variable first. */
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	display: block !important;
-	height: auto !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	line-height: 16px !important;
 }
 
-/* An entry: the shell canon's 34px row at 14px (same-shell-every-page,
- * decision 2: navigation rows 34px in every app), 10px in from its edge, a
- * 20px icon 12px from the label; the selected one is the soft style's
- * (navigation-active-soft.css). */
+/* An entry: 10px in from its edge, a 20px icon 12px from the label; the selected
+ * one is the soft style's (navigation-active-soft.css). The 34px row comes from
+ * the shared layer (workplace-layout.css, --tq-row), so it is not repeated here. */
 :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry {
-	min-height: 34px;
 	border-radius: var(--border-radius-element, 8px);
-}
-
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-entry-link {
-	min-height: 34px;
 }
 
 /* Labels in 500, as board DqSidebar draws them (coordinator decision of
@@ -380,24 +368,17 @@ body {
 	font-weight: 500;
 }
 
-/* The count: a 22px light-blue circle with deep-blue 12px bold figures (it grows into
- * a pill past two figures). The NL Design element sheet paints every `div`
- * outside the header with an id-strength rule, so this carries three. */
+/* The count: light blue with deep-blue figures. Its 22px circle (a pill past
+ * two figures) comes from `--thematiq-nav-count-badge: 1`. The NL Design
+ * element sheet paints every `div` outside the header with an id-strength
+ * rule, so this carries three. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	.counter-bubble__counter:not(#header *) {
-	box-sizing: border-box;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 11px;
 	background-color: var(
 		--nldesign-component-navigation-badge-background-color
 	) !important;
 	color: var(--nldesign-component-navigation-badge-color) !important;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 22px;
 }
 
 /* The card ("Dag afsluiten") sits at the foot of the column
@@ -425,16 +406,7 @@ body {
  * (`nav.footer: ["settings", …]`): drawn as one of those entries, 40px,
  * regular weight, its icon where the entries carry theirs, 2px above the
  * next entry as in one list. `--thematiq-nav-footer-sized: 1` draws the row
- * and the pull-up; this file keeps the padding, the corner and the icon. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue {
-	padding: 0 10px !important;
-	border-radius: var(--border-radius-element, 8px);
-}
-
+ * and the pull-up; this file keeps the corner and the icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']

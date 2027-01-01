@@ -361,6 +361,24 @@ class TokenSetServiceSelectableTest extends TestCase {
 	}//end testTheActiveSetIsAlwaysSelectable()
 
 	/**
+	 * vng-token-set 'VNG appears in admin dropdown': once VNG is the active set
+	 * the real catalogue offers it under its display name.
+	 *
+	 * @spec openspec/specs/vng-token-set/spec.md
+	 *
+	 * @return void
+	 */
+	public function testVngIsOfferedUnderItsNameOnTheRealCatalogueWhileItIsActive(): void {
+		$config = ['token_set' => 'vng'];
+
+		$offered = $this->selectable(appConfig: $config, appPath: $this->repoRoot());
+		$names = array_column($offered, 'name', 'id');
+
+		$this->assertArrayHasKey(key: 'vng', array: $names);
+		$this->assertSame(expected: 'VNG Vereniging Nederlandse Gemeenten', actual: $names['vng']);
+	}//end testVngIsOfferedUnderItsNameOnTheRealCatalogueWhileItIsActive()
+
+	/**
 	 * A set only a per-group mapping points at is still selectable: the group
 	 * picker is fed from this same list, so filtering it out would hide a
 	 * theme that is still being applied.
@@ -493,6 +511,8 @@ class TokenSetServiceSelectableTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
 	 *
 	 * @return void
+	 * @spec openspec/specs/zuiddrecht-token-set/spec.md#scenario-the-set-is-selectable
+	 * @spec openspec/specs/token-sets/spec.md#scenario-every-named-shipped-set-the-audit-passes-is-offered
 	 */
 	public function testEveryNamedShippedSetTheAuditPassesIsOfferedOnTheRealCatalogue(): void {
 		$config = ['token_set' => 'nextcloud'];

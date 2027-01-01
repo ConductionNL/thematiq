@@ -79,6 +79,7 @@ final class LogoLayerServiceTest extends TestCase {
 	 * A set's own logo, the first extension that exists, with its watermark and emblem when it ships them.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-the-logo-style-is-found-by-its-id-and-a-raster-logo-is-served-like-an-svg
 	 */
 	public function testASetsOwnLogoWithItsWatermarkAndEmblem(): void {
 		$plain = $this->service(files: ['img/logos/a.png', 'img/logos/a.webp'])->layer(tokenSet: 'a');
@@ -106,6 +107,8 @@ final class LogoLayerServiceTest extends TestCase {
 	 * @spec openspec/specs/platform-properties/spec.md#requirement-an-uploaded-core-logo-wins-over-the-sets-logo-req-tplat-001
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-an-administrator-uploaded-a-logo-in-core
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-no-logo-was-uploaded
 	 */
 	public function testAnUploadedCoreLogoWinsOverTheSetsOwnLogo(): void {
 		$files = ['img/logos/b.svg', 'img/logos/b-emblem-grey.svg', 'img/logos/b-emblem.png'];
@@ -189,6 +192,8 @@ final class LogoLayerServiceTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-dark-version-of-the-logo-is-a-choice-req-aset-109
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-same-logo-in-dark-mode
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-own-file
 	 */
 	public function testTheDarkLogoFollowsTheChoice(): void {
 		$pair = ['img/logos/a.svg', 'img/logos/a-dark.png'];

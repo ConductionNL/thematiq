@@ -16,6 +16,7 @@ starting a preview MUST validate the token set id via `TokenSetService::isValidT
 reject invalid ids.
 
 #### Scenario: Starting a preview writes only user values
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewWritesBothUserValuesWithExpiry and ::testStartPreviewLeavesTheInstanceWideSetAndOtherUsersAlone (phpunit)
 
 - GIVEN an admin with uid `admin` and active instance-wide token set `rijkshuisstijl`
 - WHEN the admin starts a preview of `amsterdam`
@@ -24,6 +25,7 @@ reject invalid ids.
 - AND the app value `token_set` MUST remain `rijkshuisstijl` unchanged
 
 #### Scenario: Invalid token set id is rejected
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewRejectsInvalidId and tests/Unit/Controller/PreviewControllerTest.php::testStartReturns400ForInvalidId (phpunit)
 
 - GIVEN a preview start request for id `does-not-exist`
 - WHEN `ThemePreviewService::startPreview()` validates the id
@@ -52,6 +54,7 @@ menu-labels, and the per-app exclusion guard MUST keep their active behaviour. A
 failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 
 #### Scenario: Non-admin users are never affected
+@e2e exclude covered in part by tests/Unit/Service/ThemePreviewServiceTest.php::testAnAdminsPreviewDoesNotReachAnotherUser and tests/Unit/Service/ThemePreviewBannerServiceTest.php::testInactivePreviewEmitsNothing (phpunit): another user resolves the instance-wide set and gets no banner payload. Not asserted: the rendered pages of a second user
 
 - GIVEN an admin is actively previewing `amsterdam`
 - AND a second, non-admin user browses the instance
@@ -60,6 +63,7 @@ failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 - AND no preview banner markup, script, or style MUST be present in their pages
 
 #### Scenario: Previewing admin sees the previewed set on real pages
+@e2e exclude covered in part by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetReturnsPreviewedSetWhenAllValid (phpunit): the previewing admin resolves the previewed set. Not asserted: the stylesheets loaded on a real page and that custom overrides load last
 
 - GIVEN an admin has an active, non-expired preview of `amsterdam`
 - WHEN that admin loads any themed page (Files, Dashboard, the settings area)
@@ -94,6 +98,7 @@ MUST show the previewed set's name, a statement that only the current user sees 
 without an active preview.
 
 #### Scenario: Banner appears on all themed pages for the previewer
+@e2e exclude the banner is one script that every themed page loads, so a jsdom page proves it; which pages receive the script is the injection layer's part; vitest tests/vitest/previewBanner.spec.js::shows the preview by name as a status, with a Publish link to the theming settings (the link and the Discard button are native, so the keyboard reaches both)
 
 - GIVEN an admin with an active preview of "Gemeente Amsterdam"
 - WHEN they load Files, Dashboard, or the settings area
@@ -102,6 +107,7 @@ without an active preview.
 - AND the banner MUST expose Publish and Discard controls operable by keyboard
 
 #### Scenario: Discard from the banner
+@e2e exclude the banner script runs in a jsdom page with fetch and reload replaced; vitest tests/vitest/previewBanner.spec.js::discards the preview with a DELETE and reloads the page
 
 - GIVEN the banner is shown
 - WHEN the admin activates Discard
@@ -115,6 +121,8 @@ without an active preview.
 - THEN neither `preview-banner.js`, `preview-banner.css`, nor the preview initial-state payload
   MUST be included in the response
 
+@e2e exclude the banner's payload and assets are chosen in PHP and its controls are a vanilla script, both proven below the browser; covered by tests/Unit/Service/ThemePreviewBannerServiceTest.php::testActivePreviewEmitsAssetsAndState (banner assets and the preview state for the previewer), tests/Unit/Service/ThemePreviewBannerServiceTest.php::testInactivePreviewEmitsNothing (no payload without a preview), tests/vitest/previewBanner.spec.js::shows the preview by name, as a status, with a Publish link to the theming settings (the banner text, role and Publish) and tests/vitest/previewBanner.spec.js::discards the preview with a DELETE and reloads the page (Discard) (PHPUnit and vitest).
+
 ### Requirement: Preview Lifecycle Endpoints
 
 The app MUST expose three admin-only endpoints, each annotated
@@ -126,6 +134,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 (non-expired) preview MUST return HTTP 400 and change nothing.
 
 #### Scenario: Endpoints are admin-only
+@e2e exclude covered in part by tests/Unit/Controller/PreviewControllerTest.php::testAllMethodsAreAdminAnnotated (phpunit): every preview endpoint carries the admin-setting check. Not asserted: a non-admin request rejected at runtime
 
 - GIVEN an unauthenticated caller or an authenticated non-admin user
 - WHEN any `/settings/preview*` endpoint is called
@@ -133,6 +142,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
   MUST change
 
 #### Scenario: Publish promotes preview to instance-wide active
+@e2e exclude covered in part by tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewSetsAppValueAndClearsUserValues and tests/Unit/Controller/PreviewControllerTest.php::testPublishReturnsOkWithPublishedTokenSet (phpunit): the app value becomes the previewed set and the preview user values are deleted. Not asserted: other users' later page loads
 
 - GIVEN admin `admin` has an active preview of `amsterdam` and the active set is
   `rijkshuisstijl`
@@ -142,10 +152,13 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 - AND every user's subsequent page loads MUST render `amsterdam`
 
 #### Scenario: Publish without an active preview
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewThrowsWhenNoActivePreview and tests/Unit/Controller/PreviewControllerTest.php::testPublishReturns400WhenNoActivePreview (phpunit)
 
 - GIVEN the caller has no preview user values (or only expired ones)
 - WHEN `POST /settings/preview/publish` is called
 - THEN the response MUST be HTTP 400 and the app value `token_set` MUST be unchanged
+
+@e2e exclude the endpoints answer admins only and publish writes app config, which a browser cannot read; covered by tests/Unit/Controller/PreviewControllerTest.php::testAllMethodsAreAdminAnnotated (admin-only), tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewSetsAppValueAndClearsUserValues (token_set promoted and both preview values deleted), tests/Unit/Controller/PreviewControllerTest.php::testPublishReturns400WhenNoActivePreview and tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewThrowsWhenNoActivePreview (publish without a preview) (PHPUnit).
 
 ### Requirement: Publish Runs The Existing Instance-Wide Dialogs
 Publishing a preview from the UI MUST run the same guarded flow as a direct instance-wide token set

@@ -165,6 +165,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * Unmapped tokens degrade to a structured skipped entry, never an error.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-unmapped-dtcg-tokens-degrade-to-skipped-counts
 	 */
 	public function testUnmappedTokensAreSkippedWithReason(): void {
 		$document = [
@@ -240,6 +241,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * The action colour has its own paths, and the longer path wins over `color.action`.
 	 *
 	 * @return void
+	 * @spec openspec/specs/action-colour/spec.md#scenario-a-design-tokens-file
 	 */
 	public function testTheActionColourMapsByPath(): void {
 		$result = $this->mapper->map(document: [
@@ -440,6 +442,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * token path and the deprecation message.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-deprecated-token-imports-with-a-surfaced-warning
 	 */
 	public function testDeprecatedTokenImportsWithWarning(): void {
 		$document = $this->loadFixture(name: '09-deprecated.tokens.json');
@@ -555,6 +558,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * cycle path, without aborting the import of an unrelated valid token.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-alias-cycle-produces-an-actionable-per-token-error
 	 */
 	public function testAliasCycleProducesActionableError(): void {
 		$document = $this->loadFixture(name: '06-alias-cycle.tokens.json');
@@ -579,6 +583,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * declaration is emitted for it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-dangling-alias-is-reported-with-its-missing-target
 	 */
 	public function testDanglingAliasReportsMissingTarget(): void {
 		$document = $this->loadFixture(name: '07-alias-dangling.tokens.json');
@@ -961,6 +966,7 @@ class DesignTokensMapperTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md#requirement-w3c-design-tokens-json-import
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-display-p3-colour-outside-srgb-is-clipped-and-reported
 	 */
 	public function testOutOfGamutWithoutHexIsClipped(): void {
 		$result = $this->mapColour(value: ['colorSpace' => 'display-p3', 'components' => [1, 0, 0]]);

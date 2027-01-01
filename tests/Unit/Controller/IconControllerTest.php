@@ -133,6 +133,7 @@ class IconControllerTest extends TestCase {
 	 * The same name serves the file of the pack the request's design system uses.
 	 *
 	 * @return void
+	 * @spec openspec/specs/icon-packs/spec.md#scenario-the-route-serves-the-active-packs-icon
 	 */
 	public function testTheIconFollowsTheDesignSystem(): void {
 		$nl = $this->controller(tokenSet: 'rijkshuisstijl')->show(name: 'home');

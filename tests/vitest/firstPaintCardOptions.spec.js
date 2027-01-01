@@ -17,6 +17,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 const SETS = path.join(ROOT, 'css/token-overrides')
 
 describe('launchpad loading card options', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-kvk-set
 	it('kvk draws its loading cards square with the orange top line', () => {
 		const kvk = read('css/token-overrides/kvk.css')
 		expect(kvk).toContain('--lp-first-paint-card-radius: 0px;')
@@ -31,12 +32,14 @@ describe('launchpad loading card options', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-baarn-set
 	it('baarn draws its loading cards square, as its loaded widget cards', () => {
 		const baarn = read('css/token-overrides/baarn.css')
 		expect(baarn).toContain('--lp-first-paint-card-radius: 0px;')
 		expect(baarn).not.toContain('--lp-first-paint-card-accent')
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-kvk-set
 	it('kvk and rijkshuisstijl hold the loading page in their 1280px start page column, 10px between cards', () => {
 		for (const set of ['kvk', 'rijkshuisstijl']) {
 			const css = read(`css/token-overrides/${set}.css`)
@@ -47,6 +50,7 @@ describe('launchpad loading card options', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-zuiddrecht-set
 	it('no other set names the column options', () => {
 		const others = fs
 			.readdirSync(SETS)
@@ -62,6 +66,7 @@ describe('launchpad loading card options', () => {
 		}
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-zuiddrecht-set
 	it('no other set names the options', () => {
 		const others = fs
 			.readdirSync(SETS)

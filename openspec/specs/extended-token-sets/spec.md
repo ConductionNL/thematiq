@@ -16,12 +16,14 @@ The system MUST support all organization token sets available in the `nl-design-
 - GIVEN an organization (e.g., Utrecht) has a complete token set
 - WHEN an admin selects "Gemeente Utrecht" in the nldesign settings
 - THEN the Nextcloud instance MUST render with Utrecht's brand colors, typography, and border radius
+@e2e exclude the rendered result is the declarations the set file ships; covered by tests/vitest/extendedTokenSetsSelection.spec.js::Scenario: Organization with complete token set, Utrecht brings its own colour, font and radius (vitest)
 
 #### Scenario: Organization with incomplete token set
 - GIVEN an organization (e.g., Groningen) has a partial token set that only defines font weights
 - WHEN an admin selects "Gemeente Groningen" in the nldesign settings
 - THEN the defined tokens (font weights) MUST use Groningen's values
 - AND undefined tokens (primary color, border radius) MUST fall back to the defaults from `defaults.css`
+@e2e exclude a token a set leaves out is resolved by the cascade from defaults.css; covered by tests/vitest/extendedTokenSetsSelection.spec.js::Scenario: Organization with incomplete token set, Groningen keeps its own values and leaves the rest to defaults.css (vitest)
 
 #### Scenario: New organization added upstream
 - GIVEN a new municipality adds their token set to the `nl-design-system/themes` repository
@@ -75,10 +77,13 @@ The system MUST maintain a `token-sets.json` manifest file that maps token set I
 The system MUST dynamically discover available token sets from the filesystem instead of using a hardcoded list.
 
 #### Scenario: Token set validation
+@e2e exclude validation is a file check in PHP, not a browser state; PHPUnit tests/Unit/Service/TokenSetServiceMergeTest.php::testAnIdThatLeavesTheTokensDirectoryIsNoSet asserts a set is valid exactly when css/tokens/<id>.css exists and refuses an id with a slash or dots, tests/Unit/Service/ActiveTokenSetServiceTest.php::testInvalidSetWritesNothing that an invalid set is refused and stores nothing, and tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers that the controller answers 400
 - GIVEN an admin submits a `setTokenSet` API request with `tokenSet=groningen`
 - WHEN the controller validates the request
 - THEN it MUST check that `css/tokens/groningen.css` exists on disk
 - AND it MUST NOT use a hardcoded array of valid set names
+
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists and tests/Unit/Controller/SettingsControllerTest.php::testSetTokenSetAnswers (phpunit): a set is valid only when `css/tokens/<id>.css` exists (utrecht, written to disk in the test, is valid; atlantis, with no file, is not), and the controller answers 400 for a set the service refuses
 
 #### Scenario: Available token sets API
 - GIVEN a client requests the list of available token sets

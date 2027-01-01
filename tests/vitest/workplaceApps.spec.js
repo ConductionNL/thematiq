@@ -105,6 +105,7 @@ describe('the workplace app layer script', () => {
 		expect(style.getPropertyValue('--thematiq-mail-empty-title')).toBe('')
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-another-apps-sheet-does-not-wake-mails-words
 	it("does not wake Mail's words on a Deck page, nor without Mail's sheet", async () => {
 		document.body.innerHTML = '<div id="content" class="app-deck"></div>'
 		appLayer = 'mail'
@@ -125,6 +126,9 @@ describe('the workplace app layer script', () => {
 		).toBe('')
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-the-keyboard-brings-the-focus-ring-back
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-files-gets-the-input-mode
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-files-asks-nothing-of-deck
 	it('marks pointer use on a Files page and asks nothing of Deck there', async () => {
 		global.fetch = vi.fn()
 		window.history.replaceState({}, '', '/apps/deck/board/2')
@@ -196,6 +200,7 @@ describe('the workplace app layer script', () => {
 		expect(heads()).toEqual(['Mon 23/11/2026', 'Sun 01/11/2026'])
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-the-month-view-keeps-its-weekday-heads
 	it("leaves the month view's weekday heads alone", async () => {
 		document.body.innerHTML = WEEK.replace(
 			'fc-timeGridWeek-view',
@@ -837,6 +842,7 @@ describe('the entry states of Calendar and the card mid-move of Deck', () => {
 		expect(read('css/workplace-apps/deck.css')).toContain('`.smooth-dnd-ghost`')
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-yesterdays-meeting
 	it('fades a past entry in the week and the month view, from tokens and the content element', () => {
 		const rules = rulesNaming('css/workplace-apps/calendar.css', 'fc-event-past')
 		const selectors = rules.map((rule) => rule.selector).join(' ')
@@ -878,6 +884,7 @@ describe('the entry states of Calendar and the card mid-move of Deck', () => {
 		}
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-a-tentative-meeting
 	it('draws an entry not answered yet, or tentative, with a dashed frame and a dashed 3px edge on white', () => {
 		const tentative = rulesNaming(
 			'css/workplace-apps/calendar.css',
@@ -907,6 +914,8 @@ describe('the entry states of Calendar and the card mid-move of Deck', () => {
 		expect(writesNoColour(tentative)).toBe(true)
 	})
 
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-a-card-between-two-columns
+	// @spec openspec/specs/workplace-app-sheets/spec.md#scenario-reduced-motion
 	it("lifts the dragged card from Deck's content element, the tilt only without reduced motion", () => {
 		const rules = rulesNaming('css/workplace-apps/deck.css', 'smooth-dnd-ghost')
 		const lift = rules.find((rule) => rule.media === null)
@@ -1012,6 +1021,7 @@ describe('the app sheets hold no shared rule', () => {
 			})
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-deck-declares-the-fold
 	it('Deck declares the fold while its sidebar is open and sets no rail itself', () => {
 		const declared = []
 		const sheet = postcss.parse(read('css/workplace-apps/deck.css'))

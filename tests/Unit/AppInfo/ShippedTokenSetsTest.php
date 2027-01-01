@@ -86,6 +86,7 @@ class ShippedTokenSetsTest extends TestCase {
 	 * Every manifest entry has an id matching a CSS file and a name and description; a file without an entry gets an auto name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-manifest-entry-with-full-metadata
 	 */
 	public function testEveryManifestEntryHasItsFileAndItsFields(): void {
 		$css = $this->cssIds();
@@ -107,6 +108,9 @@ class ShippedTokenSetsTest extends TestCase {
 	 * Listing, setting and previewing token sets are mapped to the settings controller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-list-token-sets-route
+	 * @spec openspec/specs/token-sets/spec.md#scenario-set-active-token-set-route
+	 * @spec openspec/specs/token-sets/spec.md#scenario-token-set-preview-route
 	 */
 	public function testTheTokenSetRoutesAreMapped(): void {
 		$routes = (require $this->root() . '/appinfo/routes.php')['routes'];

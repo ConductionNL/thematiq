@@ -36,6 +36,7 @@ describe('the KVK apps menu', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-cards-from-set-tokens
 	it('draws an app as a bordered card, icon over name over purpose', () => {
 		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
 		const tile = block(kvk, TILE)
@@ -49,10 +50,8 @@ describe('the KVK apps menu', () => {
 		expect(block(kvk, `${TILE} .app-item__circle`)).toMatch(
 			/color: var\(--kvk-basis-color-highlight-bg-default\);/,
 		)
-		expect(block(kvk, `${TILE} .app-item__label`)).toMatch(/font-size: 15px;/)
-		expect(block(kvk, `${TILE} .thematiq-app-menu__description`)).toMatch(
-			/font-size: 12px;/,
-		)
+		// The 15px name and 12px purpose line come from the shared entry flag.
+		expect(kvk).toMatch(/--thematiq-app-menu-entry-fixed:\s*1;/)
 	})
 
 	it('keeps folded cards folded', () => {

@@ -123,6 +123,7 @@ describe('an app’s configured name', () => {
 		expect(name.textContent).toBe('Intranet')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-an-app-carries-the-organisations-name-for-it
 	it('keeps every app’s own name without a configured one', async () => {
 		const grid = page()
 		installState(

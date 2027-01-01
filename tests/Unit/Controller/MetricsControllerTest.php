@@ -129,6 +129,7 @@ class MetricsControllerTest extends TestCase {
 	 * `index()` MUST NOT carry `#[PublicPage]` — its presence would make the
 	 * endpoint reachable by any unauthenticated caller, defeating the
 	 * admin-auth requirement (ADR-006).
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-endpoint-rejects-unauthenticated-requests
 	 *
 	 * @return void
 	 */
@@ -146,6 +147,7 @@ class MetricsControllerTest extends TestCase {
 	 * `index()` MUST NOT carry `#[NoAdminRequired]` — its presence would
 	 * allow any authenticated (non-admin) user through, still short of the
 	 * admin-only requirement (ADR-006).
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-endpoint-rejects-unauthenticated-requests
 	 *
 	 * @return void
 	 */
@@ -164,6 +166,8 @@ class MetricsControllerTest extends TestCase {
 	 * MUST remain — a Prometheus scraper authenticates via HTTP Basic/an
 	 * app-password and cannot present a CSRF token.
 	 *
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-metrics-endpoint-serves-an-authenticated-admin-without-a-csrf-token
+	 *
 	 * @return void
 	 */
 	public function testIndexDeclaresNoCsrfRequired(): void {
@@ -180,6 +184,7 @@ class MetricsControllerTest extends TestCase {
 	 * Sanity/regression check: the auth posture is enforced by middleware,
 	 * never invoked when calling the method directly — the metrics body
 	 * itself must still be produced unchanged.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-up-gauge-always-1-when-endpoint-responds
 	 *
 	 * @return void
 	 */
@@ -191,8 +196,44 @@ class MetricsControllerTest extends TestCase {
 	}//end testIndexStillReturnsMetricsBody()
 
 	/**
+	 * The scrape answers in the Prometheus text exposition format.
+	 *
+	 * @return void
+	 */
+	public function testIndexAnswersInThePrometheusTextFormat(): void {
+		// Response::getHeaders() needs a booted server, so read what index() sets.
+		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Controller/MetricsController.php');
+
+		$this->assertStringContainsString(
+			needle: "addHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')",
+			haystack: $source,
+			message: 'The scrape must carry the Prometheus exposition content type.'
+		);
+	}//end testIndexAnswersInThePrometheusTextFormat()
+
+	/**
+	 * The route is still a GET on /api/metrics mapped to metrics#index.
+	 *
+	 * @return void
+	 */
+	public function testTheMetricsRouteIsStillMappedToIndex(): void {
+		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+
+		$matching = array_filter(
+			array: $routes['routes'],
+			callback: static fn (array $route): bool => ($route['url'] ?? '') === '/api/metrics'
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $matching);
+		$this->assertSame(expected: 'metrics#index', actual: array_values($matching)[0]['name']);
+		$this->assertSame(expected: 'GET', actual: array_values($matching)[0]['verb']);
+	}//end testTheMetricsRouteIsStillMappedToIndex()
+
+	/**
 	 * The audit counter defaults to zero when no entry has ever been
 	 * written (fresh install / unset app value).
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-counter-format
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-counter-defaults-to-zero
 	 *
 	 * @return void
 	 */
@@ -210,6 +251,7 @@ class MetricsControllerTest extends TestCase {
 	/**
 	 * The audit counter reflects the current `audit_entries_total` app
 	 * value (cast to int).
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-counter-format
 	 *
 	 * @return void
 	 */
@@ -243,6 +285,8 @@ class MetricsControllerTest extends TestCase {
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenarios "Token set
 	 * count error handled gracefully" and "Token set metrics fail, other
 	 * metrics succeed".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-token-set-count-error-handled-gracefully
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-token-set-metrics-fail-other-metrics-succeed
 	 *
 	 * @return void
 	 */
@@ -271,6 +315,7 @@ class MetricsControllerTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Active token
 	 * set in error recovery".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-active-token-set-in-error-recovery
 	 *
 	 * @return void
 	 */
@@ -288,6 +333,8 @@ class MetricsControllerTest extends TestCase {
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenarios "Override
 	 * count error handled gracefully" and "Custom overrides fail, other
 	 * metrics succeed".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-override-count-error-handled-gracefully
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-custom-overrides-fail-other-metrics-succeed
 	 *
 	 * @return void
 	 */
@@ -317,6 +364,7 @@ class MetricsControllerTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Multiple
 	 * failures handled independently".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-multiple-failures-handled-independently
 	 *
 	 * @return void
 	 */
@@ -353,6 +401,7 @@ class MetricsControllerTest extends TestCase {
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Default
 	 * token set reported when not configured". Note: the rest of the app
 	 * defaults `token_set` to `nextcloud`; the spec records that mismatch.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-default-token-set-reported-when-not-configured
 	 *
 	 * @return void
 	 */
@@ -368,6 +417,8 @@ class MetricsControllerTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenarios "No theming
 	 * syncs performed" and "Syncs counter is read from IConfig".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-no-theming-syncs-performed
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-syncs-counter-is-read-from-iconfig
 	 *
 	 * @return void
 	 */
@@ -387,6 +438,7 @@ class MetricsControllerTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Dependencies
 	 * injected".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-dependencies-injected
 	 *
 	 * @return void
 	 */
@@ -420,6 +472,7 @@ class MetricsControllerTest extends TestCase {
 	 *
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "No direct
 	 * service instantiation".
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-no-direct-service-instantiation
 	 *
 	 * @return void
 	 */
@@ -434,6 +487,9 @@ class MetricsControllerTest extends TestCase {
 	/**
 	 * The info gauge is exactly the documented line, with the three versions
 	 * and value 1, after its HELP and TYPE lines.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-info-gauge-with-version-labels
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-info-gauge-format
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-versions-read-from-correct-sources
 	 *
 	 * @return void
 	 */
@@ -450,6 +506,7 @@ class MetricsControllerTest extends TestCase {
 
 	/**
 	 * The app version is read from `installed_version` with default `0.0.0`.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-versions-read-from-correct-sources
 	 *
 	 * @return void
 	 */
@@ -462,6 +519,9 @@ class MetricsControllerTest extends TestCase {
 
 	/**
 	 * The up gauge is present with its HELP and TYPE lines and value 1.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-app-is-healthy
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-up-gauge-always-1-when-endpoint-responds
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-up-gauge-format
 	 *
 	 * @return void
 	 */
@@ -476,6 +536,7 @@ class MetricsControllerTest extends TestCase {
 
 	/**
 	 * The token set total is the service's count, with HELP and TYPE.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-token-set-metric-with-help-and-type
 	 *
 	 * @return void
 	 */
@@ -491,6 +552,8 @@ class MetricsControllerTest extends TestCase {
 
 	/**
 	 * The configured token set is the labelled gauge, with HELP and TYPE.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-active-token-set-reported
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-active-token-set-with-help-and-type
 	 *
 	 * @return void
 	 */
@@ -508,6 +571,9 @@ class MetricsControllerTest extends TestCase {
 
 	/**
 	 * The override gauge counts what the service reads, zero when none.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-custom-overrides-counted
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-no-custom-overrides
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-custom-overrides-with-help-and-type
 	 *
 	 * @return void
 	 */
@@ -526,6 +592,8 @@ class MetricsControllerTest extends TestCase {
 	/**
 	 * Every family has exactly one HELP line, one TYPE line of a valid type,
 	 * and at least one sample line.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-help-line-format
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-type-line-format
 	 *
 	 * @return void
 	 */

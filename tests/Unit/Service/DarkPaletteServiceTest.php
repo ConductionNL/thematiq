@@ -172,6 +172,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * the brand-primary exception token.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-hue-is-preserved
 	 */
 	public function testHuePreservedForBackgroundToken(): void {
 		$derived = $this->service->deriveDarkDeclarations(['--nldesign-color-header-background' => '#154273']);
@@ -254,6 +255,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * A light background token (L≈0.96) derives to a dark lightness in [0.08, 0.16].
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-lightness-scale-is-inverted-per-token-class
 	 */
 	public function testLightBackgroundDerivesToDarkLightness(): void {
 		$derived = $this->service->deriveDarkDeclarations(['--nldesign-color-background' => '#F5F6F7']);
@@ -293,6 +295,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * Non-color tokens (size, font-family) never appear in the dark output.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-non-color-tokens-pass-through-untouched
 	 */
 	public function testNonColorTokensPassThroughUntouched(): void {
 		$derived = $this->service->deriveDarkDeclarations(
@@ -314,6 +317,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * case entirely — see {@see self::testAnAliasIsResolvedToTheLiteralItPointsAt()}.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-unparseable-values-are-skipped
 	 */
 	public function testUnparseableValuesAreSkipped(): void {
 		$derived = $this->service->deriveDarkDeclarations(
@@ -608,6 +612,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * verification loop to a passing pair (snap fallback).
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-failing-derived-pair-is-repaired
 	 */
 	public function testPathologicalPairIsRepairedToPassing(): void {
 		$result = $this->service->verifyAndRepair(
@@ -626,6 +631,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * produces a warning — never rewritten by the loop.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-hand-authored-failure-warns-but-stands
 	 */
 	public function testHandAuthoredFailurePreservedAndWarned(): void {
 		// Identical fg/bg -> ratio exactly 1:1, unambiguously below the 4.5:1
@@ -708,6 +714,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * private method, so it fails if either half drifts from the other.
 	 *
 	 * @return void
+	 * @spec openspec/specs/runtime-file-storage/spec.md#scenario-the-generator-changes
 	 */
 	public function testAnArtefactFromAnOlderGeneratorIsNotFresh(): void {
 		$tokenCss = ":root {\n\t--nldesign-color-primary: #154273;\n}\n";
@@ -754,6 +761,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * everything else is eligible.
 	 *
 	 * @return void
+	 * @spec openspec/specs/high-contrast-token-set/spec.md#scenario-the-generator-leaves-the-hand-written-variant-alone
 	 */
 	public function testEligibility(): void {
 		$this->assertFalse(condition: $this->service->isEligible(designSystemId: 'none'));
@@ -767,6 +775,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * derived declarations — the override wins.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-override-replaces-derived-value
 	 */
 	public function testGenerateForSetHandAuthoredOverrideWins(): void {
 		file_put_contents(
@@ -862,6 +871,7 @@ class DarkPaletteServiceTest extends TestCase {
 	 * A label the set chooses itself is kept when it reads, never replaced.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-a-hand-authored-error-label-stands
 	 */
 	public function testGenerateForSetKeepsAReadableHandAuthoredErrorLabel(): void {
 		file_put_contents(

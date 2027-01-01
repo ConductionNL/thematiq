@@ -49,6 +49,7 @@ function panelRules(rel) {
 }
 
 describe('the app navigation is a flush panel', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-app-navigation-styled-as-card
 	it('paints the three navigation panels in the main background, through the unset row token', () => {
 		const [panel] = panelRules(
 			'css/systems/nldesign/element-overrides.css',

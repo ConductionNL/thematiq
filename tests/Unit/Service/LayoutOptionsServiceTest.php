@@ -54,6 +54,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'esdoornveen',
 		'warmtepompacademie',
 		'conduction-new',
+		'northwind',
 		'baarn',
 		'zeeland',
 		'kvk',
@@ -73,6 +74,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		'frankendesk',
 		'zuiddrecht',
 		'conduction-new',
+		'northwind',
 		'baarn',
 		'zeeland',
 		'kvk',
@@ -153,8 +155,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * Zuiddrecht carries both defaults, and wears them with nothing stored.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-light-layout
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-light-layout
 	 */
 	public function testZuiddrechtWearsTheLightLayoutAndTheStripe(): void {
 		$this->assertSame(expected: '', actual: $this->service->workplaceLayoutSetting());
@@ -192,8 +196,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * block has to be named here on purpose.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was
 	 */
 	public function testEveryOtherShippedSetKeepsTheDefaultLayout(): void {
 		$changed = [];
@@ -235,6 +241,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => '0',
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->setDefaults(tokenSet: 'custom-does-not-exist')
@@ -247,8 +254,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * watermark to the built-in default.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-names-a-264px-navigation-and-the-soft-entry
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-set-that-names-nothing-keeps-the-emblem
 	 */
 	public function testZuiddrechtWearsTheNewerDefaults(): void {
 		$this->assertSame(
@@ -264,6 +273,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'flat',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'square',
 			],
 			actual: $this->service->resolved(tokenSet: 'zuiddrecht')
@@ -286,6 +296,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-which-edge-of-the-top-bar-the-stripe-runs-along-is-a-layout-option
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-header-brand/spec.md#scenario-a-set-names-the-wordmark
 	 */
 	public function testKvkWearsTheTopBand(): void {
 		$this->assertSame(
@@ -301,12 +312,13 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => true,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'filled',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'kvk')
 		);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-bar-logo-wordmark', 'brand-stripe', 'brand-stripe-top', 'navigation-width', 'navigation-settings-icon-filled', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'kvk')
 		);
 		$this->assertSame(
@@ -322,6 +334,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * is the default.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-that-says-nothing-loads-nothing
 	 *
 	 * @return void
 	 */
@@ -339,6 +352,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'flat',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'square',
 			],
 			actual: $this->service->resolved(tokenSet: 'baarn')
@@ -376,6 +390,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'commonground')
@@ -416,6 +431,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'officeeu')
@@ -460,6 +476,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $this->service->resolved(tokenSet: 'proxyservices')
@@ -481,6 +498,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * Nextcloud's own top bar.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-newer-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-every-other-shipped-set-stays-as-it-was-token-set-may-carry-the-newer-layout-defaults
 	 *
 	 * @return void
 	 */
@@ -505,6 +523,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			];
 			if ($newer !== $expected) {
@@ -526,6 +545,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * choice follows the set again.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-navigation-width-is-an-admin-option
+	 * @spec openspec/specs/brand-stripe/spec.md#scenario-a-stored-placement-wins-over-the-set
 	 *
 	 * @return void
 	 */
@@ -604,8 +624,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * its `none` fallback.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-page-watermark-is-not-hidden-by-a-ground-inside-the-content-panel
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-page-watermark-off
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-page-watermark-off
 	 */
 	public function testAnAdministratorSwitchesTheKvkPageWatermarkOff(): void {
 		$this->assertContains(needle: 'page-watermark', haystack: $this->service->stylesheets(tokenSet: 'kvk'));
@@ -621,6 +643,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * @spec openspec/specs/frankendesk-token-set/spec.md#requirement-la-frankendesk-draws-the-europe-open-source-illustration-on-its-page-ground
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-draw-no-mark
 	 */
 	public function testNoOtherSetLoadsThePageWatermark(): void {
 		$withMark = [];
@@ -699,7 +722,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$service = new LayoutOptionsService(config: $this->config, designSystemService: $designSystems);
 		$this->stored = [];
 		$this->assertSame(
-			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0', 'navigationEntryStyle' => 'default', 'surfaceCorners' => 'default'],
+			expected: ['navigationWidth' => '', 'navigationActiveStyle' => 'default', 'brandStripePlacement' => 'header-and-login', 'loginWatermark' => '1', 'headerStyle' => 'default', 'brandStripeEdge' => 'bottom', 'workplaceBarLogo' => 'emblem', 'pageWatermark' => '0', 'navigationEntryStyle' => 'default', 'navigationSettingsIcon' => 'default', 'surfaceCorners' => 'default'],
 			actual: array_diff_key($service->setDefaults(tokenSet: 'odd'), ['workplaceLayout' => 1, 'brandStripe' => 1])
 		);
 	}//end testAnUnreadableNewerValueFollowsTheBuiltInDefault()
@@ -745,6 +768,7 @@ class LayoutOptionsServiceTest extends TestCase {
 				'workplaceBarLogo' => 'none',
 				'pageWatermark' => true,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $service->resolved(tokenSet: 'declares-all')
@@ -759,6 +783,7 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * The administrator's choice always wins, in both directions.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-layout-defaults
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-administrator-switches-it-off
 	 *
 	 * @return void
 	 */
@@ -833,8 +858,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * nothing, since the bar it places is the light one.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-workplace-bar-needs-the-light-layout
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-workplace-bar-needs-the-light-layout
 	 */
 	public function testTheWorkplaceHeaderNeedsTheLightLayout(): void {
 		$this->assertSame(expected: '', actual: $this->service->setOption(key: 'header_style', value: 'workplace'));
@@ -857,8 +884,10 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * the setting reads empty so the set's own value applies.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-workplace-bar
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-wears-the-workplace-bar
 	 */
 	public function testZuiddrechtWearsTheWorkplaceBarWithNothingStored(): void {
 		$this->assertSame(expected: [], actual: $this->stored);
@@ -879,8 +908,11 @@ class LayoutOptionsServiceTest extends TestCase {
 	 * watermark (the Europe open source illustration on the ground) loads last.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-header-style-is-a-layout-option
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-wears-the-hairline-bar
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesk-names-the-rail
 	 */
 	public function testLaFrankendeskWearsTheHairlineBar(): void {
 		$resolved = $this->service->resolved(tokenSet: 'frankendesk');
@@ -890,7 +922,7 @@ class LayoutOptionsServiceTest extends TestCase {
 		$this->assertSame(expected: 'rail', actual: $resolved['navigationActiveStyle']);
 		$this->assertSame(expected: 'hairline', actual: $resolved['headerStyle']);
 		$this->assertSame(
-			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'surface-corners-square', 'page-watermark'],
+			expected: ['workplace-layout', 'header-workplace', 'header-hairline', 'navigation-width', 'navigation-active-rail', 'navigation-entry-flat', 'navigation-settings-icon-filled', 'surface-corners-square', 'page-watermark'],
 			actual: $this->service->stylesheets(tokenSet: 'frankendesk')
 		);
 	}//end testLaFrankendeskWearsTheHairlineBar()

@@ -478,6 +478,8 @@ class StockTokensServiceTest extends TestCase {
 	 * The stand-in mirrors the two fields core keeps: the admin's colour and
 	 * the one the current user resolves to.
 	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-the-set-follows-core-theming
+	 *
 	 * @return void
 	 */
 	public function testTheBlockIsTheInstanceColourNotTheUsers(): void {

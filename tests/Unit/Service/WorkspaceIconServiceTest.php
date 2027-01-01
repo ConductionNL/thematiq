@@ -560,6 +560,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * Scenario: a set that declares an SVG favicon gets a `<link rel="icon">` to it on every page.
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-active-sets-svg-favicon-is-linked-on-every-page
 	 */
 	public function testTheListenerLinksTheSetFavicon(): void {
 		$tags = [];
@@ -579,6 +580,7 @@ final class WorkspaceIconServiceTest extends TestCase {
 	 * Scenario: no favicon, a raster one or a path outside img/logos/ adds no icon link.
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-a-favicon-uploaded-in-core-stays
 	 */
 	public function testTheListenerSkipsAnUnusableSetFavicon(): void {
 		$unusable = ['img/logos/x.png', 'img/logos/../../x.svg', 'img/backgrounds/x.svg'];

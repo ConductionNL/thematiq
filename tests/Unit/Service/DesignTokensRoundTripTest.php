@@ -169,6 +169,7 @@ final class DesignTokensRoundTripTest extends TestCase {
 
 	/**
 	 * The report of a round trip lists no thematiq token as skipped.
+	 * @spec openspec/specs/token-set-dtcg-export/spec.md#scenario-an-administrator-carries-a-set-out-and-back-in
 	 *
 	 * @return void
 	 */

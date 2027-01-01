@@ -219,6 +219,7 @@ describe('admin.js — core Theming panel after a sync', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-primary-picker-after-a-sync
 	it('rebinds the compiled v-bind custom property, so the picker button changes colour', async () => {
 		buildDom('6cc639bc', '6fa57444')
 		await applyOpenwoo({
@@ -263,6 +264,7 @@ describe('admin.js — core Theming panel after a sync', () => {
 		expect(field.style.getPropertyValue('--cafed00d').trim()).toBe('#ffffff')
 	})
 
+	// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-a-light-colour-keeps-its-label-legible
 	it('puts black text on a light colour, as core would', async () => {
 		buildDom('6cc639bc', '6fa57444')
 		await applyOpenwoo({
@@ -283,6 +285,7 @@ describe('admin.js — core Theming panel after a sync', () => {
 		expect(field.style.getPropertyValue('--bbb33344').trim()).toBe('#000000')
 	})
 
+	// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-after-a-reset
 	it('falls back to core defaults when a reset emptied the values', async () => {
 		buildDom('6cc639bc', '6fa57444')
 		await applyOpenwoo({

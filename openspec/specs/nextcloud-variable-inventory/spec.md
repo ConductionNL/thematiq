@@ -25,6 +25,7 @@ The repository MUST contain a generated inventory that lists every custom proper
 - THEN the inventory MUST contain `--plyr-audio-control-background-hover` with class `slot`
 
 #### Scenario: The inventory names its source
+@e2e exclude covered in part by tests/vitest/nextcloudVariableInventory.spec.js::names the versions it was read from (vitest, npm run test:inventory): both the Nextcloud and the @conduction/nextcloud-vue version read as a version number. Not asserted: that they match the release the extractor was run on
 - GIVEN the inventory is generated
 - WHEN a reader opens the file
 - THEN it MUST state the Nextcloud version it was read from
@@ -61,6 +62,7 @@ Each entry MUST carry exactly one class from `theme`, `component`, `slot`, `icon
 Each `theme` entry MUST record the value Nextcloud gives it under the default, dark, high-contrast and dark high-contrast themes.
 
 #### Scenario: A value that differs per theme is recorded per theme
+@e2e exclude covered in part by tests/vitest/nextcloudVariableInventory.spec.js::records distinct light and dark values where Nextcloud gives them (vitest): the default and dark value of --color-main-text differ. Not asserted: the high-contrast values, or any other entry
 - GIVEN Nextcloud gives `--color-main-text` one value in light and another in dark
 - WHEN the inventory is generated
 - THEN the entry MUST hold both values, keyed by theme
@@ -70,11 +72,13 @@ Each `theme` entry MUST record the value Nextcloud gives it under the default, d
 Each entry MUST carry a status of `mapped`, `settable` or `excluded`, and an excluded entry MUST carry a reason.
 
 #### Scenario: An excluded entry without a reason fails the guard
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::gives every excluded entry a reason (vitest, npm run test:inventory): the list of excluded entries without a reason must be empty and is named in the failure
 - GIVEN an inventory entry has status `excluded` and no reason
 - WHEN `npm run test:inventory` runs
 - THEN it MUST fail and MUST name the entry
 
 #### Scenario: An entry without a status fails the guard
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::gives every inventory entry a status (vitest, npm run test:inventory): the list of entries without a status must be empty and is named in the failure
 - GIVEN Nextcloud adds a property the inventory has not classified
 - WHEN the inventory is regenerated and `npm run test:inventory` runs
 - THEN it MUST fail and MUST name the new property
@@ -84,12 +88,14 @@ Each entry MUST carry a status of `mapped`, `settable` or `excluded`, and an exc
 The guard MUST fail when the number of `mapped` or `settable` entries is lower than the committed baseline and the change does not record why.
 
 #### Scenario: A removed mapping is caught
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::matches the baseline exactly, in both directions (vitest, npm run test:inventory): the counts per class and status must equal the committed baseline. Not asserted: the message naming the entry that lost its status
 - GIVEN the baseline records 66 mapped theme entries
 - WHEN a change leaves 65 and records no removal
 - THEN `npm run test:inventory` MUST fail
 - AND the message MUST name the entry that lost its status
 
 #### Scenario: thematiq maps a name the inventory does not know
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js::thematiq assigns no Nextcloud-style name that Nextcloud does not have (vitest, npm run test:inventory): any such name outside the recorded dead assignments fails and is named
 - GIVEN a stylesheet in thematiq assigns `--color-primary-element-ligth`
 - WHEN `npm run test:inventory` runs
 - THEN it MUST fail and MUST name the unknown property
@@ -99,6 +105,7 @@ The guard MUST fail when the number of `mapped` or `settable` entries is lower t
 The committed inventory MUST be exactly what the extractor produces for the recorded versions.
 
 #### Scenario: A hand edit is caught
+@e2e exclude the check is a script run on a fixture tree, not a rendered page; vitest tests/vitest/nextcloudVariableInventoryDrift.spec.js::fails on a hand edit and reports the first differing entry
 - GIVEN someone edits `nextcloud-variables.json` by hand
 - WHEN the drift check runs with the recorded versions
 - THEN it MUST fail and MUST report the first differing entry

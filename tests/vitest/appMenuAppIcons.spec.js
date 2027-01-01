@@ -147,6 +147,7 @@ describe('an app’s configured icon', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvk-draws-the-boards-outline-glyphs-for-its-external-systems
 	it('draws a configured path on an external app’s tile in place of its own icon', async () => {
 		const grid = page()
 		installState({
@@ -191,6 +192,7 @@ describe('an app’s configured icon', () => {
 		expect(other.querySelector('path').getAttribute('d')).toBe('M1 1h2v2H1z')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvk-shows-thema
 	it('draws a tile of its own for a grouped app with an href that Nextcloud draws none for', async () => {
 		const grid = page()
 		const base = state({

@@ -298,6 +298,13 @@
             "textThreshold": 4.5,
             "uiThreshold": 3.0
         },
+        "northwind": {
+            "verdict": "pass",
+            "textRatio": 9.08,
+            "uiRatio": 9.08,
+            "textThreshold": 4.5,
+            "uiThreshold": 3.0
+        },
         "officeeu": {
             "verdict": "pass",
             "textRatio": 4.57,

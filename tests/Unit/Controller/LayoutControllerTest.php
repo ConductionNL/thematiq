@@ -130,6 +130,7 @@ class LayoutControllerTest extends TestCase {
 	 * A choice is stored, audited, and answered with what the page resolves to.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-workplace-layout-is-an-admin-option
+	 * @spec openspec/specs/brand-stripe/spec.md#scenario-the-choice-is-stored
 	 *
 	 * @return void
 	 */
@@ -163,6 +164,7 @@ class LayoutControllerTest extends TestCase {
 					'workplaceBarLogo' => 'emblem',
 					'pageWatermark' => false,
 					'navigationEntryStyle' => 'default',
+					'navigationSettingsIcon' => 'default',
 					'surfaceCorners' => 'default',
 				],
 			],
@@ -200,6 +202,7 @@ class LayoutControllerTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $response->getData()['resolved']
@@ -251,6 +254,7 @@ class LayoutControllerTest extends TestCase {
 				'workplaceBarLogo' => 'wordmark',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $response->getData()['resolved']

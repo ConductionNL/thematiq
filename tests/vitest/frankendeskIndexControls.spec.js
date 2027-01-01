@@ -66,6 +66,7 @@ const libraryDecls = (selectorPart, prop) => {
 }
 
 describe('La Frankendesk index page controls', () => {
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-segment-switch
 	it('draws the segment switch square with a 1px edge in the text colour at 14px, the pressed one filled #000091 with white words', () => {
 		expect(page['--cn-segment-radius']).toBe('0')
 		expect(libraryDecls('.cn-index-segment-switch__button', 'border')).toContain(
@@ -106,6 +107,7 @@ describe('La Frankendesk index page controls', () => {
 		expect(size).toBe('14px')
 	})
 
+	// @spec openspec/specs/frankendesk-token-set/spec.md#scenario-quick-filters-drawn-as-tabs
 	it('draws quick filters as tabs on the hairline, the current one in #000091 over a 2px indicator, its count in a pill', () => {
 		const bar = libraryDecls('.cn-quick-filter-bar--tabs', 'border-bottom')
 		expect(bar).toContain(

@@ -104,6 +104,7 @@ describe('an app’s name from app_titles', () => {
 		delete global.OCP
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-pin-title-per-set
 	it('names the launchpad pin and tile Vandaag and keeps every app in the grid', async () => {
 		const grid = page()
 		installState(state({ appTitles: { launchpad: 'Vandaag' } }))
@@ -113,6 +114,7 @@ describe('an app’s name from app_titles', () => {
 		expect(pinNames()).toEqual(['Vandaag', 'Dossiq'])
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-section-title-wins
 	it('lets a section app’s title win over app_titles', async () => {
 		const grid = page()
 		installState(

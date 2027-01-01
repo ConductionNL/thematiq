@@ -30,7 +30,7 @@ const declsFor = (test, media = null) => {
 }
 
 describe('conduction-new sign-in', () => {
-	it('draws the brand copy in the panel, in nl and en, hidden on the phone', () => {
+	it('draws the brand copy in the panel, in nl and en, and the pitch only beside the form', () => {
 		expect(
 			declsFor((s) => s === ':root body#body-login::after')['content'],
 		).toContain('Cases, documents')
@@ -48,10 +48,89 @@ describe('conduction-new sign-in', () => {
 			declsFor(
 				(s) =>
 					s.includes('body#body-login::after')
-					&& s.includes('.wrapper::before'),
+					&& s.includes('.wrapper::before')
+					&& !s.includes(':has(.login-box)'),
 				'(max-width: 719px)',
 			)['display'],
 		).toBe('none')
+	})
+
+	it('centres the brand copy on the panel in a 360px column, left of the app ring', () => {
+		const shared = declsFor(
+			(s) => s === ':root body#body-login::after,\n:root body#body-login .wrapper::before',
+		)
+		expect(shared['max-width']).toBe('360px')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper::before')['inset-block'],
+		).toBe('auto calc(50% - 29px)')
+		expect(
+			declsFor((s) => s === ':root body#body-login::after')['inset-block'],
+		).toBe('calc(50% + 49px) auto')
+	})
+
+	it('draws the eyebrow with the orange hex over the headline, and sizes the copy as the board', () => {
+		const panel =
+			':root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper::after'
+		const eyebrow = declsFor((s) => s === panel)
+		expect(eyebrow['content']).toBe("'Workplace · Conduction'")
+		expect(eyebrow['inset-block']).toBe('calc(50% - 106px) auto')
+		expect(eyebrow['font-size']).toBe('12px')
+		expect(eyebrow['background']).toContain('login-eyebrow-hex.svg')
+		expect(
+			declsFor((s) => s === panel.replace(':root body', ':root:lang(nl) body'))['content'],
+		).toBe("'Werkplek · Conduction'")
+		expect(declsFor((s) => s === panel, '(max-width: 719px)')['display']).toBe('none')
+		expect(read('img/login-eyebrow-hex.svg')).toContain('#F36C21')
+		expect(
+			declsFor((s) => s === ':root body#body-login .wrapper::before')['font-size'],
+		).toBe('44px')
+		const lead = declsFor((s) => s === ':root body#body-login::after')
+		expect(lead['font-size']).toBe('18px')
+		expect(lead['color']).toBe('var(--c-cobalt-100)')
+	})
+
+	it('draws the trust line at the foot of the panel when the window is tall enough', () => {
+		const trust =
+			':root body#body-login:not(:has(> #thematiq-login-hexwave)):not(:has(.body-login-container)) .wrapper > .v-align::before'
+		const line = declsFor((s) => s === trust)
+		expect(line['content']).toContain('Open source, EUPL-1.2')
+		expect(line['inset-block']).toBe('auto 48px')
+		expect(line['font-size']).toBe('11px')
+		expect(line['display']).toBe('none')
+		expect(
+			declsFor((s) => s === trust.replace(':root body', ':root:lang(nl) body'))['content'],
+		).toContain('Gehost in Nederland')
+		expect(
+			declsFor((s) => s === trust, '(min-width: 720px) and (min-height: 700px)')['display'],
+		).toBe('block')
+	})
+
+	it('sets the white emblem before the wordmark in the panel, as the board brand block', () => {
+		const logo = declsFor(
+			(s) =>
+				s
+				=== ':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) #header.header-guest:not(#x) .logo',
+		)
+		expect(logo['background-image']).toContain('conduction-new-emblem-white.svg')
+		expect(logo['background-image']).toContain('conduction-new-dark.svg')
+		expect(logo['background-size']).toContain('35px 40px')
+		expect(logo['background-size']).toContain('auto 28px')
+		expect(logo['background-position']).toContain('left 47px center')
+	})
+
+	it('pins the footer line to the foot of the form column under a square cobalt-200 rule', () => {
+		const sel =
+			':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave)) footer.guest-box'
+		const tall = '(min-width: 720px) and (min-height: 700px)'
+		const foot = declsFor((s) => s === sel, tall)
+		expect(foot['position']).toBe('fixed')
+		expect(foot['inset-block-end']).toBe('32px')
+		expect(foot['width']).toBe('358px')
+		expect(foot['border-block-start']).toBe('1px solid var(--c-cobalt-200)')
+		expect(foot['border-radius']).toBe('0')
+		expect(declsFor((s) => s === `${sel} p.info`, tall)['color']).toBe(
+			'var(--c-cobalt-400)',
+		)
 	})
 
 	it('keeps the field radius in every state so the focus ring follows it', () => {
@@ -107,10 +186,56 @@ describe('conduction-new sign-in', () => {
 		expect(b['border-radius']).toBe('6px')
 	})
 
+	it('draws the Inloggen button with 20px sides and 16px words at 500, and a 40px password toggle', () => {
+		const b = declsFor((s) => s.endsWith("button[type='submit']"))
+		expect(b['padding-inline']).toBe('20px')
+		expect(b['font-size']).toBe('16px')
+		expect(b['font-weight']).toBe('500')
+		const words = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__text"),
+		)
+		expect(words['font-weight']).toBe('500')
+		const toggle = declsFor((s) =>
+			s.endsWith('.login-form .input-field__trailing-button'),
+		)
+		expect(toggle.height).toBe('40px')
+		expect(toggle.width).toBe('40px')
+	})
+
+	it('shows the arrow after the Inloggen words, 20px', () => {
+		const icon = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__icon"),
+		)
+		expect(icon.display).toBe('inline-flex')
+		expect(icon.order).toBe('1')
+		const svg = declsFor((s) =>
+			s.endsWith("button[type='submit'] .button-vue__icon svg"),
+		)
+		expect(svg.width).toBe('20px')
+	})
+
+	it('draws the key before the device login words, 20px', () => {
+		const key = declsFor((s) => s.endsWith('.button-vue__wrapper::before'))
+		expect(key.width).toBe('20px')
+		expect(key['mask-image']).toContain('M12.65,10')
+	})
+
 	it('draws the error banner with a straight 3px red-700 rail', () => {
 		const d = declsFor((s) => s.endsWith('.login-form .warning'))
 		expect(d['border-inline-start']).toBe('3px solid var(--c-red-700)')
 		expect(d['background']).toBe('var(--c-red-50)')
+		// The rounded corners follow the logical end side, so the rail stays square in right-to-left.
+		expect(d['border-radius']).toBe('0')
+		expect(d['border-start-end-radius']).toBe('6px')
+		expect(d['border-end-end-radius']).toBe('6px')
+	})
+
+	it('draws the failed sign-in banner with its rail on the squared inline-start side', () => {
+		const banner = declsFor((s) => s.endsWith('.login-form .thematiq-login-error'))
+		expect(banner['border-inline-start']).toBe('3px solid var(--c-red-700)')
+		expect(banner['border-radius']).toBe('0')
+		expect(banner['border-start-end-radius']).toBe('6px')
+		expect(banner['border-end-end-radius']).toBe('6px')
 	})
 
 	it('draws the invalid field with a 2px red-700 edge', () => {
@@ -149,6 +274,35 @@ describe('conduction-new sign-in', () => {
 		}
 	})
 
+	it('draws the phone panel of the board: eyebrow and headline in a 176px band, the form under it', () => {
+		const signIn =
+			':root body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))'
+		const phone = '(max-width: 719px)'
+		expect(declsFor((s) => s === `${signIn}::before`, phone)['height']).toBe(
+			'176px',
+		)
+		const wrapper = declsFor((s) => s === `${signIn} .wrapper`, phone)
+		expect(wrapper['align-items']).toBe('flex-start')
+		expect(wrapper['padding-block-start']).toBe('176px')
+		expect(
+			declsFor((s) => s === `${signIn}::after`, phone)['content'],
+		).toContain('Workplace · Conduction')
+		expect(
+			declsFor(
+				(s) =>
+					s
+					=== `:root:lang(nl) body#body-login:has(.login-box):not(:has(> #thematiq-login-hexwave))::after`,
+				phone,
+			)['content'],
+		).toContain('Werkplek · Conduction')
+		const shown = declsFor((s) => s.startsWith(`${signIn}::after,`), phone)
+		expect(shown['display']).toBe('block')
+		expect(shown['position']).toBe('absolute')
+		expect(
+			declsFor((s) => s === `${signIn} .wrapper::before`, phone)['font-size'],
+		).toBe('26px')
+	})
+
 	it('goes to one column under 720px', () => {
 		const d = declsFor(
 			(s) => s === ':root body#body-login .wrapper',
@@ -185,8 +339,9 @@ describe('conduction-new sign-in', () => {
 		expect(box['border-radius']).toBe('6px')
 		const text = declsFor((s) => device(s) && s.includes('.button-vue__text'))
 		expect(text['font-size']).toBe('16px')
-		expect(text['font-weight']).toBe('600')
+		expect(text['font-weight']).toBe('500')
 		expect(text['text-decoration']).toBe('none')
+		expect(box['padding-inline']).toBe('20px')
 	})
 
 	it('draws the eyebrow above the form title, in nl and en', () => {

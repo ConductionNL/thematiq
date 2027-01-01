@@ -145,6 +145,8 @@ class OverridesControllerValidationTest extends TestCase {
 	/**
 	 * An unknown token name is refused with 400 naming it, and nothing is written.
 	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-write-new-overrides
+	 *
 	 * @return void
 	 */
 	public function testUnknownTokenIs400(): void {
@@ -199,6 +201,8 @@ class OverridesControllerValidationTest extends TestCase {
 	 * A valid save reports the count that reached the file, and the audit entry
 	 * records exactly what was written.
 	 *
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-write-new-overrides
+	 *
 	 * @return void
 	 */
 	public function testValidSaveReportsAndAuditsWhatWasWritten(): void {
@@ -219,6 +223,10 @@ class OverridesControllerValidationTest extends TestCase {
 
 		$this->assertSame(expected: 200, actual: $response->getStatus());
 		$this->assertSame(expected: 2, actual: $response->getData()['written']);
+		$this->assertSame(
+			expected: ['--color-primary' => '#112233', '--color-primary-element' => '#445566'],
+			actual: $response->getData()['tokens']
+		);
 		$this->assertSame(
 			expected: ['--color-primary' => '#112233', '--color-primary-element' => '#445566'],
 			actual: $this->overridesService->read()
@@ -343,6 +351,36 @@ class OverridesControllerValidationTest extends TestCase {
 		$this->assertSame(expected: [], actual: $this->overridesService->read());
 		$this->assertStringNotContainsString(needle: '--my-custom-var', haystack: $this->overridesService->getRawContent());
 	}//end testAFileOfOnlyUnknownTokensWritesAnEmptyOverridesFile()
+
+	/**
+	 * A file that is not a stylesheet with custom properties is refused and the saved overrides stay as they were.
+	 *
+	 * Plain text reaches the parser and is a 400; JSON and an empty file are refused earlier, by the
+	 * content check, as a 415.
+	 *
+	 * @spec openspec/specs/token-import-export/spec.md#scenario-file-is-not-valid-css
+	 *
+	 * @return void
+	 */
+	public function testAFileThatIsNotCssIsRefusedAndTheSavedOverridesStay(): void {
+		$this->overridesService->write(tokens: ['--color-primary' => '#154273']);
+		$before = $this->overridesService->getRawContent();
+
+		$refused = [
+			400 => ["this is not a stylesheet\n", "\n"],
+			415 => ['{"name": "not css", "tokens": [1, 2]}', ''],
+		];
+		foreach ($refused as $status => $contents) {
+			foreach ($contents as $content) {
+				$response = $this->importFile(css: $content);
+
+				$this->assertSame(expected: $status, actual: $response->getStatus(), message: 'refused: ' . json_encode($content));
+				$this->assertArrayHasKey(key: 'error', array: $response->getData());
+				$this->assertSame(expected: $before, actual: $this->overridesService->getRawContent());
+				$this->assertSame(expected: ['--color-primary' => '#154273'], actual: $this->overridesService->read());
+			}
+		}
+	}//end testAFileThatIsNotCssIsRefusedAndTheSavedOverridesStay()
 
 	/**
 	 * An upload that passes the checks but whose temp file is gone by the time it is read is a 400.

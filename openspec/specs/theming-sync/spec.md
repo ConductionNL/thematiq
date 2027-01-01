@@ -19,6 +19,7 @@ The system MUST support an optional `theming` object in a token set manifest tha
 suitable for synchronization with Nextcloud's built-in theming system.
 
 #### Scenario: Token set with full theming metadata
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Token set with full theming metadata, rijkshuisstijl carries both colours and a logo
 
 - GIVEN the `token-sets.json` entry for `rijkshuisstijl` has a `theming` object
 - WHEN the metadata is read
@@ -29,6 +30,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
   `"img/logos/rijkshuisstijl-dark.svg"`)
 
 #### Scenario: Token set with logo and background theming
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Token set with logo and background theming, the paths stay in img/logos/ and img/backgrounds/ and the files exist
 
 - GIVEN a token set entry has `theming.logo` and `theming.background` fields
 - WHEN the metadata is read
@@ -37,6 +39,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND both paths MUST reference files that exist in the nldesign app directory
 
 #### Scenario: Dark logo path validated like the light logo
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Dark logo path validated like the light logo, logo_dark has no traversal, stays in img/logos/ and exists
 
 - GIVEN a token set entry has a `theming.logo_dark` field
 - WHEN the metadata is validated (manifest audit or sync request)
@@ -71,6 +74,7 @@ suitable for synchronization with Nextcloud's built-in theming system.
 - AND the frontend can use this data to display the theming sync dialog
 
 #### Scenario: Partial theming metadata accepted
+@e2e exclude the metadata is read from token-sets.json and the files it names, not from a rendered page; vitest tests/vitest/themingSyncManifest.spec.js::Scenario: Partial theming metadata accepted, a set may carry any subset of the fields and every colour it has is a hex string
 
 - GIVEN a token set has `theming: {"primary_color": "#004699"}` with no background_color, logo,
   or logo_dark
@@ -250,6 +254,7 @@ Nextcloud reads the image through the `{key}Mime` app value rather than through 
 - AND `"logo"` MUST appear in the list of updated fields
 
 #### Scenario: Background image applied
+@e2e exclude the value goes to core theming, which a browser cannot read back in this suite; PHPUnit tests/Unit/Service/ThemingServiceTest.php::testABackgroundImageWritesItsOwnMimeAfterTheColourLeftItAlone, which asserts the image manager gets the file, the mime is written and "background" is the updated field
 - GIVEN a valid request with `background: "img/backgrounds/default.jpg"`
 - AND the file exists
 - WHEN `applyImages()` is called
@@ -354,6 +359,7 @@ The theming sync feature MUST depend on the Nextcloud `theming` app for `Theming
 The theming sync endpoint MUST validate all inputs before applying any changes, ensuring atomicity of the validation phase.
 
 #### Scenario: Colors validated before images
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidImagePathIsRefusedBeforeAnythingIsApplied (an image path failing validation applies neither colours nor images) (phpunit)
 - GIVEN a request with both color and image parameters
 - WHEN `updateThemingValues()` processes the request
 - THEN `validateColors()` MUST be called first
@@ -361,6 +367,7 @@ The theming sync endpoint MUST validate all inputs before applying any changes, 
 - AND only if both return `null` MUST `applyColors()` and `applyImages()` be called
 
 #### Scenario: Failed validation prevents all changes
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerThemingSyncTest.php::testAnInvalidColourIsRefusedBeforeAnythingIsApplied (nothing applied, no counter, no audit entry) (phpunit)
 - GIVEN color validation fails
 - WHEN the error response is returned
 - THEN no IConfig values MUST be modified
@@ -404,6 +411,7 @@ theming metadata, allowing the admin to review and approve theming changes.
   `POST /settings/theming` request
 
 #### Scenario: Dialog omits the dark logo row when absent
+@e2e exclude covered by tests/vitest/admin-dark-mode.spec.js::omits the dark-logo row when theming.logo_dark is absent (vitest), which opens the dialog for a set without a dark logo and asserts no dark-logo row
 
 - GIVEN the selected token set's `theming` object has no `logo_dark`
 - WHEN the theming dialog opens

@@ -167,6 +167,7 @@ describe('workplace layout: the light top bar', () => {
 describe('workplace layout: the login watermark', () => {
 	const watermark = rulesOf('css/workplace-layout.css')[1].decls
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-without-a-watermark-draws-nothing
 	it('draws nothing for a set that names no image', () => {
 		expect(watermark['background-image']).toBe(
 			'var(--nldesign-login-watermark-image, none)',
@@ -266,6 +267,7 @@ describe('brand stripe', () => {
 	const HEADER = ':where(body:not(#body-login)) #header::after'
 	const LOGIN = "#body-login div[class*='login-box__wrapper']::before"
 
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-a-set-names-none
 	it('is one shared rule for the top bar and the login card, plus where each one sits', () => {
 		expect(rules.length).toBe(4)
 		expect([...rules[0].selectors].sort()).toEqual([LOGIN, HEADER].sort())
@@ -448,6 +450,7 @@ describe('the brand stripe: a motif of its own', () => {
 	/**
 	 * @spec openspec/changes/login-brand-stripe-own/specs/brand-stripe/spec.md
 	 */
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-a-set-names-a-login-stripe
 	it("lets the login card wear a stripe of its own, the bar's stripe without one", () => {
 		const sheet = postcss.parse(read('css/brand-stripe.css'))
 		const login = []
@@ -485,7 +488,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard, Common Ground, Office EU and Proxy Services carry layout defaults among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, its Northwind demo, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard, Common Ground, Office EU and Proxy Services carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
@@ -493,6 +496,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'rijkshuisstijl',
 			'frankendesk',
 			'conduction-new',
+			'northwind',
 			'zuiddrecht',
 			'wilgenboom',
 			'vaartveld',
@@ -529,6 +533,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 	// @spec openspec/specs/workplace-layout/spec.md
 	const rules = rulesOf('css/workplace-login.css')
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-403-page
 	it("hides every guest page's big icon, so no empty white box sits above the title", () => {
 		const [icon] = withSelector(rules, '.body-login-container > .icon-big')
 		expect(icon.decls.display).toBe('none !important')
@@ -542,6 +547,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-logo-moves-above-the-card
 	it("shows Nextcloud's own guest logo above the card, 56px high, with the set's logo in it", () => {
 		const [logo] = withSelector(rules, '#header.header-guest .logo')
 		expect(logo.decls.display).toBe('block !important')
@@ -595,6 +601,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-card-is-a-workplace-card
 	it('draws the card 420px wide with a hairline, the container radius and the card shadow colour', () => {
 		const [card] = rules.filter(
 			(rule) =>
@@ -623,6 +630,7 @@ describe('workplace layout: the login page and the guest pages', () => {
 		expect(input.decls['border-width']).toBe('1px !important')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-label-reads-on-the-button
 	it('paints the guest action button label with the login button label colour', () => {
 		// The NL Design link rule `a:not(#header a)…` scores (1,2,4); these
 		// selectors must outrank it or the label stays link-blue on blue.
@@ -686,6 +694,7 @@ describe('workplace layout: the top bar', () => {
 		expect(body.decls['--header-height']).toBe('68px')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-the-bar-the-grid-button-and-the-search-field
 	it('draws the app grid button as a 40px square on the workspace colour', () => {
 		const [waffle] = withSelector(rules, '.app-menu__waffle')
 		expect(waffle.decls['--button-size']).toBe('40px')
@@ -930,6 +939,7 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(bad).toEqual([])
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-dossiq-takes-the-shared-rows
 	it('draws 34px navigation rows and the 20px sidebar title, and leaves the legacy navigation alone', () => {
 		const row = leaf(
 			/#content-vue\) #app-navigation-vue :is\(\.app-navigation-entry, \.app-navigation-entry-link\)$/,
@@ -952,6 +962,7 @@ describe("workplace layout: every app's standard structures", () => {
 		})
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-contacts-list-rows
 	it('draws list rows as one column with a hairline, the selected row in the light tint with a 3px primary edge', () => {
 		const row = leaf(/#content-vue\) \.list-item$/)
 		expect(row).toBeDefined()
@@ -980,6 +991,7 @@ describe("workplace layout: every app's standard structures", () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-a-help-link-in-settings-keeps-its-underline
 	it('takes the underline off rows only, so a link in running text keeps it', () => {
 		const off = []
 		for (const rule of rules) {
@@ -1021,6 +1033,7 @@ describe("workplace layout: every app's standard structures", () => {
 		expect(pointer.toString()).toMatch(/outline: none !important/)
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-an-app-that-declares-nothing-never-folds
 	it('carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold', () => {
 		const properties = []
 		section.walkAtRules('property', (at) => properties.push(at.params))

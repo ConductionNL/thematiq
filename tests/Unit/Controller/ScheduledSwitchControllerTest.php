@@ -219,6 +219,7 @@ class ScheduledSwitchControllerTest extends TestCase {
 	 * the admin setting attribute.
 	 *
 	 * @return void
+	 * @spec openspec/specs/scheduled-switch/spec.md#scenario-a-non-admin-cannot-plan-a-switch
 	 */
 	public function testEveryEndpointIsAdminOnly(): void {
 		foreach (['index', 'create', 'cancel'] as $method) {

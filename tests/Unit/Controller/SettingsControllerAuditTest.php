@@ -154,6 +154,7 @@ class SettingsControllerAuditTest extends TestCase {
 	 * A rejected (invalid) token set never reaches the audit service.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-rejected-input-produces-no-entry
 	 */
 	public function testInvalidTokenSetLogsNothing(): void {
 		$this->tokenSetService->method('isValidTokenSet')->willReturn(false);

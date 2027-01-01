@@ -26,6 +26,7 @@ const block = (...parts) => {
 }
 
 describe('the KVK sidebar', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-create-button-wears-the-action-colour
 	it('draws the create button in the action colour, 42px', () => {
 		const button = block('.app-navigation-new .button-vue')
 		expect(button).toMatch(
@@ -40,6 +41,7 @@ describe('the KVK sidebar', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-selected-entry-has-a-straight-primary-line
 	it('draws the selected entry as a light tint with a straight 3px primary line', () => {
 		const entry = block(
 			'.app-navigation-entry:not(.app-navigation-entry--legacy).active',
@@ -61,6 +63,7 @@ describe('the KVK sidebar', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-counts-are-the-sets-badge
 	it('draws counts in the set badge colours, 22px round', () => {
 		const badge = block('#app-navigation-vue .counter-bubble__counter')
 		expect(badge).toMatch(
@@ -69,8 +72,13 @@ describe('the KVK sidebar', () => {
 		expect(badge).toMatch(
 			/color: var\(--nldesign-component-badge-color\) !important;/,
 		)
-		expect(badge).toMatch(/height: 22px;/)
-		expect(badge).toMatch(/border-radius: 11px;/)
+		// The 22px round shape comes from the shared count badge flag.
+		expect(read('css/token-overrides/kvk.css')).toMatch(
+			/--thematiq-nav-count-badge:\s*1;/,
+		)
+		expect(read('css/token-overrides/kvk.css')).not.toMatch(
+			/--thematiq-nav-count-radius/,
+		)
 	})
 
 	it('draws section labels in 12px 500 capitals in the subtle grey', () => {
@@ -104,9 +112,8 @@ describe('the KVK sidebar', () => {
 		// The column's inset is the shared nav-column rule; kvk sets the flag and its 22px gap.
 		expect(sheet).toMatch(/--thematiq-nav-column-fixed: 1;/)
 		expect(sheet).toMatch(/--thematiq-nav-column-gap: 22px;/)
-		expect(block('.app-navigation:has(#app-navigation-vue)')).toMatch(
-			/border-inline-end: 1px solid/,
-		)
+		// The rule on the column's end is the shared nav-end rule; kvk sets the flag.
+		expect(sheet).toMatch(/--thematiq-nav-end-rule: 1;/)
 		// The entry's start inset and label size are the shared nav-link tokens.
 		expect(sheet).toMatch(/--thematiq-nav-inset: 10px;/)
 		expect(sheet).toMatch(/--thematiq-nav-font-size: 15px;/)

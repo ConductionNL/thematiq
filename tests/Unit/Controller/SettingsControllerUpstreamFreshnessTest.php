@@ -109,6 +109,7 @@ class SettingsControllerUpstreamFreshnessTest extends TestCase {
 	 * method body ever runs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-non-admin-access-denied
 	 */
 	public function testAllThreeEndpointsCarryAuthorizedAdminSetting(): void {
 		foreach (['getUpstreamFreshness', 'setUpstreamFreshness', 'dismissUpstreamNotice'] as $method) {
@@ -122,6 +123,7 @@ class SettingsControllerUpstreamFreshnessTest extends TestCase {
 	 * The toggle POST persists the enabled state, reflected by the GET.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-admin-enables-the-check-knowingly
 	 */
 	public function testToggleEnabledPersists(): void {
 		$controller = $this->makeController();
@@ -141,6 +143,7 @@ class SettingsControllerUpstreamFreshnessTest extends TestCase {
 	 * dismissed notice disappears from the subsequent GET.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-dismissal-is-per-version-and-re-surfaces-on-newer-updates
 	 */
 	public function testDismissRoundTripsIntoFilteredStatus(): void {
 		$this->configStore['upstream_updates'] = json_encode(

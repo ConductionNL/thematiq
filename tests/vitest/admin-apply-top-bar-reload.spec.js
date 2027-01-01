@@ -10,6 +10,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @spec openspec/specs/css-architecture/spec.md
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-apply-dialog-warns-about-unsaved-work
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-unsaved-work-is-asked-about-before-anything-is-saved
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-typed-custom-css-counts-until-it-is-saved
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-a-card-the-page-filled-on-load-is-not-unsaved-work
+ * @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-upload-tab-counts-until-its-set-is-stored
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -271,6 +276,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/token-set-apply-dialog/spec.md#scenario-the-theming-offer-comes-before-the-reload
 		it('runs the ticked theming sync before the reload, and carries its result', async () => {
 			await load({
 				from: 'conduction-new',
@@ -747,6 +753,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Applied. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-user-confirms-update-for-a-set-with-another-top-bar
 		it('waits for the theming offer: reloads with its result when confirmed', async () => {
 			await load({
 				from: 'conduction-new',
@@ -932,6 +939,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			await flush()
 		}
 
+		// @spec openspec/specs/custom-token-sets/spec.md#scenario-deleting-the-active-set-that-has-the-workplace-top-bar
 		it('reloads with the result carried over', async () => {
 			await deleteActiveSet()
 
@@ -939,6 +947,7 @@ describe('admin.js: applying a set with another top bar', () => {
 			expect(carried()).toBe('Custom token set deleted. ' + RELOADED)
 		})
 
+		// @spec openspec/specs/custom-token-sets/spec.md#scenario-deleting-the-active-set
 		it('without the workplace top bar, drops the set in place and shows nextcloud, with no reload', async () => {
 			await deleteActiveSet('', {
 				scripts: '',

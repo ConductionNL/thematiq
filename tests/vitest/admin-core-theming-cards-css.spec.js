@@ -37,6 +37,7 @@ describe('Name, colour and logo stylesheet', () => {
 		expect(css).not.toMatch(/__field--imprintUrl[^{]*\{[^}]*grid-column/)
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-saving-a-link
 	it('draws a refused value as an error after an alert icon, the field marked in the error colour', () => {
 		expect(
 			rule(

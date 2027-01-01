@@ -106,7 +106,10 @@ class CoreThemingFollowTest extends TestCase {
 	/**
 	 * Switching on stores '1', audits the change once and applies the active set.
 	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-turning-the-switch-on-brings-the-set-to-nextcloud
+	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-sets-logo-colours-and-favicon-reach-nextcloud
 	 */
 	public function testSetFollowsOnAppliesActiveSet(): void {
 		$service = $this->service();
@@ -138,9 +141,13 @@ class CoreThemingFollowTest extends TestCase {
 	}//end testSetFollowsOffOrDefaultAppliesNothing()
 
 	/**
-	 * A switch of set reaches the theme only while it follows, and records the set synced.
+	 * A switch of set reaches the theme only while it follows, and records the set synced. The
+	 * switch is applied by the service itself, so no theming sync dialog is involved.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-change-of-set-follows-without-the-dialog
 	 *
 	 * @return void
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-a-later-change-of-set-follows
 	 */
 	public function testAfterSwitchAppliesOnlyWhileFollowing(): void {
 		$service = $this->service();

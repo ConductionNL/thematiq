@@ -142,6 +142,7 @@ class TokenCssShapeTest extends TestCase {
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-font-family-size-and-weight-come-from-the-house-style
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-a-token-set-brings-its-own-weights
 	 */
 	public function testTheHouseStyleSetsFamilyAndWeightsButNotTheBodySize(): void {
 		$css = (string)file_get_contents($this->repoRoot() . '/css/systems/nldesign/overrides.css');

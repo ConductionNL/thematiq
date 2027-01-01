@@ -51,6 +51,7 @@ class AdminLoginAndMenuSwitchesTest extends TestCase {
 	 * Hide slogan is checked exactly when the parameter is true, and styled as a Nextcloud checkbox.
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-checkbox-reflects-current-state-on-load
 	 */
 	public function testTheHideSloganCheckboxFollowsItsSetting(): void {
 		$tag = $this->inputTag(id: 'nldesign-hide-slogan');
@@ -67,6 +68,7 @@ class AdminLoginAndMenuSwitchesTest extends TestCase {
 	 * The slogan label is the translated English text and points at its input.
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-checkbox-label-is-localized
 	 */
 	public function testTheHideSloganLabelIsTranslatedAndAssociated(): void {
 		$template = $this->template();
@@ -82,6 +84,8 @@ class AdminLoginAndMenuSwitchesTest extends TestCase {
 	/**
 	 * The top bar titles switch is checked exactly when the parameter is true, and is a switch.
 	 *
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-checkbox-reflects-current-state-on-load
+	 *
 	 * @return void
 	 */
 	public function testTheTopBarTitlesSwitchFollowsItsSetting(): void {
@@ -95,4 +99,29 @@ class AdminLoginAndMenuSwitchesTest extends TestCase {
 			message: 'Checked only while the setting is true, so an unstored value renders unchecked.'
 		);
 	}//end testTheTopBarTitlesSwitchFollowsItsSetting()
+
+	/**
+	 * The switch reads "Show titles in the top bar" through $l->t(), is a
+	 * labelled switch, and points at its help text.
+	 *
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-checkbox-label-is-localized-and-accessible
+	 *
+	 * @return void
+	 */
+	public function testTheTopBarTitlesLabelIsTranslatedAndAssociatedWithItsHelp(): void {
+		$template = $this->template();
+		$tag = $this->inputTag(id: 'nldesign-show-menu-labels');
+
+		$this->assertMatchesRegularExpression(
+			pattern: '/<label for="nldesign-show-menu-labels">\\s*<\\?php p\\(\\$l->t\\(\'Show titles in the top bar\'\\)\\); \\?>\\s*<\\/label>/',
+			string: $template
+		);
+		$this->assertStringContainsString(needle: 'role="switch"', haystack: $tag);
+		$this->assertStringContainsString(needle: 'aria-describedby="nldesign-show-menu-labels-help"', haystack: $tag);
+		$this->assertMatchesRegularExpression(
+			pattern: '/<p class="settings-hint" id="nldesign-show-menu-labels-help"><\\?php p\\(\\$l->t\\(\'[^\']+\'\\)\\); \\?><\\/p>/',
+			string: $template,
+			message: 'The help text exists and is translated too.'
+		);
+	}//end testTheTopBarTitlesLabelIsTranslatedAndAssociatedWithItsHelp()
 }//end class

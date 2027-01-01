@@ -224,8 +224,12 @@ class LoginCopyServiceTest extends TestCase {
 	 * The shipped Zuiddrecht copy, in Dutch, as the NcLogin board writes it.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-ships-the-boards-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrechts-login-page
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrecht-ships-the-boards-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-zuiddrechts-login-page
 	 */
 	public function testZuiddrechtShipsTheBoardsCopy(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
@@ -285,9 +289,33 @@ class LoginCopyServiceTest extends TestCase {
 	}//end testConductionNewNamesThePasswordToggle()
 
 	/**
+	 * The conduction-new set carries the banner a failed sign-in shows, in
+	 * Dutch and in English, as board SignIn writes it.
+	 *
+	 * @spec openspec/changes/conduction-new-signin/specs/workplace-layout/spec.md#requirement-a-failed-sign-in-shows-the-boards-banner
+	 *
+	 * @return void
+	 */
+	public function testConductionNewCarriesTheErrorBanner(): void {
+		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
+		$entry = array_values(array_filter($manifest, fn (array $set) => $set['id'] === 'conduction-new'))[0];
+		$this->configure(login: $entry['login']);
+
+		$dutch = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'nl');
+		$this->assertSame(expected: 'Dat klopt niet.', actual: $dutch['errorTitle']);
+		$this->assertSame(expected: 'Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw.', actual: $dutch['errorBody']);
+
+		$english = $this->service()->resolveCopy(tokenSet: 'conduction-new', language: 'en');
+		$this->assertSame(expected: 'That is not right.', actual: $english['errorTitle']);
+		$this->assertSame(expected: 'Your username or password is incorrect. Try again.', actual: $english['errorBody']);
+	}//end testConductionNewCarriesTheErrorBanner()
+
+	/**
 	 * The shipped KVK copy, in Dutch and English, as board kvk/SignIn writes it.
 	 *
 	 * @spec openspec/changes/kvk-login-copy/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-footer
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-form
 	 *
 	 * @return void
 	 */
@@ -324,8 +352,10 @@ class LoginCopyServiceTest extends TestCase {
 	 * which resolve as the brand caption.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-rijkshuisstijl-set-carries-the-rijks-words-only
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-rijkshuisstijl-set-carries-the-rijks-words-only
 	 */
 	public function testRijkshuisstijlShipsTheRijksWordsAndAnOverrideAddsTheBrand(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);
@@ -439,8 +469,10 @@ class LoginCopyServiceTest extends TestCase {
 	 * a language it does not name gets nothing, so Nextcloud's words stay.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-language-the-copy-does-not-name-keeps-nextclouds-words
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-language-the-copy-does-not-name-keeps-nextclouds-words
 	 */
 	public function testALanguageMapPicksTheRequestsLanguage(): void {
 		$this->configure(login: ['title' => ['nl' => 'Inloggen', 'en' => 'Log in'], 'footer' => 'Overal'], override: '');
@@ -460,8 +492,10 @@ class LoginCopyServiceTest extends TestCase {
 	 * The administrator's override wins key by key; the set's other keys stay.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-a-token-set-may-carry-the-login-copy
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-administrators-override-wins-key-by-key
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-administrators-override-wins-key-by-key
 	 */
 	public function testTheOverrideWinsKeyByKey(): void {
 		$this->configure(
@@ -621,6 +655,7 @@ class LoginCopyServiceTest extends TestCase {
 	 * Every other layout keeps Nextcloud's login page: no state, no script.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-keeps-nextclouds-login-page
 	 *
 	 * @return void
 	 */
@@ -713,8 +748,11 @@ class LoginCopyServiceTest extends TestCase {
 	 * language this app has no translation for leaves Nextcloud's own.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-every-word-on-the-login-card-follows-the-language
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-dutch-browser-on-zuiddrecht
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-language-without-a-translation
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-dutch-browser-on-zuiddrecht
 	 */
 	public function testTheCardWordsFollowTheLanguage(): void {
 		$this->configure(login: null);
@@ -753,8 +791,12 @@ class LoginCopyServiceTest extends TestCase {
 	 * words and the six parts of the workplace, in Dutch and in English.
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-login-card-may-list-the-parts-of-the-workplace
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesks-six-parts
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-la-frankendesk-sets-shield
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-la-frankendesks-six-parts
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-la-frankendesk-sets-shield
 	 */
 	public function testLaFrankendeskShipsTheBoardsCopy(): void {
 		$manifest = json_decode((string)file_get_contents(__DIR__ . '/../../../token-sets.json'), true);

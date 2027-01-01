@@ -13,21 +13,25 @@ set's `layout` block MAY name it; with nothing stored the set's value applies, a
 none resolves to `default`. The configuration bundle MUST carry it as `config.layoutOptions.headerStyle`.
 
 #### Scenario: Zuiddrecht wears the workplace bar
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheWorkplaceBarWithNothingStored (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the stylesheets are resolved
 - THEN `header-workplace` MUST be among them, after `workplace-layout`
 
 #### Scenario: The workplace bar needs the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testTheWorkplaceHeaderNeedsTheLightLayout (phpunit)
 - GIVEN the header style `workplace`
 - WHEN the workplace layout resolves to `default`
 - THEN `header-workplace` MUST NOT be emitted
 
 #### Scenario: La Frankendesk wears the hairline bar
+@e2e exclude the list is resolved by the service, not drawn by a page; covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testLaFrankendeskWearsTheHairlineBar (phpunit)
 - GIVEN no stored choice and the active set `frankendesk`
 - WHEN the stylesheets are resolved
-- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail` and `page-watermark`, in that order
+- THEN they MUST be `workplace-layout`, `header-workplace`, `header-hairline`, `navigation-width`, `navigation-active-rail`, `navigation-entry-flat`, `navigation-settings-icon-filled`, `surface-corners-square` and `page-watermark`, in that order
 
 #### Scenario: Every other shipped set keeps Nextcloud's bar
+@e2e exclude the values are read from the stylesheet and token-sets.json, not from a rendered page; vitest tests/vitest/workplaceLayoutSheet.spec.js::Scenario: Every other shipped set keeps Nextcloud's bar, only the sets with the newer layout defaults name a header style
 - GIVEN no stored choice
 - WHEN the header style is resolved for every shipped set except those that carry the newer layout defaults (`frankendesk`, `zuiddrecht`, `conduction-new`, `baarn`, `zeeland`, `kvk`, `zuidwaard`, `rijkshuisstijl`, `commonground`, `officeeu` and `proxyservices`)
 - THEN it MUST be `default`
@@ -79,16 +83,20 @@ section MUST be cards. The layout MUST NOT size the theme picker's token set sel
 Theming page's shared field style, as every other dropdown there (#2549).
 
 #### Scenario: The dashboard's panels are cards
+@e2e exclude covered by tests/vitest/dashboardPanelsAreCards.spec.js (vitest): the panel rule carries the container radius, a 1px border and the card shadow colour, and the panel title rule the card title size
+
 - GIVEN `css/workplace-layout.css`
 - WHEN the dashboard panel rules are read
 - THEN the panel MUST carry the container radius, a 1px border and the card shadow colour, and its title the card title size
 
 #### Scenario: The Files list is one card
+@e2e tests/e2e/spec-coverage/workplace-light-surface.spec.ts
 - GIVEN `css/workplace-layout.css`
 - WHEN the Files list rules are read
 - THEN the list MUST carry the main background, a 1px border and the container radius, its header and footer rows the main background, and its header labels 14px
 
 #### Scenario: Settings sections are cards
+@e2e tests/e2e/spec-coverage/workplace-light-surface.spec.ts
 - GIVEN `css/workplace-layout.css`
 - WHEN the settings rules are read
 - THEN every section MUST carry the main background, a 1px border and the container radius
@@ -116,11 +124,13 @@ cannot show is left out.
 - AND neither `workplace-apps/brand` nor `workplace-apps/common` MUST be linked
 
 #### Scenario: Another app loads none
+@e2e tests/e2e/spec-coverage/workplace-layout-app-sheets.spec.ts
 - GIVEN the light layout
 - WHEN a Files page renders
 - THEN no `workplace-apps/` sheet MUST be linked
 
 #### Scenario: The sheets use tokens only
+@e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN the files under `css/workplace-apps/`
 - WHEN their declarations are read
 - THEN no value MUST hold a hex, rgb() or hsl() colour
@@ -133,6 +143,7 @@ The app MUST store the choice in the app config key `workplace_layout`. The valu
 be admin only, MUST reject any other value with HTTP 400 and MUST write an audit entry.
 
 #### Scenario: The choice is stored
+@e2e tests/e2e/spec-coverage/workplace-layout-default.spec.ts
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `workplaceLayout=light`
 - THEN `workplace_layout` MUST be stored as `light`
@@ -151,6 +162,7 @@ with. A set without the block MUST resolve to `default` and to no stripe. A stor
 always win over the set.
 
 #### Scenario: Zuiddrecht wears the light layout
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheLightLayoutAndTheStripe (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `light`
@@ -162,6 +174,7 @@ always win over the set.
 - THEN the layout MUST be `default` and the stripe MUST be off
 
 #### Scenario: The administrator switches it off
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testAStoredChoiceWinsOverTheSet (phpunit)
 - GIVEN the stored choice `default` and the active set `zuiddrecht`
 - WHEN the layout is resolved
 - THEN it MUST be `default`
@@ -174,11 +187,13 @@ and its top bar rule MUST leave the login page alone. The stylesheet MUST write 
 every colour MUST come from a Nextcloud scheme variable or a token.
 
 #### Scenario: The default layout loads nothing
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testLayoutStylesheetsAreAbsentByDefault (phpunit)
 - GIVEN the resolved layout `default`
 - WHEN a page is rendered
 - THEN `workplace-layout` MUST NOT be emitted
 
 #### Scenario: The light layout uses the scheme's own colours
+@e2e exclude the values are read from the stylesheet and token-sets.json, not from a rendered page; vitest tests/vitest/workplaceLayoutSheet.spec.js::Scenario: The light layout uses the scheme's own colours, the bar reads the main background and main text and no declaration holds a colour literal
 - GIVEN `css/workplace-layout.css`
 - WHEN its declarations are read
 - THEN the bar and its text MUST read Nextcloud's main background and main text variables, and no rule MUST carry a colour literal
@@ -191,11 +206,13 @@ image MUST get nothing drawn. A set that ships `img/logos/<set>-emblem-grey.svg`
 file's absolute url in the logo layer, and no other set's logo layer MUST change.
 
 #### Scenario: A set without a watermark draws nothing
+@e2e tests/e2e/spec-coverage/workplace-light-surface.spec.ts
 - GIVEN the light layout and a set that declares no watermark image
 - WHEN the watermark rule is resolved
 - THEN its background image MUST be `none`
 
 #### Scenario: Zuiddrecht draws its grey shield
+@e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN the set `zuiddrecht`, which ships `img/logos/zuiddrecht-emblem-grey.svg`
 - WHEN its logo layer is built
 - THEN the layer MUST declare `--nldesign-login-watermark-image` with the absolute url of that file
@@ -256,6 +273,7 @@ value an option does not accept with HTTP 400 and store nothing, and MUST write 
 option that changed. The admin page MUST show each with the pattern the two older options use.
 
 #### Scenario: The newer choices are stored and audited
+@e2e tests/e2e/spec-coverage/workplace-layout-options-and-sheets.spec.ts
 - GIVEN an administrator
 - WHEN `POST /settings/layout` is called with `navigationWidth=300`, `navigationActiveStyle=soft`, `brandStripePlacement=login` and `loginWatermark=0`
 - THEN each MUST be stored under its key
@@ -276,9 +294,10 @@ the behaviour every set had before it existed: Nextcloud's navigation width, the
 the stripe in both places, the watermark drawn. A stored choice MUST always win over the set.
 
 #### Scenario: Zuiddrecht names a 264px navigation and the soft entry
+@e2e exclude the options are resolved by the service, not drawn by a page; covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testZuiddrechtWearsTheNewerDefaults (phpunit)
 - GIVEN no stored choice and the active set `zuiddrecht`
 - WHEN the options are resolved
-- THEN the navigation width MUST be 264, the entry style `soft`, the placement `header-and-login` and the watermark on
+- THEN the navigation width MUST be 264, the entry style `soft`, the placement `login` (the stripe on the login card only) and the watermark on
 
 #### Scenario: Every other shipped set stays as it was (token Set May Carry The Newer Layout Defaults)
 @e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testEveryOtherShippedSetKeepsTheNewerDefaults (phpunit)
@@ -306,17 +325,20 @@ inline width, when a choice or the set changes.
 - THEN the links MUST be `workplace-layout`, `login-watermark-off`, `brand-stripe`, `brand-stripe-login-only`, `navigation-width`, `navigation-active-soft`, then the inline width `264px`
 
 #### Scenario: The width stylesheet reads the inline variable only
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/workplaceLayoutSheets.spec.js (navigation width) (vitest)
 - GIVEN `css/navigation-width.css`
 - WHEN its declarations are read
 - THEN every value MUST read `--thematiq-navigation-width` and none MUST be a pixel literal
 
 #### Scenario: The soft entry is the accent on its tint, the primary otherwise
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/workplaceLayoutSheets.spec.js (soft entry) (vitest)
 - GIVEN `css/navigation-active-soft.css`
 - WHEN its rules are read
 - THEN the entry's ground MUST be `--nldesign-color-accent-light` with the primary tint as fallback, its label `--nldesign-color-accent-text` in 600 with the primary as fallback, and no colour literal
 - AND for `zuiddrecht` the pair MUST be #A30000 on #FCEDEC, 7.22:1
 
 #### Scenario: The watermark switch takes the mark off the layout sheet's pseudo-element
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/workplaceLayoutSheets.spec.js (watermark switch) (vitest)
 - GIVEN `css/login-watermark-off.css` and the watermark rule in `css/workplace-layout.css`
 - WHEN both are read
 - THEN the switch MUST address the same pseudo-element and declare `content: none` and `background-image: none`, both `!important`
@@ -380,12 +402,14 @@ Nextcloud's login page.
 - AND the footer MUST read "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: An SSO button comes first
+@e2e exclude covered in part by tests/vitest/loginCopy.spec.js::moves a single SSO button above the form, labels it and adds the divider (vitest on the real login script: the button comes before the form, reads the set's label and is followed by "of"; that the password button is drawn outlined is a paint check that needs the login page in a browser)
 - GIVEN a login app registers one alternative login
 - WHEN the login page renders
 - THEN the button MUST come before the form in the DOM, read "Inloggen met uw gemeenteaccount", and be followed by "of"
 - AND the password button MUST be drawn outlined
 
 #### Scenario: Remember me and Log in with a device stay on the card
+@e2e tests/e2e/spec-coverage/workplace-light-options.spec.ts
 - GIVEN the light workplace
 - WHEN the login page renders
 - THEN Remember me MUST show under the password, before the login button, with its box on the fields' left edge and its words in regular 14px
@@ -399,6 +423,7 @@ Nextcloud's login page.
 - THEN the login copy MUST NOT be asked
 
 #### Scenario: The default layout keeps Nextcloud's login page
+@e2e exclude covered by tests/Unit/Service/LoginCopyServiceTest.php::testTheDefaultLayoutLoadsNothing (phpunit; on the default layout no initial state is provided and no script is loaded)
 - GIVEN a set on the default layout that carries a `login` block
 - WHEN the login page renders
 - THEN no login copy state and no script MUST be emitted
@@ -413,6 +438,7 @@ this server. At most six links MUST be shown. An administrator MAY store the sam
 config key `not_found_copy`; its keys MUST win over the set's, key by key.
 
 #### Scenario: Zuiddrecht ships the board's copy (token set may carry the not-found copy)
+@e2e tests/e2e/spec-coverage/workplace-not-found.spec.ts
 - GIVEN the token set `zuiddrecht` and a Dutch request
 - WHEN the not-found copy is resolved
 - THEN the eyebrow MUST be "Foutcode 404" and the title "Pagina niet gevonden"
@@ -434,6 +460,7 @@ assistive technology) and the hint. With at least one link, Nextcloud's "Back to
 give way to them; without links it MUST stay. A failure MUST be logged and MUST leave Nextcloud's page.
 
 #### Scenario: Zuiddrecht's not-found page
+@e2e tests/e2e/spec-coverage/workplace-not-found.spec.ts
 - GIVEN the token set `zuiddrecht` and a Dutch browser
 - WHEN a page that does not exist is opened
 - THEN the card MUST show "Foutcode 404", "Pagina niet gevonden", the explanation, "Of ga verder naar" and "De homepage"
@@ -446,6 +473,7 @@ give way to them; without links it MUST stay. A failure MUST be logged and MUST 
 - THEN the not-found copy MUST NOT be asked
 
 #### Scenario: Without links the back button stays
+@e2e tests/e2e/spec-coverage/workplace-not-found.spec.ts
 - GIVEN a copy without links
 - WHEN the page renders
 - THEN Nextcloud's "Back to …" button MUST stay
@@ -483,6 +511,7 @@ app's own name on its tile in the apps menu and on its pin in the top bar; witho
 - AND the page state MUST NOT carry `externalTitle`
 
 #### Scenario: An app carries the organisation's name for it
+@e2e exclude covered by tests/vitest/appMenuAppTitle.spec.js::replaces the app’s own name on its tile and its pin and ::keeps every app’s own name without a configured one (vitest on the real apps menu script)
 - GIVEN `app_menu_config` with launchpad titled "Intranet" and launchpad pinned to the top bar
 - WHEN the apps menu opens
 - THEN launchpad's tile MUST read "Intranet"
@@ -563,6 +592,7 @@ token.
 - THEN the search field MUST start at 437px, and the bell, the contacts menu, the divider and the person MUST follow at the end of the bar
 
 #### Scenario: A narrow window
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN a window of 1200px
 - WHEN the bar renders
 - THEN the search field MUST follow the grid button instead of being centred
@@ -643,6 +673,7 @@ The entry height MUST be the custom property `--tq-row` (default 34 px), so an a
 loaded for one app can set another board's height on its own scope without `!important` and without a higher-specificity override.
 
 #### Scenario: Files has the boards' navigation
+@e2e tests/e2e/spec-coverage/same-shell-every-page.spec.ts
 - GIVEN the Zuiddrecht set and a 1440 px window
 - WHEN a Files page renders
 - THEN every entry of `#app-navigation-vue` MUST be 34 px high with a 14 px label
@@ -667,6 +698,7 @@ loaded for one app can set another board's height on its own scope without `!imp
 - THEN its entries MUST be 34 px high in 14 px text
 
 #### Scenario: The shared rules name no app
+@e2e exclude a property of the stylesheet, not of a page; covered by tests/vitest/workplaceLayoutSheet.spec.js::Scenario: The shared rules name no app, every selector starts at the content element and tests/vitest/workplaceLayoutSheet.spec.js::Scenario: The shared rules name no app, no selector holds an .app-<id> class of one app (vitest), seen failing when a rule named .app-mail
 - GIVEN the section "Every app's standard structures" of `css/workplace-layout.css`
 - WHEN its selectors are read
 - THEN every selector MUST start at `:where(body:not(#body-login)) :is(#content, #content-vue)`
@@ -711,6 +743,7 @@ empty state (`NcEmptyContent`) MUST show its icon centred in a 64 px circle of t
 a hairline, over its title in 20 px bold. Every colour MUST read a token.
 
 #### Scenario: The Files sidebar
+@e2e tests/e2e/spec-coverage/same-shell-every-page.spec.ts
 - GIVEN the Zuiddrecht set
 - WHEN the sidebar of a file is opened
 - THEN its title MUST be 20 px bold and its tabs a strip of folder tabs
@@ -722,11 +755,13 @@ a hairline, over its title in 20 px bold. Every colour MUST read a token.
 - THEN its title MUST be 20 px bold, as in the Files sidebar
 
 #### Scenario: The keyboard keeps the ring
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN a sidebar whose title the app focuses
 - WHEN the person reached it with the keyboard
 - THEN the title MUST show the focus ring
 
 #### Scenario: An empty folder
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN an empty folder in Files
 - WHEN it renders
 - THEN its icon MUST sit in a 64 px circle over a 20 px bold title
@@ -758,6 +793,7 @@ app that declares nothing MUST keep its full navigation.
 - THEN the navigation MUST be 64 px wide through the shared declared-fold rule
 
 #### Scenario: An app that declares nothing never folds
+@e2e exclude covered by tests/vitest/workplaceLayout.spec.js::carries the rail once: one registered property, folded rules under its style query, switched on only for an app that declares the fold (vitest: the rail is switched on only under the declared-fold query and the shared rules name no app) and tests/vitest/workplaceApps.spec.js (vitest: mail.css sets no rail property)
 - GIVEN a Files page with the sidebar open, Files declaring no fold
 - WHEN it renders
 - THEN the navigation MUST keep its full width
@@ -776,6 +812,7 @@ word set as a quoted CSS variable on the root. It MUST write text only.
 - THEN the root MUST carry `data-thematiq-pointer` after the click and not after the key
 
 #### Scenario: Without the light layout
+@e2e tests/e2e/spec-coverage/workplace-layout-app-sheets.spec.ts
 - GIVEN the default layout
 - WHEN a page renders
 - THEN `js/workplace-apps.js` MUST NOT be loaded, and run on its own it MUST change nothing
@@ -795,6 +832,7 @@ MUST set the content panel's ground.
 - THEN its content panel MUST carry the main background from the shared rule, and neither app sheet MUST set it
 
 #### Scenario: Dashboard canvases and settings pages keep the page ground
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN the light layout
 - WHEN core Dashboard, a Conduction dashboard page on the page ground, or an admin or personal settings page renders
 - THEN the shared rule MUST NOT match its content panel
@@ -858,6 +896,7 @@ open app.
 - THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
 
 #### Scenario: Files under the cap
+@e2e tests/e2e/spec-coverage/workplace-light-shell.spec.ts
 - GIVEN the Zuiddrecht set
 - WHEN the stylesheets of a Files page are summed without their comments
 - THEN they MUST weigh at most 76,165 bytes and 13,777 bytes gzipped
@@ -875,6 +914,7 @@ navigation entry's text inside its entry, with the content beside the navigation
 1440 px, and with the brand start in the bar.
 
 #### Scenario: The four apps in the light layout
+@e2e tests/e2e/spec-coverage/same-shell-every-page.spec.ts
 - GIVEN the Zuiddrecht set
 - WHEN Files, the personal settings, the administration settings, Talk and Contacts are opened at 1440 px and at 390 px
 - THEN no page MUST scroll sideways
@@ -945,6 +985,7 @@ the login card MUST be sized independently of its parent: `min(var(--thematiq-lo
 and centred, so a wordmark is never cropped and the box never collapses in a flex-centred column.
 
 #### Scenario: A wordmark above the card
+@e2e exclude covered by tests/Unit/LoginLogoAndCardRadiusSheetTest.php::testTheLogoBoxIsSizedByMinAndDrawnWithContain and ::testTheGuestHeaderStretches (phpunit: the logo rule's min() width, contain and the stretching guest header read from css/workplace-login.css)
 - GIVEN `css/workplace-login.css`
 - WHEN the rule for `#header.header-guest .logo` is read
 - THEN its width MUST be the `min()` above, not a percentage, and its background size `contain`
@@ -955,6 +996,7 @@ and centred, so a wordmark is never cropped and the box never collapses in a fle
 falling back to `--border-radius-container-large`.
 
 #### Scenario: A set pins its login card radius
+@e2e exclude covered by tests/Unit/LoginLogoAndCardRadiusSheetTest.php::testAGuestPagesCardReadsTheLoginCardRadius (phpunit: the guest page card's radius reads the login box radius token with the container radius as fallback)
 - GIVEN a set whose tokens name `--nldesign-component-login-box-border-radius: 8px`
 - WHEN a guest page draws its card
 - THEN the card's radius MUST read that token
@@ -1025,21 +1067,25 @@ signed-in person's unread notifications on the bell; every other set MUST keep t
 page MUST NOT ask the notifications API for it.
 
 #### Scenario: KVK with three unread notifications
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the kvk set and a person with three unread notifications
 - WHEN any page is drawn
 - THEN the bell's button MUST carry `data-thematiq-bell-count="3"`
 - AND the badge MUST show "3" in 11px bold white figures on the unread red, at least 18px wide
 
 #### Scenario: More than 99
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN 120 unread notifications
 - THEN the badge MUST show "99+"
 
 #### Scenario: Another set
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the zuiddrecht set
 - WHEN any page is drawn
 - THEN no request for the number MUST be made and the bell MUST keep its dot
 
 #### Scenario: The dot goes
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the badge shows a number
 - WHEN the notifications app drops its dot (everything read)
 - THEN the number MUST be removed
@@ -1052,11 +1098,13 @@ the set's error red (`--nldesign-color-error`), and a count's figures MUST use
 red for the token; no set MUST paint the mark in its accent or badge colour.
 
 #### Scenario: A set without a count
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the vaartveld set and a person with an unread notification
 - WHEN any page is drawn
 - THEN Nextcloud's dot on the bell MUST be filled with #B30000
 
 #### Scenario: A set with a count
+@e2e tests/e2e/spec-coverage/workplace-bell-count.spec.ts
 - GIVEN the kvk set and a person with two unread notifications
 - WHEN any page is drawn
 - THEN the badge MUST show "2" in white on #d70d0d
@@ -1115,6 +1163,7 @@ external apps, and MUST follow a change of the shown entries.
   "11 apps, 4 systemen"
 
 #### Scenario: Zuiddrecht's menu is unchanged
+@e2e exclude covered by tests/vitest/appMenuBoardOptions.spec.js::arranges the menu as before without the options (vitest on the real apps menu script)
 - GIVEN a menu without the keys
 - WHEN it is arranged
 - THEN the external apps MUST fold behind the toggle, the hints MUST be in the footer and no count MUST be drawn
@@ -1158,6 +1207,7 @@ English: the title, the intro line, the SSO label, the divider, the field and re
 submit, reset and device labels and the footer line.
 
 #### Scenario: The Dutch copy resolves from the set
+@e2e tests/e2e/spec-coverage/workplace-kvk-login.spec.ts
 - GIVEN the kvk set's `login` block from `token-sets.json`
 - WHEN the login copy is resolved for `nl`
 - THEN the title MUST be "Inloggen op de werkplek"
@@ -1179,6 +1229,7 @@ The login aside's feature block MUST read `--thematiq-login-feature-radius` firs
 `--thematiq-login-aside-radius`, then `--border-radius-container`.
 
 #### Scenario: KVK's panel
+@e2e exclude covered in part by tests/vitest/kvkLoginPanelCorners.spec.js (vitest on the files the login page loads: the kvk set gives the panel radius 0 and the feature radius 8px, and the login sheet reads the feature radius first, then the panel radius; the rendered corners at 1440px need the login page in a browser)
 - GIVEN the kvk set (panel radius 0, feature radius 8px)
 - WHEN the login page is drawn at 1440px
 - THEN the figure cards MUST be square and the Werkplek block MUST have an 8px corner
@@ -1189,6 +1240,7 @@ carry `--thematiq-login-aside-ground` (default `--color-primary-element-light`) 
 colour under its gradient.
 
 #### Scenario: A set with a 6px band
+@e2e tests/e2e/spec-coverage/workplace-kvk-login.spec.ts
 - GIVEN a set that sets `--thematiq-login-band-height` to 6px
 - WHEN the login page is drawn at 1440px with an aside
 - THEN the aside MUST start at y=6
@@ -1199,6 +1251,7 @@ Without a shipped `<set>-emblem-grey.svg`, the panel's watermark MUST read
 `--thematiq-login-aside-watermark`, centred in its square.
 
 #### Scenario: The theming logo as the watermark
+@e2e exclude covered by tests/Unit/LoginAsideWatermarkSheetTest.php::testTheNamedMarkIsTheWatermarkImage and tests/Unit/LoginAsideWatermarkSheetTest.php::testTheMarkIsCentredInAFiveHundredTwentyPixelSquare and tests/Unit/LoginAsideWatermarkSheetTest.php::testTheSetsWatermarkOpacityApplies (phpunit), which read css/workplace-login.css: the aside's watermark takes the mark the set names, centred and contained in a 520px square at the set's opacity
 - GIVEN a set that names `var(--image-logo)` as the panel watermark
 - WHEN the login page is drawn with an aside
 - THEN the logo MUST be drawn centred in the 520px square at the set's watermark opacity
@@ -1209,6 +1262,7 @@ presses Nextcloud's device login button, and MUST hide that button in the card. 
 the card's button MUST stay and the footer link MUST NOT show.
 
 #### Scenario: Pressing the footer link
+@e2e tests/e2e/spec-coverage/workplace-login-aside.spec.ts
 - GIVEN a login card with a device login
 - WHEN the reader presses "Inloggen met een apparaat" in the footer
 - THEN Nextcloud's device login button MUST be pressed
@@ -1218,6 +1272,7 @@ When the login copy has a footer line and a footer link but no footer hint, the 
 footer line after " · ", in the same paragraph.
 
 #### Scenario: KVK's footer
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::closes the footer line with a link that has no hint (vitest on the real login script; the kvk set's own words are asserted in tests/Unit/Service/LoginCopyServiceTest.php::testKvkShipsTheSignInBoardsCopy)
 - GIVEN footer "KVK · werkplek op Nextcloud" and link "Storing en onderhoud" to `/status.php`
 - WHEN the login page is drawn
 - THEN the footer line MUST read "KVK · werkplek op Nextcloud · Storing en onderhoud"
@@ -1227,6 +1282,7 @@ The login copy key `remember_default` MUST accept only `on` and `off`. With `off
 MUST untick Remember me once when the form first shows it ticked, and MUST NOT untick it again.
 
 #### Scenario: KVK's form
+@e2e exclude covered by tests/vitest/loginCopy.spec.js::unticks Remember me once when the set says off (vitest; the box starts unticked and stays ticked once a reader ticks it; the kvk set carrying remember_default off is asserted in tests/Unit/Service/LoginCopyServiceTest.php::testKvkShipsTheSignInBoardsCopy)
 - GIVEN the kvk set with `remember_default: off`
 - WHEN the login form is shown
 - THEN Remember me MUST be unticked
@@ -1247,12 +1303,14 @@ drawn. Every value MUST be written as text.
 - AND `aside.feature` MUST hold the English title
 
 #### Scenario: The page is drawn in two columns
+@e2e tests/e2e/spec-coverage/workplace-login-aside.spec.ts
 - GIVEN the resolved copy has an aside
 - WHEN the login page loads with the light workplace
 - THEN an `aside.thematiq-login-aside` MUST be the last child of the body, drawn once
 - AND the body MUST carry `data-thematiq-login-aside`
 
 #### Scenario: No aside, no change
+@e2e tests/e2e/spec-coverage/workplace-login-aside.spec.ts
 - GIVEN the resolved copy has no aside, or one with neither a figure value nor a feature title
 - WHEN the login page loads
 - THEN no aside MUST be drawn and the body MUST NOT carry `data-thematiq-login-aside`
@@ -1322,12 +1380,14 @@ its `layout` block; a stored administrator value MUST win over the set's. While 
 every page MUST load `css/page-watermark.css`; while it resolves to `0`, no page MUST load it.
 
 #### Scenario: A set that says nothing loads nothing
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN a token set whose `layout` block has no `page_watermark`
 - WHEN the page's stylesheets are resolved
 - THEN `pageWatermark` MUST be false
 - AND the stylesheets MUST NOT contain `page-watermark`
 
 #### Scenario: A set switches it on
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN a token set with `layout.page_watermark` `"1"`
 - WHEN the page's stylesheets are resolved
 - THEN `pageWatermark` MUST be true
@@ -1405,12 +1465,14 @@ MUST draw nothing and set no attribute. The caption's colour MUST come from
 `--thematiq-login-brand-color`, the main text colour when unset.
 
 #### Scenario: A ministry names itself beside the lint
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN the copy `{brandName: "Ministerie van Voorbeeldzaken", brandTagline: "werkplek voor beleid en wetgeving"}`
 - WHEN the login page renders
 - THEN the guest header MUST hold the logo and one caption with the two lines as text
 - AND the header MUST carry `data-thematiq-login-brand`
 
 #### Scenario: No brand keys, no change
+@e2e tests/e2e/spec-coverage/workplace-login-brand.spec.ts
 - GIVEN copy without `brandName` and `brandTagline`
 - WHEN the login page renders
 - THEN no caption MUST be drawn and the header MUST NOT carry `data-thematiq-login-brand`

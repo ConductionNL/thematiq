@@ -37,6 +37,7 @@ afterEach(() => {
 })
 
 describe('Update the Nextcloud theme now', () => {
+	// @spec openspec/specs/admin-settings/spec.md#scenario-updating-the-nextcloud-theme-once
 	it('posts to the apply-once endpoint, never to the follow switch', async () => {
 		await load(() =>
 			Promise.resolve({

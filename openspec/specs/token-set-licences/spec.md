@@ -24,13 +24,15 @@ every declared set with its source package, version, source and finding.
 - THEN it fails and names the set
 
 #### Scenario: Epe ships its licence text
+@e2e exclude the check is a read of the manifest and the files, not a rendered page; vitest tests/vitest/epeLicence.spec.js::is restricted, names its package and version, and its holder is Gemeente Epe and tests/vitest/epeLicence.spec.js::ships css/tokens/epe.LICENSE.md with the text of that package
 
 - GIVEN the shipped set `epe`
 - WHEN its licence is read
-- THEN it is restricted, names `@nl-design-system-unstable/epe-design-tokens` version 1.0.3 and holder Gemeente Epe
+- THEN it is restricted, names `@nl-design-system-unstable/epe-design-tokens` at the version the set was last converted from (its `upstreamVersion`) and holder Gemeente Epe
 - AND `css/tokens/epe.LICENSE.md` holds the text of that package
 
 #### Scenario: The token sync records the version it converted in the licence
+@e2e exclude the sync is a script run on fixtures, not a rendered page; vitest tests/vitest/syncUpstreamTokens.spec.js::records the converted version in the licence as well as in the provenance
 
 - GIVEN the shipped set `epe` declares its licence at version 1.0.3
 - WHEN the nightly token sync converts `epe` from version 1.1.0 of its package
@@ -247,12 +249,14 @@ MUST point to its confirmation. The texts ship in Dutch and English.
 @e2e exclude licence block — no shipped set is restricted in this change, so the block is hidden on a real instance; proven by tests/vitest/admin-set-licence.spec.js. The browser check belongs to the change that marks the shipped sets.
 
 #### Scenario: A restricted set shows its warning and text
+@e2e exclude the panel is mounted in jsdom with the overview endpoint mocked; vitest tests/vitest/admin-set-licence.spec.js::lists every restricted set with its warning, source and status and tests/vitest/admin-set-licence.spec.js::shows the licence text once a set is opened
 
 - GIVEN `owned` is restricted, with holder `Gemeente Voorbeeld`
 - WHEN an administrator opens `owned` under House styles of other organisations
 - THEN the warning names Gemeente Voorbeeld, the source package and version are shown, and the licence text is shown in full
 
 #### Scenario: The confirm button needs the statement
+@e2e exclude the panel is mounted in jsdom with the overview endpoint mocked; vitest tests/vitest/admin-set-licence.spec.js::confirms only with the statement ticked
 
 - GIVEN `owned` is unconfirmed
 - WHEN the statement is not ticked

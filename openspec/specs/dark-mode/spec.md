@@ -103,6 +103,7 @@ variant declares its own label at 7:1.
 @e2e exclude computed over the shipped stylesheets: no shipped page shows an error chip on demand; proven by tests/vitest/errorLabelContrast.spec.js (both labels resolved through each shipped set's real cascade, light and both dark scopes), tests/Unit/Service/ShippedDarkContrastTest.php (testTheErrorLabelReadsOnTheErrorFill) and tests/Unit/Service/DarkPaletteServiceTest.php (testGenerateForSetGivesTheErrorLabelAReadableColour, testGenerateForSetKeepsAReadableHandAuthoredErrorLabel).
 
 #### Scenario: The error chip label reads in light and dark
+@e2e exclude covered by tests/vitest/errorLabelContrast.spec.js (vitest: "reaches 4.5:1 for every shipped set in the ${envName}" runs for the light theme, the system dark preference and the explicit dark theme, for the chip and the button label) and tests/Unit/Service/ShippedDarkContrastTest.php::testTheErrorLabelReadsOnTheErrorFill (phpunit)
 
 - GIVEN any shipped token set and its dark variant
 - WHEN its stylesheets resolve in the light theme, under a dark system preference, and under an
@@ -143,6 +144,7 @@ override set (never error) for sets without such a block or with malformed CSS.
 - AND the derived value for that token MUST be discarded
 
 #### Scenario: Set without a dark block derives everything
+@e2e exclude covered by tests/Unit/Service/DarkPaletteServiceTest.php::testASetWithoutADarkBlockDerivesEveryDarkColour (phpunit)
 
 - GIVEN a token set file with no `@media (prefers-color-scheme: dark)` block
 - WHEN its dark variant is generated
@@ -225,6 +227,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 `data-theme-light`.
 
 #### Scenario: Auto theme follows a dark OS
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to the System default theme on a dark OS (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN a user on the "System default" theme (body has `data-theme-default`, no explicit choice)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -232,6 +235,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the media-scoped block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Explicit light choice on a dark OS stays light
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies neither block to an explicit light choice (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN a user who explicitly enabled the Light theme (body carries `data-theme-light`)
 - AND the OS reports `prefers-color-scheme: dark`
@@ -240,6 +244,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - AND all nldesign surfaces MUST render with the light palette
 
 #### Scenario: Explicit dark choice on a light OS renders dark
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the explicit block to an explicit dark choice and keeps the media block off it (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (explicit dark block, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN a user who explicitly enabled the Dark theme (body carries `data-theme-dark` and
   `data-themes` containing `dark`)
@@ -248,6 +253,7 @@ Declarations MUST NOT use `!important` and MUST NOT restyle a page whose body ca
 - THEN the `body[data-theme-dark]` block MUST apply and nldesign surfaces MUST render dark
 
 #### Scenario: Anonymous login page follows the OS
+@e2e exclude covered by tests/vitest/darkScopeSelectors.spec.js::applies the media block to an anonymous page with no theme attributes (vitest: the generated dark file's selectors are matched against the body attributes), and by tests/vitest/darkVariantScopes.spec.js (OS block scope, every dark variant) (vitest: the same scope for every dark variant's generated stylesheet)
 
 - GIVEN an anonymous user on the login page (body has no `data-theme-*` attributes and an empty
   `data-themes`)
@@ -271,6 +277,7 @@ generated file exists. A missing file MUST simply not load (no error).
 
 #### Scenario: Dark stylesheet loads in order
 
+@e2e tests/e2e/spec-coverage/dark-mode-scope.spec.ts
 - GIVEN the active set is `amsterdam` with `dark_variants` enabled and a generated dark file
 - WHEN `injectThemeCSS()` runs
 - THEN `tokens/dark/amsterdam` MUST be added directly after `tokens/amsterdam`
@@ -293,6 +300,7 @@ and as admin-only endpoints `GET/POST /settings/dark-variants` guarded by
 variant stylesheets from loading without deleting generated files.
 
 #### Scenario: Toggle disables dark variants
+@e2e exclude covered by tests/Unit/Service/CssInjectionServiceTest.php::testTurningDarkVariantsOffLoadsNoDarkFile (phpunit)
 
 - GIVEN an admin POSTs `dark_variants=0` to `/settings/dark-variants`
 - WHEN any page renders afterwards
@@ -329,6 +337,7 @@ already established (user choice or OS preference).
 
 #### Scenario: OS switch flips theme live without app involvement
 
+@e2e tests/e2e/spec-coverage/dark-mode-scope.spec.ts
 - GIVEN a user on the auto theme with the app's dark variant loaded
 - WHEN the OS toggles from light to dark
 - THEN the rendered palette MUST switch via the CSS media query alone
@@ -339,6 +348,7 @@ already established (user choice or OS preference).
 A shipped token set whose `theming.logo_dark` is set MUST have that file under `img/logos/`, and the set's committed dark stylesheet `css/tokens/dark/{id}.css` MUST override `--nldesign-logo-url` with it. Every fill colour in a shipped dark logo MUST reach 3:1 against the dark background `#141414` (WCAG 1.4.11). The Epe set MUST ship one, because its light logo draws its letters in near black on a transparent background.
 
 #### Scenario: A user in dark mode sees the Epe logo in light ink
+@e2e exclude the served file and the swap are read from the dark sheet and the manifest, the absolute served url is proven in phpunit tests/Unit/Service/CssInjectionServiceTest.php::testADarkLogoLayerFollowsTheDarkVariant; vitest tests/vitest/epeDarkLogo.spec.js::Scenario: A user in dark mode sees the Epe logo in light ink, both dark scopes set --nldesign-logo-url to epe-dark.svg and the file ships
 
 - GIVEN the Epe token set is active and dark variants are enabled
 - WHEN a user whose system is in dark mode opens any page
@@ -355,12 +365,14 @@ declaration in both dark scopes: the administrator's dark value, or the derived 
 follows a dark system setting and a user who chose the dark theme MUST see the same colour.
 
 #### Scenario: Both kinds of dark user see the same override
+@e2e tests/e2e/spec-coverage/dark-mode-overrides.spec.ts
 - GIVEN the administrator saved "Primary color" `#154273` with dark value `#8fb8e6`
 - WHEN one user on "System default" with a dark operating system loads Files
 - AND another user who chose the dark theme loads Files
 - THEN both MUST see `#8fb8e6` as the primary colour
 
 #### Scenario: A light theme user is not affected by dark values
+@e2e tests/e2e/spec-coverage/dark-mode-overrides.spec.ts
 - GIVEN the same overrides
 - WHEN a user who chose the light theme loads Files on a dark operating system
 - THEN the user MUST see `#154273`
@@ -420,6 +432,7 @@ unchanged on a dark surface.
 
 #### Scenario: The active-row wash remains visible in dark mode
 
+@e2e tests/e2e/spec-coverage/dark-mode-shell.spec.ts
 
 - **GIVEN** the active navigation row is marked by a translucent wash
 - **WHEN** the interface renders in dark mode
@@ -435,6 +448,7 @@ Asserting stylesheet order, scoping and toggle state alone is insufficient: a st
 correctly ordered, correctly scoped, and have no effect on the system under test.
 
 #### Scenario: The shell is dark in dark mode
+@e2e exclude covered by tests/vitest/lasuiteDarkRamp.spec.js (vitest: the La Suite shell resolved from its shipped stylesheets in load order. Header, content canvas, card, navigation and search field are dark ("resolve %s to a dark surface in dark mode"), the card is lighter than the canvas, and heading, brand header text and the muted search label reach 4.5:1) and tests/e2e/spec-coverage/dark-mode-shell.spec.ts (Playwright: the header and navigation of the probe set render dark with readable text)
 
 
 - **WHEN** the dark scope is active

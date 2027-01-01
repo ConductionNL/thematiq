@@ -116,6 +116,9 @@ class TokenSetSelectionPolicyTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/token-sets/spec.md#requirement-only-fully-functional-brands-are-selectable
+	 * @spec openspec/specs/token-sets/spec.md#scenario-the-active-set-is-always-selectable
+	 * @spec openspec/specs/token-sets/spec.md#scenario-a-set-a-group-mapping-points-at-is-always-selectable
+	 * @spec openspec/specs/token-sets/spec.md#scenario-an-imported-set-is-always-selectable
 	 */
 	public function testTheThreeSurvivorsOutrankBothConditions(): void {
 		$entries = [

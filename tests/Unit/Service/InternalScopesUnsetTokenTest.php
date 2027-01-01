@@ -100,6 +100,7 @@ class InternalScopesUnsetTokenTest extends TestCase {
 	 * so every syntax colour in the Text app stays Nextcloud's own.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-code-highlighting-with-no-tokens-set
 	 */
 	public function testCodeHighlightingWithNoTokensSetKeepsNextcloudsColours(): void {
 		$hljs = array_filter(
@@ -125,6 +126,7 @@ class InternalScopesUnsetTokenTest extends TestCase {
 	 * fallback paints the hovered control.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-a-slot-with-no-token-set-uses-the-components-fallback
 	 */
 	public function testAMediaSlotWithNoTokenSetIsLeftToThePlayersFallback(): void {
 		$entry = TokenRegistry::getInternalTokens()['--nldesign-nc-plyr-audio-control-background-hover'];

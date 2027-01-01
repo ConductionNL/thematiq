@@ -85,6 +85,7 @@ describe('the DqHeader bar', () => {
 		expect(declsOf(BAR)['flex-wrap']).toBe('nowrap')
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-field-leaves-the-absolute-centre
 	it('puts the create button directly right of the search, the pair in the flow of the bar', () => {
 		expect(
 			declsOf(`${BAR} .unified-search-menu:has(+ .thematiq-quick-add)`),
@@ -104,6 +105,7 @@ describe('the DqHeader bar', () => {
 		).toEqual({ 'margin-inline': '0' })
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-pair-is-centred-on-nextcloud-35-too
 	it('gives the Nextcloud 35 centre column the room between the start and the bell when it holds the pair', () => {
 		// The end column keeps `flex: 1 1 auto`; 1000 to 1 leaves it its content.
 		expect(declsOf(`${BAR} .header-center:has(> .thematiq-quick-add)`)).toEqual({
@@ -198,6 +200,7 @@ describe('the DqHeader bar', () => {
 		)
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-files-before-the-script-runs
 	it('draws the logo and the bold app name before the apps grid until the brand script ran', () => {
 		// @spec openspec/specs/workplace-header-brand/spec.md
 		const FALLBACK = `${BAR}:not([data-thematiq-brand]):not(:has(> .cn-brand-bar-host))`
@@ -210,6 +213,7 @@ describe('the DqHeader bar', () => {
 		).toBe('700 !important')
 	})
 
+	// @spec openspec/specs/workplace-header-brand/spec.md#scenario-dossiq-keeps-one-brand
 	it("keeps Nextcloud's logo and app name hidden when the bar holds nextcloud-vue's brand", () => {
 		// @spec openspec/specs/workplace-header-brand/spec.md
 		expect(declsOf(`${BAR} #nextcloud`).display).toBe('none !important')
@@ -474,7 +478,7 @@ describe('the search field on Nextcloud 35', () => {
 			expect(tokens['--thematiq-search-fixed']).toBe('1')
 			expect(tokens['--thematiq-search-radius']).toBeDefined()
 			const shared = declsOf(
-				`:root ${BAR} .unified-search-input__field`,
+				`:root ${BAR}:not(#x) :is(.unified-search-input__button, .unified-search-input__field)`,
 				'style(--thematiq-search-fixed: 1)',
 				'css/header-workplace.css',
 			)

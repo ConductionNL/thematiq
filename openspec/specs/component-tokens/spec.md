@@ -13,11 +13,13 @@ Introduces component-level NL Design System tokens using the `--nldesign-compone
 All component-level tokens MUST use the `--nldesign-component-*` prefix for consistency with the rest of the nldesign token system.
 
 #### Scenario: Button component token
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a button token to the Utrecht token of the same name (vitest)
 - GIVEN the NL Design System defines `--utrecht-button-primary-action-background-color`
 - WHEN it is used in the nldesign system
 - THEN it MUST be available as `--nldesign-component-button-primary-action-background-color`
 
 #### Scenario: Heading component token
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::maps a heading token to the Utrecht token of the same name (vitest)
 - GIVEN the NL Design System defines `--utrecht-heading-1-font-size`
 - WHEN it is used in the nldesign system
 - THEN it MUST be available as `--nldesign-component-heading-1-font-size`
@@ -26,16 +28,19 @@ All component-level tokens MUST use the `--nldesign-component-*` prefix for cons
 The system MUST include a `utrecht-bridge.css` file that maps `--utrecht-*` component tokens to `--nldesign-component-*` tokens.
 
 #### Scenario: Bridge maps Utrecht tokens to nldesign
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::reads --utrecht-button-border-radius first, so a set that defines it wins (vitest)
 - GIVEN an organization token set defines `--utrecht-button-border-radius: 4px`
 - WHEN the CSS is loaded with the bridge file
 - THEN `--nldesign-component-button-border-radius` MUST resolve to `4px`
 
 #### Scenario: Bridge falls back to defaults
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::falls back to the same value defaults.css declares when the Utrecht token is absent (vitest)
 - GIVEN an organization token set does NOT define `--utrecht-button-border-radius`
 - WHEN the CSS is loaded with the bridge file
 - THEN `--nldesign-component-button-border-radius` MUST fall back to the value from `defaults.css`
 
 #### Scenario: Bridge file is clearly marked as temporary
+@e2e exclude covered by tests/vitest/componentTokenBridge.spec.js::says in its header that it is temporary and can go once the design system has a vendor-neutral prefix (vitest)
 - GIVEN a developer opens `utrecht-bridge.css`
 - WHEN they read the file header
 - THEN the header MUST contain a comment explaining that this file is temporary
@@ -46,23 +51,27 @@ The system MUST include a `utrecht-bridge.css` file that maps `--utrecht-*` comp
 The system MUST support component tokens for the following NL Design System component types.
 
 #### Scenario: Button tokens
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::supports the button tokens and their state variants (vitest), which declares every button token and state variant the scenario lists; also covered by tests/vitest/componentTokenCategories.spec.js (vitest): the Utrecht bridge and the defaults declare a `--nldesign-component-*` token for every property and state this scenario names; a stylesheet declaration, not a browser state
 - GIVEN the NL Design System defines button component tokens
 - WHEN the nldesign app processes them
 - THEN it MUST support tokens for: background-color, color, border-radius, border-width, border-color, font-family, font-size, padding, and state variants (hover, active, disabled, focus, primary-action, secondary-action)
 
 #### Scenario: Form input tokens
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::supports the textbox, form field, select and fieldset tokens with their states (vitest), which declares the textbox states, the form field, select focus and fieldset tokens; also covered by tests/vitest/componentTokenCategories.spec.js (vitest): the Utrecht bridge and the defaults declare a `--nldesign-component-*` token for every property and state this scenario names; a stylesheet declaration, not a browser state
 - GIVEN the NL Design System defines form input component tokens
 - WHEN the nldesign app processes them
 - THEN it MUST support tokens for: textbox, form-field, form-select, and form-fieldset components
 - AND the textbox MUST support state variants (focus, hover, disabled, invalid), and form-select a focus variant
 
 #### Scenario: Typography tokens
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::supports four tokens for each heading level and the paragraph tokens (vitest), which declares font size, weight, line height and color for headings 1 to 6 and the three paragraph tokens; also covered by tests/vitest/componentTokenCategories.spec.js (vitest): the Utrecht bridge and the defaults declare a `--nldesign-component-*` token for every property and state this scenario names; a stylesheet declaration, not a browser state
 - GIVEN the NL Design System defines heading and paragraph component tokens
 - WHEN the nldesign app processes them
 - THEN it MUST support tokens for heading levels 1-6 (font-size, font-weight, line-height, color)
 - AND it MUST support paragraph tokens (font-size, line-height, color)
 
 #### Scenario: Additional component tokens
+@e2e exclude covered by tests/vitest/utrechtBridgeCategories.spec.js::reads a token for %s (link, table, badge, separator, ordered list, unordered list) (vitest)
 - GIVEN the NL Design System defines tokens for link, table, badge, separator, ordered-list, and unordered-list
 - WHEN the nldesign app processes them
 - THEN these MUST be available as `--nldesign-component-{component}-*` tokens
@@ -71,11 +80,13 @@ The system MUST support component tokens for the following NL Design System comp
 All component tokens MUST have sensible default values in `defaults.css`.
 
 #### Scenario: Component token defaults reference brand tokens
+@e2e exclude covered by tests/vitest/utrechtBridge.spec.js::defaults the primary button to the brand colour (vitest)
 - GIVEN `defaults.css` defines `--nldesign-component-button-primary-action-background-color`
 - WHEN no organization token overrides it
 - THEN it MUST default to `var(--nldesign-color-primary)` (referencing the brand token)
 
 #### Scenario: Component token defaults are self-consistent
+@e2e exclude covered by tests/vitest/componentTokenSpecScenarios.spec.js::gives every default a value of its own that never points at another component token that is missing (vitest), which asserts no default is empty and none reads a component token defaults.css does not declare
 - GIVEN `defaults.css` defines all component token defaults
 - WHEN loaded without any organization token file
 - THEN all components MUST render with visually consistent styling using the default brand tokens
@@ -86,17 +97,20 @@ For every inventory entry of class `component`, `slot` or `conduction` whose sta
 @e2e exclude Registry content; the browser-visible effect is tested by the two "reaches" requirements below.
 
 #### Scenario: A date picker variable has a token
+@e2e exclude registry content with no page of its own; PHPUnit tests/Unit/Service/InternalScopesServiceTest.php::testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne (phpunit: `--nldesign-nc-dp-hover-color` is in the registry, editable, and its owner is `dp`) and tests/Unit/Service/TokenRegistryTest.php::testInternalTokensCoverComponentAndConductionVariablesButNotRuntimeOnes
 - GIVEN the inventory lists `--dp-hover-color` with class `component` and status `settable`
 - WHEN the token registry is read
 - THEN it MUST contain `--nldesign-nc-dp-hover-color`
 - AND the entry MUST name the date picker as its owner
 
 #### Scenario: A KPI tile variable has a token
+@e2e exclude registry content with no page of its own; PHPUnit tests/Unit/Service/InternalScopesServiceTest.php::testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne (phpunit: `--nldesign-cn-kpi-accent` is in the registry and stands for `--cn-kpi-accent`) and tests/Unit/Service/TokenRegistryTest.php::testInternalTokensCoverComponentAndConductionVariablesButNotRuntimeOnes
 - GIVEN the inventory lists `--cn-kpi-accent` with class `conduction`
 - WHEN the token registry is read
 - THEN it MUST contain `--nldesign-cn-kpi-accent`
 
 #### Scenario: A runtime variable has no token
+@e2e exclude registry content with no page of its own; PHPUnit tests/Unit/Service/InternalScopesServiceTest.php::testTheRegistryHoldsEveryInternalTokenAndNoRuntimeOne (phpunit: no registry token stands for `--systemtag-color` and `--nldesign-nc-systemtag-color` is not editable) and tests/Unit/Service/TokenRegistryTest.php::testInternalTokensCoverComponentAndConductionVariablesButNotRuntimeOnes
 - GIVEN the inventory lists `--systemtag-color`, which the Files app writes with `setProperty`, with class `runtime`
 - WHEN the token registry is read
 - THEN it MUST NOT contain a token for `--systemtag-color`
@@ -171,6 +185,7 @@ Code today: the checkbox in `templates/settings/admin.php` (`nldesign-primary-dr
 @e2e exclude Covered by unit tests (tests/Unit/Service/CssInjectionServiceTest.php, tests/Unit/Controller/SettingsControllerEndpointsTest.php, tests/vitest/admin-token-editor.spec.js); no Playwright spec drives the switch yet.
 
 #### Scenario: Off by default leaves stored component colours alone
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsAbsentWhenDisabled (phpunit; with the setting never written, `css/primary-lock.css` is not emitted. That the stored login button colour then paints is the unchanged cascade of the overrides file and needs a rendered page)
 - GIVEN `primary_drives_components` was never set
 - AND the admin stored a background colour for the login button
 - WHEN a page renders
@@ -473,6 +488,7 @@ design system's stylesheet, never asserted.
 @e2e exclude Record content; nothing on screen changes, and tests/vitest/nextcloudTokenReach.spec.js proves every entry.
 
 #### Scenario: The record covers the inventory (each Nextcloud internal token has a recorded reach)
+@e2e exclude covered by tests/vitest/nextcloudTokenReach.spec.js::covers every Nextcloud component and slot token of the inventory and nothing else and ::gives each token one of the four reaches (vitest)
 
 - GIVEN the internal token map
 - WHEN its Nextcloud component and slot tokens are listed
@@ -480,12 +496,14 @@ design system's stylesheet, never asserted.
 - AND each has one of the four reaches
 
 #### Scenario: A fixed colour counts as literal
+@e2e exclude covered by tests/vitest/nextcloudTokenReach.spec.js::records the fixed colours of the PDF viewer, code highlighting and the date picker as literal (vitest)
 
 - GIVEN a PDF viewer, code highlighting or date picker token whose stock value is a fixed colour
 - WHEN the record is read
 - THEN the token is recorded as `literal`, not as a gap a set must fill
 
 #### Scenario: A token that reads another internal token inherits its reach
+@e2e exclude covered by tests/vitest/nextcloudTokenReach.spec.js::records the fixed colours of the PDF viewer, code highlighting and the date picker as literal and ::gives a token that reads only other internal tokens the reach of the first one it reads (vitest; the first asserts `--nldesign-nc-alt-text-active-bg-color` is literal and names `--nldesign-nc-alt-text-opacity`)
 
 - GIVEN `--nldesign-nc-alt-text-active-bg-color`, whose stock value reads `--alt-text-opacity`
 - WHEN the record is read

@@ -171,6 +171,8 @@ describe('the shared create list', () => {
 		vi.restoreAllMocks()
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-the-appointment-after-the-files
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-three-whiteboard-apps-make-one-entry
 	it("lists each kind once, in the person's language, files first", async () => {
 		await load()
 		const entries = await window.thematiqCreateActions.list()
@@ -196,6 +198,7 @@ describe('the shared create list', () => {
 		])
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-no-more-icon
 	it('gives every entry an icon and none the generic "..." icon', async () => {
 		await load()
 		const entries = await window.thematiqCreateActions.list()
@@ -208,6 +211,7 @@ describe('the shared create list', () => {
 		expect(new Set(icons).size).toBe(7)
 	})
 
+	// @spec openspec/specs/workplace-quick-add/spec.md#scenario-eurooffice-creates-the-document
 	it('creates an office document with eurooffice when it is installed', async () => {
 		await load()
 		const entries = await window.thematiqCreateActions.list()

@@ -11,6 +11,33 @@
  * choose which step paints a role; it may not invent a colour.
  *
  * @spec openspec/specs/rijkshuisstijl-case-page-ground-and-card-rules/spec.md#scenario-the-ground-side-column-and-card-rule
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-a-button-a-field-a-card-and-a-badge
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-a-rows-next-action-reads-as-a-link
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-a-text-fields-edge-is-the-accent
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-counts
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-dark-pairs
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-every-colour-is-a-step-of-the-set
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-no-ribbon-tokens-in-the-header
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-one-bar
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-band-and-ground-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-bar-parts
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-container-radius-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-greeting-line-and-case-row-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-head-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-header
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-icon-colour-rule
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-login-page
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-ministrys-navigation
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-ministrys-navigation-box
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-navigation-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-note-exists
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-page-title-and-table-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-pager-rule
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-ribbon-tokens-on-the-login-page
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-section-card-rules
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-start-page-runs-flush-under-the-bar
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-table-head-and-cell-rules
  * @spec openspec/specs/rijkshuisstijl-start-page-lists-and-link-cards/spec.md#scenario-lists-link-cards-and-news-cards
  */
 import fs from './helpers/cssSource.js'
@@ -391,6 +418,7 @@ describe('the Rijkshuisstijl override layer', () => {
 			workplace_layout: 'light',
 			header_style: 'workplace',
 			navigation_entry_style: 'flat',
+			navigation_settings_icon: 'filled',
 		})
 		const flags = rules.find((rule) => rule.selector === 'html')
 		expect(flags.body).toContain('--thematiq-quick-add-labelled: 1')
@@ -647,9 +675,14 @@ describe('the Rijkshuisstijl override layer', () => {
 	})
 
 	it("runs the start page flush under the bar: no page margin, no rounded page, a 24px lintblauw section heading in launchpad's own bold", () => {
-		const page = rules.find((rule) => rule.selector === 'body:not(#body-login)')
-		expect(page.body).toMatch(/--body-container-margin:\s*0px;/)
-		expect(page.body).toMatch(/--body-container-radius:\s*0px;/)
+		const sets = JSON.parse(read('token-sets.json'))
+		expect(sets.find((s) => s.id === 'rijkshuisstijl').shell).toBe('full-bleed')
+		expect(read('css/shell-full-bleed.css')).toMatch(
+			/--body-container-margin:\s*0px;[\s\S]*--body-container-radius:\s*0px;/,
+		)
+		expect(
+			rules.find((rule) => rule.selector === 'body:not(#body-login)'),
+		).toBeUndefined()
 		const heading = rules.find(
 			(rule) =>
 				rule.selector
@@ -826,8 +859,10 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(title.body).toContain('font-size: 30px !important')
+		// The shared --thematiq-detail-title-colored rule paints the token.
+		expect(overrides).toMatch(/--thematiq-detail-title-colored:\s*1;/)
 		expect(title.body).toContain(
-			'color: var(--nldesign-color-primary) !important',
+			'--thematiq-detail-title-color: var(--nldesign-color-primary)',
 		)
 		for (const rule of [head, title]) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
@@ -843,12 +878,10 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(ground.selector).toBe(
 			':root :is(#content, #content-vue) #app-content-vue:not(#x):has(.cn-look-board.cn-detail-page)',
 		)
-		const side = rules.find((rule) =>
-			rule.selector.endsWith(
-				'.cn-detail-page--with-side > .cn-detail-page__side',
-			),
+		// The 360px side column comes from the shared board detail side flag.
+		expect(read('css/token-overrides/rijkshuisstijl.css')).toMatch(
+			/--thematiq-board-detail-side-fixed:\s*1;/,
 		)
-		expect(side.body).toContain('flex: 0 0 360px')
 		const head = rules.find((rule) =>
 			rule.selector.endsWith(
 				'.cn-detail-page__catalog-card > .cn-widget-wrapper__header',
@@ -857,7 +890,7 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(head.body).toContain(
 			'border-bottom: 1px solid var(--rijkshuisstijl-color-cool-grey-300)',
 		)
-		for (const rule of [ground, side, head]) {
+		for (const rule of [ground, head]) {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 		}
 	})

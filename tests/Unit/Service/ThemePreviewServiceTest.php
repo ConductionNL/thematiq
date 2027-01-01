@@ -169,6 +169,7 @@ class ThemePreviewServiceTest extends TestCase {
 	/**
 	 * startPreview() writes both user values with a ~24h expiry.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-starting-a-preview-writes-only-user-values
 	 * @return void
 	 */
 	public function testStartPreviewWritesBothUserValuesWithExpiry(): void {
@@ -192,6 +193,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/theme-preview/spec.md
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-starting-a-preview-writes-only-user-values
 	 * @return void
 	 */
 	public function testStartPreviewLeavesTheInstanceWideSetAndOtherUsersAlone(): void {
@@ -215,6 +217,7 @@ class ThemePreviewServiceTest extends TestCase {
 	/**
 	 * An invalid token set id is rejected and no user values are written.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-invalid-token-set-id-is-rejected
 	 * @return void
 	 */
 	public function testStartPreviewRejectsInvalidId(): void {
@@ -300,6 +303,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 * clearPreview() deletes both user values.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-discard
 	 */
 	public function testClearPreviewDeletesBothValues(): void {
 		$config = $this->makeConfig();
@@ -317,6 +321,7 @@ class ThemePreviewServiceTest extends TestCase {
 	/**
 	 * publishPreview() sets the app value and clears the user's preview.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-publish-promotes-preview-to-instance-wide-active
 	 * @return void
 	 */
 	public function testPublishPreviewSetsAppValueAndClearsUserValues(): void {
@@ -338,6 +343,7 @@ class ThemePreviewServiceTest extends TestCase {
 	/**
 	 * publishPreview() throws and changes nothing when there is no active preview.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-publish-without-an-active-preview
 	 * @return void
 	 */
 	public function testPublishPreviewThrowsWhenNoActivePreview(): void {
@@ -397,7 +403,9 @@ class ThemePreviewServiceTest extends TestCase {
 	 * Demotion defence: a non-admin user with a (manually planted) preview
 	 * value still gets the ACTIVE set, not the preview.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-non-admin-users-are-never-affected
 	 * @return void
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-demoted-users-preview-value-is-ignored
 	 */
 	public function testResolveEffectiveTokenSetFallsBackWhenUserIsNotAdmin(): void {
 		$config = $this->makeConfig();
@@ -418,6 +426,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 * An expired preview is ignored — the active set renders.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-preview-auto-expires-after-24-hours
 	 */
 	public function testResolveEffectiveTokenSetFallsBackWhenExpired(): void {
 		$config = $this->makeConfig();
@@ -455,6 +464,7 @@ class ThemePreviewServiceTest extends TestCase {
 	/**
 	 * All conditions hold: the previewed set substitutes the active one.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-previewing-admin-sees-the-previewed-set-on-real-pages
 	 * @return void
 	 */
 	public function testResolveEffectiveTokenSetReturnsPreviewedSetWhenAllValid(): void {
@@ -480,6 +490,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/theme-preview/spec.md
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-non-admin-users-are-never-affected
 	 * @return void
 	 */
 	public function testAnAdminsPreviewDoesNotReachAnotherUser(): void {
@@ -504,6 +515,7 @@ class ThemePreviewServiceTest extends TestCase {
 	 * the active set and never propagates — boot must never crash.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-preview-resolution-never-breaks-boot
 	 */
 	public function testResolveEffectiveTokenSetFallsBackWhenUserSessionThrows(): void {
 		$config = $this->makeConfig();

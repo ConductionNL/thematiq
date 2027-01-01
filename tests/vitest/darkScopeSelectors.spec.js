@@ -12,6 +12,10 @@
  * choice, and neither for an explicit light one. The `:root` twins use
  * `:has()`, which jsdom lacks; their shape is pinned by
  * tests/Unit/Service/DarkPaletteServiceTest.php.
+ *
+ * @spec openspec/specs/dark-mode/spec.md#scenario-os-switch-flips-theme-live-without-app-involvement
+ * @spec openspec/specs/dark-mode/spec.md#scenario-both-kinds-of-dark-user-see-the-same-override
+ * @spec openspec/specs/dark-mode/spec.md#scenario-a-light-theme-user-is-not-affected-by-dark-values
  */
 
 import fs from 'fs'
@@ -78,24 +82,28 @@ describe('the scope of a generated dark file', () => {
 		])
 	})
 
+	// @spec openspec/specs/dark-mode/spec.md#scenario-auto-theme-follows-a-dark-os
 	it('applies the media block to the System default theme on a dark OS', () => {
 		const body = { 'data-theme-default': '', 'data-themes': 'default' }
 		expect(matches(media, body)).toBe(true)
 		expect(matches(explicit, body)).toBe(false)
 	})
 
+	// @spec openspec/specs/dark-mode/spec.md#scenario-explicit-light-choice-on-a-dark-os-stays-light
 	it('applies neither block to an explicit light choice', () => {
 		const body = { 'data-theme-light': '', 'data-themes': 'light' }
 		expect(matches(media, body)).toBe(false)
 		expect(matches(explicit, body)).toBe(false)
 	})
 
+	// @spec openspec/specs/dark-mode/spec.md#scenario-explicit-dark-choice-on-a-light-os-renders-dark
 	it('applies the explicit block to an explicit dark choice and keeps the media block off it', () => {
 		const body = { 'data-theme-dark': '', 'data-themes': 'dark' }
 		expect(matches(explicit, body)).toBe(true)
 		expect(matches(media, body)).toBe(false)
 	})
 
+	// @spec openspec/specs/dark-mode/spec.md#scenario-anonymous-login-page-follows-the-os
 	it('applies the media block to an anonymous page with no theme attributes', () => {
 		expect(matches(media, { 'data-themes': '' })).toBe(true)
 		expect(matches(media, {})).toBe(true)

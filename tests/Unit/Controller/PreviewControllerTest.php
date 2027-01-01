@@ -97,6 +97,7 @@ class PreviewControllerTest extends TestCase {
 	/**
 	 * start() returns 400 for an invalid token set id.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-invalid-token-set-id-is-rejected
 	 * @return void
 	 */
 	public function testStartReturns400ForInvalidId(): void {
@@ -128,6 +129,7 @@ class PreviewControllerTest extends TestCase {
 	/**
 	 * publish() promotes the caller's own preview and returns the published set.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-publish-promotes-preview-to-instance-wide-active
 	 * @return void
 	 */
 	public function testPublishReturnsOkWithPublishedTokenSet(): void {
@@ -144,6 +146,7 @@ class PreviewControllerTest extends TestCase {
 	/**
 	 * publish() returns 400 and changes nothing when there is no active preview.
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-publish-without-an-active-preview
 	 * @return void
 	 */
 	public function testPublishReturns400WhenNoActivePreview(): void {
@@ -159,6 +162,7 @@ class PreviewControllerTest extends TestCase {
 	/**
 	 * All three lifecycle endpoints carry #[AuthorizedAdminSetting(Admin::class)].
 	 *
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-endpoints-are-admin-only
 	 * @return void
 	 */
 	public function testAllMethodsAreAdminAnnotated(): void {

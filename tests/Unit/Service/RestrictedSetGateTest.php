@@ -65,6 +65,8 @@ class RestrictedSetGateTest extends TestCase {
 	 * A set declares identifier package version holder and restriction.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-restricted-set-carries-its-source-and-its-text
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-an-open-licence-and-an-uploaded-set-are-not-restricted
 	 */
 	public function testASetDeclaresIdentifierPackageVersionHolderAndRestriction(): void {
 		$this->assertSame(
@@ -91,6 +93,7 @@ class RestrictedSetGateTest extends TestCase {
 	 * Only a declared open licence is unrestricted.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-licence-block-without-the-flag-is-restricted
 	 */
 	public function testOnlyADeclaredOpenLicenceIsUnrestricted(): void {
 		$this->assertTrue(condition: $this->gate->isRestricted('owned'));
@@ -128,6 +131,7 @@ class RestrictedSetGateTest extends TestCase {
 	 * A confirmation counts for its own set only.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-set-licences/spec.md#scenario-a-confirmation-counts-for-its-own-set
 	 */
 	public function testAConfirmationCountsForItsOwnSetOnly(): void {
 		$this->gate->storeConfirmation('owned', 'ruben', '2026-10-12T20:00:00+00:00');

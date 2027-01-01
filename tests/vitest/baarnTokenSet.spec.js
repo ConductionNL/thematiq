@@ -20,6 +20,51 @@
  * Baarn is square like baarn.nl: every corner is 0, only a pill stays round.
  *
  * @spec openspec/specs/baarn-token-set/spec.md
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-a-card-title
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-a-new-work-package-on-lptoday
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-a-placement-with-its-own-colours-keeps-them
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-a-tile-in-the-accent-colour
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-an-opted-in-placement-turns-grey
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-baarn-resolves-its-layout
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-birthdays-on-lptoday
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-cards-on-the-case-page-and-the-start-page
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-controls-cards-and-containers-are-square
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-find-a-colleague-on-lptoday
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-good-morning-on-lptoday
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-light-and-dark-pairs
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-no-uploaded-logo-no-watermark
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-team-files
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-team-files-on-lpdepartment
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-team-files-on-lpdepartment-baarn-sizes-the-compact-files-lists-icon-box-to
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-arms-beside-the-title-and-the-announcement-card
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-attention-heading
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-bar-logo-is-the-boards-arms
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-bars-controls-are-square
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-caption-grey
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-case-page-is-square
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-column-and-its-entries
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-counts
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-department-pages-colleagues
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-department-pages-team-tiles
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-licence-gate-lists-baarn
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-manifest-matches-the-file
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-menu-opens-in-the-boards-order
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-page-headers-more-button
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-page-title-and-section-headings
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-plus-in-the-deep-blue
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-round-marks-stay-round
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-row-height-wins-over-the-librarys
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-selected-entry
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-square-menu
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-start-pages-dossiq-tile
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-texts-name-baarn
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-title-and-the-place
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-today-pages-birthdays-card
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-today-pages-new-colleagues
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-unread-mark-is-gold
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-the-welcome-banner
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-todays-my-cases-card
+ * @spec openspec/specs/baarn-token-set/spec.md#scenario-weather-on-lptoday
  */
 
 import fs from './helpers/cssSource.js'
@@ -572,9 +617,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 
 	it('draws the column 14px in with a rule on its end, so entries are 235px', () => {
 		expect(OVERRIDES).toMatch(/--thematiq-nav-column-fixed:\s*1;/)
-		expect(rule('#app-navigation-vue.app-navigation {')).toMatch(
-			/border-inline-end:\s*1px solid var\(--color-border\)/,
-		)
+		// The rule on the column's end is the shared nav-end rule; baarn sets the flag.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-end-rule:\s*1;/)
 	})
 
 	it('squares the create button, the entries, the settings row and the counts', () => {
@@ -592,12 +636,15 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(
 			rule(':is(.app-navigation-entry, .app-navigation-entry-link) {'),
 		).toMatch(/border-radius:\s*0 !important;/)
-		expect(rule('> .button-vue {')).toMatch(/border-radius:\s*0 !important;/)
-		expect(
-			rule(
-				':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
-			),
-		).toMatch(/border-radius:\s*0 !important;/)
+		// The settings row is square through the shared flat sheet's radius token,
+		// which baarn leaves at its default of 0.
+		expect(read('css/navigation-entry-flat.css')).toMatch(
+			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
+		)
+		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
+		expect(rule('.button-vue__icon {')).not.toMatch(/border-radius/)
+		// The count badge is squared through the shared badge's radius token.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-count-radius:\s*0;/)
 	})
 
 	it('sets entries at 34px in 14px medium and the button at regular weight', () => {
@@ -673,8 +720,8 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		const count = rule(
 			':is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {',
 		)
-		expect(count).toMatch(/min-width: 22px;/)
-		expect(count).toMatch(/[^-]height: 22px;/)
+		// The 22px shape comes from the shared count badge flag.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-count-badge:\s*1;/)
 		expect(count).toMatch(
 			/color: var\(--nldesign-component-navigation-badge-color\) !important;/,
 		)
@@ -739,9 +786,12 @@ describe('baarn: the light blue headings of the launchpad boards', () => {
 		)
 	})
 
-	it('squares the launchpad cards', () => {
-		expect(section).toMatch(
-			/\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\):not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius:\s*0 !important;/,
+	it('squares the launchpad cards through the shared square card rule', () => {
+		expect(read('css/token-overrides/baarn.css')).toMatch(
+			/--thematiq-widget-card-square:\s*1;/,
+		)
+		expect(section).not.toMatch(
+			/\.cn-widget-wrapper:not\(\.cn-widget-wrapper--chromeless\):not\(\.cn-widget-wrapper--borderless\) \{\s*border-radius/,
 		)
 	})
 

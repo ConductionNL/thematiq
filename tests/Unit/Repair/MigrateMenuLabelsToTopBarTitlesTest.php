@@ -70,6 +70,7 @@ final class MigrateMenuLabelsToTopBarTitlesTest extends TestCase {
 
 	/**
 	 * '1' becomes true and '0' becomes false, and the older key goes.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-instance-that-had-text-labels-keeps-them
 	 *
 	 * @return void
 	 */

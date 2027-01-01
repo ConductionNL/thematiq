@@ -131,6 +131,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * A custom file with a manifest entry carries its metadata and custom flag.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-custom-set-metadata-merged-from-appconfig-manifest
 	 */
 	public function testCustomFileWithManifestCarriesMetadata(): void {
 		$this->writeTokenFile(id: 'custom-gemeente-voorbeeld');
@@ -159,6 +160,8 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * A custom file without a manifest entry falls back to an id-derived name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-css-file-exists-without-manifest-entry
+	 * @spec openspec/specs/token-sets/spec.md#scenario-manifest-is-missing
 	 */
 	public function testCustomFileWithoutManifestUsesIdFallback(): void {
 		$this->writeTokenFile(id: 'custom-orphan-set');
@@ -197,6 +200,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * A manifest entry without a backing file is dropped from discovery.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-manifest-entry-exists-without-css-file
 	 */
 	public function testManifestEntryWithoutFileIsDropped(): void {
 		// No file written for custom-stale.
@@ -228,6 +232,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * Sets are sorted alphabetically across shipped and custom groups.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-token-sets-sorted-alphabetically
 	 */
 	public function testAlphabeticalSortSpansBothGroups(): void {
 		$this->writeTokenFile(id: 'nextcloud');
@@ -285,6 +290,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-filesystem-based-discovery
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-shipped-manifest-wins-on-impossible-id-collision
 	 */
 	public function testShippedManifestWinsACollisionAndLogsIt(): void {
 		$this->writeTokenFile(id: 'custom-dup');
@@ -310,6 +316,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md#requirement-token-set-manifest-structure
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-manifest-is-malformed-json
 	 */
 	public function testMalformedShippedManifestStillDiscoversFiles(): void {
 		$this->writeTokenFile(id: 'gemeente-test');
@@ -402,6 +409,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-token-sets-discovered-from-filesystem
 	 */
 	public function testEveryCssFileBecomesASetWithTheFourFields(): void {
 		$this->writeTokenFile(id: 'rijkshuisstijl');
@@ -424,6 +432,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-metadata-merged-from-manifest
 	 */
 	public function testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault(): void {
 		$this->writeTokenFile(id: 'amsterdam');
@@ -459,6 +468,7 @@ class TokenSetServiceMergeTest extends TestCase {
 	 * @spec openspec/specs/token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-dark-logo-metadata-passed-through
 	 */
 	public function testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent(): void {
 		$this->writeTokenFile(id: 'with-dark');

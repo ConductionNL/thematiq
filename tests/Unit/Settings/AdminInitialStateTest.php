@@ -259,6 +259,7 @@ class AdminInitialStateTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-link-follows-the-dropdown
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-design-system-without-docs-of-its-own
 	 */
 	public function testTheDocumentationLinkFollowsTheDesignSystem(): void {
 		$captured = [];
@@ -311,6 +312,8 @@ class AdminInitialStateTest extends TestCase {
 	 * at, which is worse than naming none.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-the-instrument-describes-the-set-on-the-page
+	 * @spec openspec/specs/theme-preview/spec.md#scenario-the-instrument-follows-the-preview
 	 */
 	public function testThePlaygroundDescribesThePreviewedSet(): void {
 		$captured = [];
@@ -357,6 +360,7 @@ class AdminInitialStateTest extends TestCase {
 	 * @spec openspec/specs/admin-settings/spec.md#scenario-active-preview-and-icon-pack-source-provided-as-initial-state
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-xss-prevention-via-output-escaping
 	 */
 	public function testTemplateShipsNoServerDataAttributes(): void {
 		$path = __DIR__ . '/../../../templates/settings/admin.php';

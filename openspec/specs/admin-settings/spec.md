@@ -15,6 +15,7 @@ Defines the admin settings panel for the NL Design app. The settings panel is lo
 The admin settings panel MUST be registered in the Nextcloud Theming section with a defined priority.
 
 #### Scenario: Settings panel appears in admin area
+@e2e exclude the section and the priority 50 are proven in phpunit, the rendered section heading is not; phpunit tests/Unit/Settings/AdminDelegationTest.php::testThePanelSitsInTheThemingSection
 - GIVEN the nldesign app is enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN a "Thematiq" section MUST appear
@@ -28,6 +29,7 @@ The admin settings panel MUST be registered in the Nextcloud Theming section wit
 - AND both sections MUST be independently scrollable
 
 #### Scenario: Settings panel is absent when app is disabled
+@e2e exclude no UI to drive when the app is off; asserted by phpunit:OCA\Thematiq\Tests\Unit\AppInfo\AdminSettingsRegistrationTest::testEveryAdminPanelIsDeclaredInInfoXmlAndImplementsASettingsInterface and ::testNoCodePathRegistersAPanelOutsideInfoXml (the panel exists only as an info.xml declaration, which Nextcloud reads for enabled apps, and no code or legacy app.php registers it another way; seen red with the Admin declaration removed and with an app.php added)
 - GIVEN the nldesign app is not enabled
 - WHEN the admin navigates to Settings -> Administration -> Theming
 - THEN the "Thematiq" section MUST NOT appear
@@ -84,6 +86,7 @@ The settings panel MUST provide a searchable dropdown for selecting the active d
 - AND if the selected token set has theming metadata, the theming sync dialog MUST be triggered
 
 #### Scenario: Token set with stock Nextcloud design system
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the admin selects the "Nextcloud" token set (design_system: "none")
 - WHEN the selection is saved
 - THEN no nldesign design system stylesheets MUST be loaded
@@ -112,6 +115,7 @@ The settings panel MUST include a preview box that shows the visual effect of th
 - AND the preview MUST be contained in a `.nldesign-preview-box` element
 
 #### Scenario: Preview updates on token set change
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the admin selects a different token set from the dropdown
 - WHEN the JavaScript handles the change event
 - THEN the preview box MUST update its colors to reflect the newly selected token set
@@ -144,6 +148,7 @@ The settings panel MUST include a checkbox to toggle the hide slogan feature.
 - AND the checkbox MUST have `class="checkbox"` for Nextcloud styling
 
 #### Scenario: Checkbox reflects disabled state
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN the hide slogan setting is disabled (value `'0'` in IConfig)
 - WHEN the settings panel loads
 - THEN the `#nldesign-hide-slogan` checkbox MUST NOT be checked
@@ -170,22 +175,26 @@ MUST save at once through `POST /apps/thematiq/app-menu/defaults` with `{topBarT
 back. The change MUST be listed among the changes in this session.
 
 #### Scenario: Checkbox reflects enabled state (show Menu Labels Checkbox)
+@e2e exclude the template is read as source and the setting through its service; covered by tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheSwitchIsCheckedWhenTheSettingIsOn (phpunit)
 - GIVEN the administrator's `menu.topBarTitles` is true
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST be checked
 
 #### Scenario: Checkbox reflects disabled state (show Menu Labels Checkbox)
+@e2e exclude the template is read as source and the setting through its service; covered by tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheSwitchIsNotCheckedWhenNothingIsStored (phpunit)
 - GIVEN no `menu.topBarTitles` is stored
 - WHEN the settings panel loads
 - THEN "Show titles in the top bar" MUST NOT be checked
 
 #### Scenario: Checkbox label text and accessibility (show Menu Labels Checkbox)
+@e2e exclude the template is read as source; covered by tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheSwitchIsATranslatedSwitchTiedToItsHelpText and tests/Unit/Templates/AdminTopBarTitlesSwitchTest.php::testTheFormerWordingIsGone (phpunit), seen failing when the switch role was removed
 - GIVEN the settings panel renders
 - THEN the switch MUST read "Show titles in the top bar" (localized via `$l->t()`) with `role="switch"`
 - AND its help text MUST be its description
 - AND the former text "Show text labels in app menu (hide icons)" MUST NOT be on the page
 
 #### Scenario: Checkbox change triggers API call (show Menu Labels Checkbox)
+@e2e exclude the request and the live region are asserted without a browser; covered by tests/vitest/adminLayoutTopBarTitles.spec.js::saves topBarTitles alone for everyone through the menu defaults on Save and says Saved (vitest)
 - GIVEN the administrator toggles "Show titles in the top bar" on
 - WHEN the change is saved
 - THEN `POST /apps/thematiq/app-menu/defaults` MUST be called with `{topBarTitles: true}`
@@ -210,6 +219,7 @@ The settings panel MUST include external links to relevant documentation with pr
 - AND the link text MUST read "Learn more about NL Design System" (localized) with an arrow indicator
 
 #### Scenario: Links open in new tab without security risk
+@e2e tests/e2e/spec-coverage/admin-settings-external-links.spec.ts
 - GIVEN the admin clicks any external link in the settings panel
 - WHEN the link opens
 - THEN `rel="noopener noreferrer"` MUST prevent the opened page from accessing `window.opener`
@@ -277,11 +287,13 @@ The admin settings MUST be implemented using vanilla PHP templates and vanilla J
 All settings endpoints and the settings panel MUST be restricted to administrators.
 
 #### Scenario: Settings panel restricted to admin
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN a non-admin user navigates to the admin settings area
 - WHEN Nextcloud checks the `ISettings` implementation
 - THEN the NL Design settings panel MUST NOT be visible to non-admin users
 
 #### Scenario: API endpoints restricted to admin via annotation
+@e2e tests/e2e/spec-coverage/admin-settings-restricted.spec.ts
 - GIVEN the `@AuthorizedAdminSetting(settings=OCA\Thematiq\Settings\Admin)` annotation on all controller methods
 - WHEN a non-admin user calls any `/settings/*` endpoint
 - THEN the request MUST be rejected with an appropriate error response
@@ -305,12 +317,14 @@ The settings panel MUST include a mount point for the token editor that allows c
 - AND the JavaScript MUST populate this element with the token editor UI on page load
 
 #### Scenario: Token editor loads override data from API
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the settings panel loads and JavaScript initializes
 - WHEN the token editor mounts
 - THEN it MUST call `GET /apps/nldesign/settings/overrides` to fetch the registry, tabs, and current overrides
 - AND it MUST render a tabbed interface for browsing tokens by category
 
 #### Scenario: Token editor saves changes via API
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN the admin modifies a token value in the editor
 - WHEN the save action is triggered
 - THEN it MUST call `POST /apps/nldesign/settings/overrides` with the updated overrides map
@@ -353,6 +367,7 @@ change that moves or renames the carrying element leaves the script parsing an
 empty string and rendering as though the server had sent nothing at all.
 
 #### Scenario: Token sets provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided (phpunit)
 - GIVEN the settings panel renders
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('tokenSets', ...)` with the full token set array
@@ -360,12 +375,14 @@ empty string and rendering as though the server had sent nothing at all.
 - AND encoding MUST be left to the initial-state channel rather than to `p(json_encode(...))` in the template
 
 #### Scenario: Current token set provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided (phpunit)
 - GIVEN the active token set is "amsterdam"
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('currentTokenSet', 'amsterdam')`
 - AND the `#nldesign-settings` div MUST NOT carry a `data-current-token-set` attribute
 
 #### Scenario: Active preview and icon pack source provided as initial state
+@e2e exclude covered by tests/Unit/Settings/AdminInitialStateTest.php::testEveryKeyTheScriptReadsIsProvided (phpunit)
 - GIVEN a theme preview is running for the requesting admin, or an `icon_pack` override is set
 - WHEN `lib/Settings/Admin.php` builds the form
 - THEN it MUST call `provideInitialState('activePreview', ...)` and `provideInitialState('iconPackSource', ...)`
@@ -391,12 +408,14 @@ All user-visible text in the settings panel MUST be localizable via Nextcloud's 
 - AND this includes: section title, button labels, checkbox labels, hint text, link text, and loading text
 
 #### Scenario: Dutch translation available
+@e2e tests/e2e/spec-coverage/admin-settings-languages.spec.ts
 - GIVEN the admin has Nextcloud set to Dutch language
 - WHEN the settings panel loads
 - THEN all localizable strings MUST display in Dutch if translations are provided
 - AND the app MUST include Dutch (nl) as a supported locale
 
 #### Scenario: English fallback
+@e2e tests/e2e/spec-coverage/admin-settings-languages.spec.ts
 - GIVEN the admin has a language set for which no translation exists
 - WHEN the settings panel loads
 - THEN all strings MUST fall back to English (the source strings)
@@ -413,6 +432,7 @@ strings.
 
 #### Scenario: Recent entries are shown after a change
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN the admin has just changed the token set
 - WHEN the settings panel reloads
 - THEN the audit table's top row MUST show the `token_set_changed` entry with the admin's uid,
@@ -420,18 +440,21 @@ strings.
 
 #### Scenario: Empty state
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN no audit entries exist yet
 - WHEN the panel loads
 - THEN the block MUST show a localized empty-state message instead of an empty table
 
 #### Scenario: Entry content is escaped
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN an audit entry whose details contain markup-like characters (e.g. a custom set named
   `<img src=x>`)
 - WHEN the table renders
 - THEN the characters MUST appear as literal text and MUST NOT be parsed as HTML
 
 #### Scenario: Full log download from the panel
+@e2e exclude download button and response headers; proven by tests/vitest/admin-log-panel.spec.js ("downloads through the table's own button") and tests/Unit/Controller/AuditControllerTest.php::testExportHeaders (phpunit)
 
 - GIVEN entries exist
 - WHEN the admin activates "Download full log"
@@ -456,6 +479,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 `$l->t()` / the JS translation helpers with English source keys.
 
 #### Scenario: Section lists mappings in priority order
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-group-theming.spec.js::renders mapping rows in the stored priority order
 
 - GIVEN a stored mapping `[{gemeente-a → amsterdam}, {gemeente-b → utrecht}]`
 - WHEN the admin opens the settings panel
@@ -486,6 +510,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Reordering works with the keyboard alone
 
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN focus is on a row's move-up button
 - WHEN the admin activates it with Enter or Space
 - THEN the row MUST swap with its predecessor
@@ -493,6 +518,7 @@ core branding follow the instance default set, not the group set. Rendering an e
 
 #### Scenario: Empty state and limitation hint are shown
 
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN no group mappings are configured
 - WHEN the section renders
 - THEN it MUST show the localized empty state
@@ -553,6 +579,7 @@ path and covers the complete configuration, unlike the overrides-only download.
 
 #### Scenario: Download configuration button
 
+@e2e tests/e2e/spec-coverage/admin-audit-and-downloads.spec.ts
 - GIVEN the settings panel is loaded
 - WHEN the admin activates "Download configuration"
 - THEN the browser MUST download `nldesign-config.json` containing the full bundle
@@ -600,6 +627,7 @@ restore the complete list, so an admin who knows the variable's name is never fo
 a component to set it.
 
 #### Scenario: The token editor still saves
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN an edit made in the settings section's token editor
 - WHEN the admin saves
 - THEN it MUST be written through the overrides endpoint exactly as before this change
@@ -641,6 +669,7 @@ radii of their boards (`TqTheming`, `TqAdminNameColourLogo`, `TqOwnSets`, `TqLay
 demo data (names, counts, dates) MAY differ.
 
 #### Scenario: Each tab opens by its fragment
+@e2e exclude fragment routing of the tab strip; proven by tests/vitest/admin-tabs.spec.js ('opens #%s from the fragment', one case per tab), seen failing with the fragment ignored
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#layout`
 - THEN the Layout tab MUST be selected and the Layout card shown
@@ -648,17 +677,20 @@ demo data (names, counts, dates) MAY differ.
 - AND the same MUST hold for `#general`, `#nextcloud`, `#sets`, `#typography`, `#tokens`, `#groups` and `#log` with their own content
 
 #### Scenario: General opens on arrival
+@e2e exclude start tab of the tab strip; proven by tests/vitest/admin-tabs.spec.js ('draws the eight tabs of TqAdminHeader and opens General, with the version card, on arrival'), seen failing with another tab as the start
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming` without a fragment
 - THEN General MUST be selected and the version card shown first
 
 #### Scenario: Every tab draws the same head
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN an administrator on `/settings/admin/theming`
 - WHEN they switch from General to Lettering and dark variant, Changes and Name, colour and logo
 - THEN the head MUST show each tab's label as its title, the breadcrumb and the scope line
 - AND the tab strip MUST stay at the same height
 
 #### Scenario: No link empties the page
+@e2e tests/e2e/spec-coverage/admin-settings-links.spec.ts
 - GIVEN an administrator on a panel of `/settings/admin/theming`
 - WHEN they follow "Themes and appearance" or "Token sets" in the breadcrumb, or a link to a bare `#`
 - THEN General MUST be selected and shown
@@ -672,6 +704,7 @@ demo data (names, counts, dates) MAY differ.
 - AND `#tokens`, `#components` and the preview's own fragment `#preview=<tab>/<component>` MUST open Components and tokens with the selector, the preview and the token editor
 
 #### Scenario: A panel's lead line sits in the row under the strip
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-panels.spec.js::writes the panel's lead line, its pills first, in the row under the strip, not under the breadcrumb and tests/vitest/admin-panels.spec.js::puts the panel's actions in the row under the strip and keeps the head's Documentation
 - GIVEN an administrator
 - WHEN they open `/settings/admin/theming#switches`
 - THEN the panel's line, how many switches are planned, MUST sit at the left of the row under the tab strip, beside Plan a switch
@@ -697,6 +730,7 @@ demo data (names, counts, dates) MAY differ.
 - AND no paired component MUST carry a flag
 
 #### Scenario: The tab strip wraps and holds still
+@e2e exclude the rules are read from the stylesheet, not a rendered window; vitest tests/vitest/admin-tabs-hold-still.spec.js::wraps instead of scrolling, rows flush under one rule and tests/vitest/admin-tabs-hold-still.spec.js::changes nothing that sizes or places a tab when it is open, hovered or focused
 - GIVEN an administrator on `/settings/admin/theming` in a window too narrow for the eight tabs on one row
 - WHEN the strip wraps onto a second row
 - THEN it MUST keep one rule under the whole strip and MUST NOT scroll
@@ -758,18 +792,21 @@ reference table, whose rows are the same on every server, MUST get none either: 
 marker's "What the marker looks like" table (TqEnvironmentMarker) carries plain headers.
 
 #### Scenario: Sorting the switches by token set
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN an administrator on the Scheduled switches panel with two switches listed
 - WHEN they press the "Token set" header
 - THEN the rows MUST be ordered by token set, A to Z
 - AND the header MUST carry `aria-sort="ascending"`
 
 #### Scenario: Filtering the log by action
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN an administrator on the Log panel
 - WHEN they press "Filter by Action", tick one action and press Apply
 - THEN only the rows with that action MUST stay visible
 - AND the filter button's name MUST be "Filter by Action (active)"
 
 #### Scenario: The environment marker's reference table has plain headers
+@e2e tests/e2e/spec-coverage/admin-group-theming-panel.spec.ts
 - GIVEN an administrator on the Environment marker panel
 - WHEN they look at the "What the marker looks like" table
 - THEN its headers MUST carry no sort button and no filter button
@@ -791,6 +828,7 @@ options on the overview card MUST keep saving at once.
 Boards: TqLayout.
 
 #### Scenario: A choice waits in the preview
+@e2e tests/e2e/spec-coverage/admin-settings-panel.spec.ts
 - GIVEN an administrator on Layout and options
 - WHEN they switch "Create row in the apps menu" off
 - THEN no save request MUST be sent
@@ -798,12 +836,14 @@ Boards: TqLayout.
 - AND Save in the header MUST be enabled
 
 #### Scenario: Save puts the waiting choices live
+@e2e tests/e2e/spec-coverage/quick-actions-toggles.spec.ts
 - GIVEN an administrator on Layout and options with one waiting choice
 - WHEN they press Save in the header
 - THEN the choice MUST be saved for everyone
 - AND the session card MUST say "No choices waiting to be saved."
 
 #### Scenario: Leaving unsaved sets the choices back
+@e2e exclude the panel is mounted in jsdom with the endpoints mocked; vitest tests/vitest/admin-panels.spec.js::sets an unsaved choice back when the panel closes
 - GIVEN an administrator on Layout and options with one waiting choice
 - WHEN they leave the panel without Save
 - THEN nothing MUST be saved
@@ -879,6 +919,7 @@ changed, and show each token's value and reset button without the source column 
 - AND the token's light value MUST stay as it was
 
 #### Scenario: The locked base tokens say why, above the rows
+@e2e tests/e2e/spec-coverage/admin-settings-base-token-note.spec.ts
 - GIVEN an administrator on Components and tokens
 - WHEN the token list renders
 - THEN a note above the first row MUST say that Nextcloud's base tokens are locked and why
@@ -891,6 +932,7 @@ changed, and show each token's value and reset button without the source column 
 - AND Animation fast, Animation slow and Animation easing MUST be editable
 
 #### Scenario: The component groups are a tablist
+@e2e tests/e2e/spec-coverage/admin-settings-head-and-links.spec.ts
 - GIVEN an administrator on Components and tokens with the focus on the Content group
 - WHEN they press the right arrow key
 - THEN the next group MUST open and take the focus

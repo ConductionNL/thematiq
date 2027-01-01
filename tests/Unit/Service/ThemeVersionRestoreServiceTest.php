@@ -102,6 +102,7 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 * The preview is a dry-run import plus the changes it will make.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-restoring-a-version-whose-heading-font-was-deleted
 	 */
 	public function testThePreviewListsTheChangesAndWritesNothing(): void {
 		$this->bundles->expects($this->once())->method('import')->with(
@@ -141,6 +142,9 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 * version it replaced.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-an-administrator-restores-the-version-from-before-a-bad-change
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-undoing-a-restore
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-restore-from-the-command-line-is-recorded
 	 */
 	public function testARestoreImportsAndIsAudited(): void {
 		$this->bundles->expects($this->exactly(count: 2))->method('import')->willReturnCallback(
@@ -177,6 +181,7 @@ class ThemeVersionRestoreServiceTest extends TestCase {
 	 * A version that no longer validates is refused whole: nothing applied, nothing audited.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-version-that-no-longer-validates-is-refused-whole
 	 */
 	public function testAnInvalidVersionWritesNothing(): void {
 		$this->bundles->expects($this->once())->method('import')->with($this->version['bundle'], true)->willReturn(

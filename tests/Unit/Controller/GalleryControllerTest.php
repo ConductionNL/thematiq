@@ -137,6 +137,7 @@ class GalleryControllerTest extends TestCase {
 	 * Scenario "A non-admin cannot install": every endpoint carries the admin attribute.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-gallery/spec.md#scenario-a-non-admin-cannot-install
 	 */
 	public function testEveryEndpointIsAdminOnly(): void {
 		foreach (['index', 'setEnabled', 'install'] as $method) {

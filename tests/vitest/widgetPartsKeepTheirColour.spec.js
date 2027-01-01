@@ -75,6 +75,7 @@ function painted(id) {
 }
 
 describe('the nldesign solid-background rule', () => {
+	// @spec openspec/specs/css-architecture/spec.md#scenario-a-nextcloud-vue-widget-area-keeps-its-own-ground
 	it("paints Nextcloud's own panels and widgets", () => {
 		for (const id of [
 			'panel',

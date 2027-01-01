@@ -117,6 +117,7 @@ class AuditControllerTest extends TestCase {
 	 * sub-admin, occ, the background job and a user that no longer exists.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-the-panel-names-who-acted-and-how
 	 */
 	public function testListNamesWhoActedAndHow(): void {
 		$admin = $this->createMock(type: IUser::class);
@@ -182,6 +183,7 @@ class AuditControllerTest extends TestCase {
 	 * The default limit (20) is passed straight through to getRecent().
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-recent-entries-for-the-panel-table
 	 */
 	public function testListUsesDefaultLimit(): void {
 		$this->auditService->expects($this->once())
@@ -254,6 +256,8 @@ class AuditControllerTest extends TestCase {
 	 * route-auth/semantic-auth gates' expectation for this controller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-non-admin-cannot-list-or-restore-versions
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-non-admin-access-is-rejected
 	 */
 	public function testBothMethodsAreAdminAnnotated(): void {
 		foreach (['list', 'export', 'versions', 'previewVersion', 'restoreVersion'] as $method) {
@@ -315,6 +319,7 @@ class AuditControllerTest extends TestCase {
 	 * @spec openspec/specs/theme-versions/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-version-that-no-longer-validates-is-refused-whole
 	 */
 	public function testRestoreAnswersByOutcome(): void {
 		$this->restorer->method('restore')->willReturnOnConsecutiveCalls(

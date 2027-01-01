@@ -455,6 +455,8 @@ class ThemingAuditServiceTest extends TestCase {
 	 * A logged entry contains ts/actor/action/old/new/tokenSetVersion.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-token-set-change-is-recorded-with-old-and-new-values
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-an-auditor-can-answer-which-version-was-live-when
 	 */
 	public function testEntryShape(): void {
 		$service = $this->makeService(time: 1700000000);
@@ -546,6 +548,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * An action outside the closed vocabulary is dropped with a warning.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-unknown-action-is-refused
 	 */
 	public function testUnknownActionIsDroppedWithWarning(): void {
 		$this->logger->expects($this->once())->method('warning');
@@ -556,6 +559,31 @@ class ThemingAuditServiceTest extends TestCase {
 		$this->assertSame(expected: [], actual: $service->getRecent(limit: 10));
 		$this->assertSame(expected: '0', actual: ($this->appConfig['audit_entries_total'] ?? '0'));
 	}//end testUnknownActionIsDroppedWithWarning()
+
+	/**
+	 * Three entries make three lines of audit.jsonl, each a JSON object, in write order.
+	 *
+	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-entries-are-appended-as-parseable-json-lines
+	 */
+	public function testEntriesAreAppendedAsParseableJsonLinesInWriteOrder(): void {
+		$service = $this->makeService();
+
+		$service->log(action: 'token_set_changed', context: ['old' => 'a', 'new' => 'b']);
+		$service->log(action: 'toggle_changed', context: ['key' => 'hide_slogan', 'old' => false, 'new' => true]);
+		$service->log(action: 'token_set_changed', context: ['old' => 'b', 'new' => 'c']);
+
+		$lines = explode(separator: "\n", string: trim($this->root->auditFolder->getFile('audit.jsonl')->getContent()));
+
+		$this->assertCount(expectedCount: 3, haystack: $lines);
+		$decoded = array_map(static fn (string $line): mixed => json_decode($line, true), $lines);
+		foreach ($decoded as $entry) {
+			$this->assertIsArray(actual: $entry);
+		}
+
+		$this->assertSame(expected: ['token_set_changed', 'toggle_changed', 'token_set_changed'], actual: array_column($decoded, 'action'));
+		$this->assertSame(expected: 'c', actual: $decoded[2]['new']);
+	}//end testEntriesAreAppendedAsParseableJsonLinesInWriteOrder()
 
 	/**
 	 * The counter app value increments by exactly one per successful entry.
@@ -577,6 +605,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * embedded verbatim.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-css-payloads-are-hashed-not-embedded
 	 */
 	public function testCssPayloadIsHashedNotEmbedded(): void {
 		$css = str_repeat('--nldesign-color-primary: #007bc7;', 200);
@@ -699,6 +728,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * overflowing entry lands in the rotated file.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-rotation-at-the-size-cap-keeps-one-generation
 	 */
 	public function testRotationAtSizeCapKeepsOneGeneration(): void {
 		$service = $this->makeService();
@@ -729,6 +759,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * Proves openspec/specs/prometheus-metrics/spec.md, scenario "Counter
 	 * survives log rotation": MetricsController emits this app value, never a
 	 * line count of the file.
+	 * @spec openspec/specs/prometheus-metrics/spec.md#scenario-counter-survives-log-rotation
 	 *
 	 * @return void
 	 */
@@ -750,6 +781,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * getRecent() returns newest-first and respects the limit.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-recent-entries-for-the-panel-table
 	 */
 	public function testGetRecentOrderAndLimit(): void {
 		$service = $this->makeService();
@@ -769,6 +801,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * oldest first overall.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-full-export-includes-rotated-entries
 	 */
 	public function testExportAllIncludesRotatedGenerationFirst(): void {
 		$service = $this->makeService();
@@ -796,6 +829,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * log() never propagates it to the caller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-audit-failure-never-breaks-the-audited-operation
 	 */
 	public function testAppdataFailureIsSwallowedAndWarned(): void {
 		$this->logger->expects($this->once())->method('warning');
@@ -836,6 +870,8 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-switching-the-token-set-leaves-a-version
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-the-panel-knows-which-rows-can-be-restored
 	 */
 	public function testAnEntryNamesTheVersionItProduced(): void {
 		$versions = $this->createMock(type: ThemeVersionService::class);
@@ -888,6 +924,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * A capture that throws still writes the entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-full-app-data-folder-does-not-block-a-change
 	 */
 	public function testAThrowingCaptureStillWritesTheEntry(): void {
 		$versions = $this->createMock(type: ThemeVersionService::class);
@@ -907,6 +944,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-restore-from-the-command-line-is-recorded
 	 */
 	public function testVersionRestoredIsAcceptedAction(): void {
 		$service = $this->makeService();
@@ -924,6 +962,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * @spec openspec/specs/theming-audit/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-a-start-and-an-end-leave-two-entries
 	 */
 	public function testScheduledSwitchAppliedIsAcceptedWithSystemActor(): void {
 		$service = $this->makeService();
@@ -1061,6 +1100,7 @@ class ThemingAuditServiceTest extends TestCase {
 	 * A content hash in the context is appended to the token set version.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-an-auditor-can-answer-which-version-was-live-when
 	 */
 	public function testContentHashIsAppendedToVersion(): void {
 		$service = $this->makeService();

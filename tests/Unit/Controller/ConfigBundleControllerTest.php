@@ -310,6 +310,7 @@ class ConfigBundleControllerTest extends TestCase {
 	 * exactly one audit entry carrying those sections.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-audit/spec.md#scenario-reserved-cross-change-actions
 	 */
 	public function testImportSuccessReturns200AndLogsOneAuditEntry(): void {
 		$this->request->method('getUploadedFile')->willReturn(
@@ -348,6 +349,7 @@ class ConfigBundleControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/config-portability/spec.md#requirement-the-panel-previews-an-upload-before-it-applies
+	 * @spec openspec/specs/config-portability/spec.md#scenario-the-panel-shows-what-an-upload-would-change
 	 */
 	public function testImportDryRunAnswersWithTheChangesAndLogsNothing(): void {
 		$this->request->method('getUploadedFile')->willReturn(

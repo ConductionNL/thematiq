@@ -252,7 +252,7 @@ describe('the workplace bar sheet', () => {
 		)
 		expect(touching.length).toBeGreaterThan(0)
 		for (const rule of touching) {
-			for (const selector of rule.selector.split(',')) {
+			for (const selector of postcss.list.comma(rule.selector)) {
 				expect(selector, selector).toContain(
 					'#header[data-thematiq-user-chip]',
 				)
@@ -288,7 +288,7 @@ describe('the workplace bar sheet', () => {
 			if (guarded(rule)) {
 				continue
 			}
-			for (const selector of rule.selector.split(',')) {
+			for (const selector of postcss.list.comma(rule.selector)) {
 				expect(
 					/body:not\(#body-login\)|#header \.thematiq-user-chip/.test(
 						selector,
@@ -371,6 +371,7 @@ describe('the Replay walkthrough entry in the account menu', () => {
 		expect(names()).toContain('Replay walkthrough')
 	})
 
+	// @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-the-classic-style-has-no-tour-entry
 	it('draws no entry without the tour state (the classic style)', async () => {
 		document.body.innerHTML = MENU
 		menuState(undefined)

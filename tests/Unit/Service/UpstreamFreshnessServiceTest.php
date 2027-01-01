@@ -100,6 +100,8 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * (a) Disabled ⇒ runCheck() performs zero HTTP calls.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-default-is-off-with-no-egress
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-admin-enables-the-check-knowingly
 	 */
 	public function testDisabledPerformsZeroHttpCalls(): void {
 		$clientService = $this->createMock(type: IClientService::class);
@@ -117,6 +119,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * (b) 304 ⇒ only upstream_checked_at updated, no notices.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-steady-state-is-one-cheap-request
 	 */
 	public function test304OnlyUpdatesCheckedAtAndProducesNoNotices(): void {
 		$response = $this->createMock(type: IResponse::class);
@@ -136,6 +139,37 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		$this->assertNotNull(actual: $status['lastChecked']);
 		$this->assertSame(expected: [], actual: $status['notices']);
 	}//end test304OnlyUpdatesCheckedAtAndProducesNoNotices()
+
+	/**
+	 * A stored ETag is sent as If-None-Match, and a 304 leaves it in place.
+	 *
+	 * Proves scenario "Steady state is one cheap request".
+	 *
+	 * @return void
+	 */
+	public function testStoredEtagIsSentAsIfNoneMatchAndKeptOn304(): void {
+		$this->configStore['upstream_etag'] = '"abc123"';
+		$response = $this->createMock(type: IResponse::class);
+		$response->method('getStatusCode')->willReturn(304);
+
+		$client = $this->createMock(type: IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			$this->anything(),
+			$this->callback(
+				static fn (array $options): bool => ($options['headers']['If-None-Match'] ?? null) === '"abc123"'
+			)
+		)->willReturn($response);
+
+		$clientService = $this->createMock(type: IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$service = $this->makeService(tokenSets: [], clientService: $clientService);
+		$service->setEnabled(enabled: true);
+		$service->runCheck();
+
+		$this->assertSame(expected: '"abc123"', actual: $this->configStore['upstream_etag']);
+		$this->assertNotNull(actual: $service->getStatus()['lastChecked']);
+	}//end testStoredEtagIsSentAsIfNoneMatchAndKeptOn304()
 
 	/**
 	 * (c) 200 with SHA equal to all installed refs ⇒ no notices, and no
@@ -174,6 +208,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * its recorded upstreamVersion, none for the untouched set.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-upstream-change-produces-a-per-set-notice
 	 */
 	public function test200WithNewShaAndSuccessfulCompareProducesPerSetNotice(): void {
 		$oldSha = str_repeat('a', 40);
@@ -211,6 +246,70 @@ class UpstreamFreshnessServiceTest extends TestCase {
 		$this->assertSame(expected: 'utrecht', actual: $notices[0]['setId']);
 		$this->assertSame(expected: '1.2.0', actual: $notices[0]['upstreamVersion']);
 	}//end test200WithNewShaAndSuccessfulCompareProducesPerSetNotice()
+
+	/**
+	 * The check only stores notices: any number of runs leave the shipped token files and
+	 * the active token set exactly as they were.
+	 *
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-job-never-applies-anything
+	 *
+	 * @return void
+	 */
+	public function testRunningTheCheckAnyNumberOfTimesChangesNeitherTheTokenFilesNorTheActiveSet(): void {
+		$oldSha = str_repeat('a', 40);
+		$newSha = str_repeat('b', 40);
+
+		$freshResponse = $this->createMock(type: IResponse::class);
+		$freshResponse->method('getStatusCode')->willReturn(200);
+		$freshResponse->method('getBody')->willReturn($newSha);
+		$freshResponse->method('getHeader')->willReturn('"etag-2"');
+
+		$compareResponse = $this->createMock(type: IResponse::class);
+		$compareResponse->method('getStatusCode')->willReturn(200);
+		$compareResponse->method('getBody')->willReturn(
+			json_encode(['files' => [['filename' => 'proprietary/utrecht-design-tokens/src/brand/utrecht/color.tokens.json']]])
+		);
+
+		$client = $this->createMock(type: IClient::class);
+		$client->method('get')->willReturnCallback(
+			static function (string $url) use ($compareResponse, $freshResponse) {
+				if (str_contains(haystack: $url, needle: 'compare') === true) {
+					return $compareResponse;
+				}
+
+				return $freshResponse;
+			}
+		);
+		$clientService = $this->createMock(type: IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$snapshot = static function (): array {
+			$files = [];
+			$found = glob(pattern: dirname(path: __DIR__, levels: 3) . '/css/tokens/*.css');
+			foreach ($found as $file) {
+				$files[basename(path: $file)] = [md5_file(filename: $file), filemtime(filename: $file)];
+			}
+
+			return $files;
+		};
+
+		$before = $snapshot();
+		$this->assertNotEmpty(actual: $before, message: 'the shipped token files must exist for this check to mean anything');
+		$this->configStore['token_set'] = 'amsterdam';
+
+		$service = $this->makeService(
+			tokenSets: [['id' => 'utrecht', 'name' => 'Gemeente Utrecht', 'upstreamRef' => $oldSha, 'upstreamVersion' => '1.2.0']],
+			clientService: $clientService
+		);
+		$service->setEnabled(enabled: true);
+		$service->runCheck();
+		$service->runCheck();
+		$service->runCheck();
+
+		$this->assertCount(expectedCount: 1, haystack: $service->getStatus()['notices']);
+		$this->assertSame(expected: $before, actual: $snapshot());
+		$this->assertSame(expected: 'amsterdam', actual: $this->configStore['token_set']);
+	}//end testRunningTheCheckAnyNumberOfTimesChangesNeitherTheTokenFilesNorTheActiveSet()
 
 	/**
 	 * (e) The compare request fails ⇒ a single generic notice, no exception.
@@ -261,6 +360,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * logged.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-unreachable-upstream-is-a-non-event
 	 */
 	public function testFreshnessRequestThrowLeavesPriorNoticesUntouched(): void {
 		$this->configStore['upstream_updates'] = json_encode(
@@ -301,6 +401,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * creating a notice or updating the stored ETag.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-malformed-upstream-response-is-discarded
 	 */
 	public function testMalformedHeadShaBodyIsDiscarded(): void {
 		$response = $this->createMock(type: IResponse::class);
@@ -328,6 +429,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * compare request is never made (only the freshness GET runs).
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-upstream-change-produces-a-per-set-notice
 	 */
 	public function testSetsWithoutUpstreamRefAndCustomSetsAreExcluded(): void {
 		$newSha = str_repeat('d', 40);
@@ -360,6 +462,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * detection carrying a newer version for the same set re-surfaces it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-dismissal-is-per-version-and-re-surfaces-on-newer-updates
 	 */
 	public function testDismissalHidesNoticeUntilNewerVersionDetected(): void {
 		$this->configStore['upstream_updates'] = json_encode(
@@ -422,6 +525,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * stale, attributable sets.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-request-cap-holds-even-on-change
 	 */
 	public function testNeverMoreThanTwoRequestsPerRun(): void {
 		$oldSha = str_repeat('e', 40);
@@ -470,6 +574,7 @@ class UpstreamFreshnessServiceTest extends TestCase {
 	 * The compare request names the base and head; a compare that matches no set, or answers other than 200, stores the generic notice.
 	 *
 	 * @return void
+	 * @spec openspec/specs/upstream-freshness/spec.md#scenario-request-cap-holds-even-on-change
 	 */
 	public function testACompareThatMatchesNothingOrFailsStoresTheGenericNotice(): void {
 		$oldSha = str_repeat('a', 40);

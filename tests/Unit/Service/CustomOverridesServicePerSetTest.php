@@ -161,6 +161,7 @@ class CustomOverridesServicePerSetTest extends TestCase {
 	 * @spec openspec/specs/token-editor-ui/spec.md#requirement-font-family-size-and-weight-come-from-the-house-style
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-overrides-the-heading-weight
 	 */
 	public function testTheHeadingWeightIsSavedAndAResetHandsItBackToTheSet(): void {
 		$this->service->write(tokens: ['--font-weight-heading' => '800', '--color-primary' => '#445566'], tokenSet: 'amsterdam');
@@ -256,6 +257,26 @@ class CustomOverridesServicePerSetTest extends TestCase {
 		$this->assertFileExists(filename: $this->appDir . '/css/custom-overrides-nextcloud.css');
 		$this->assertSame(expected: [], actual: $this->service->read());
 	}//end testNoSetNamedMeansTheActiveSet()
+
+	/**
+	 * A freshly created overrides file is valid CSS that declares nothing, so it changes no styling.
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-custom-overrides-file-initially-empty
+	 *
+	 * @return void
+	 */
+	public function testAFreshOverridesFileDeclaresNothing(): void {
+		$this->values['token_set'] = 'nextcloud';
+		$this->service->ensureExists();
+
+		$css = (string)file_get_contents($this->appDir . '/css/custom-overrides-nextcloud.css');
+		$code = trim((string)preg_replace('#/\*.*?\*/#s', '', $css));
+
+		$this->assertNotSame(expected: '', actual: trim($css), message: 'the file exists and says what it is');
+		$this->assertSame(expected: 0, actual: preg_match('/[a-z-]+\s*:[^{]*;/i', $code), message: 'no declaration is written');
+		$this->assertSame(expected: substr_count($code, '{'), actual: substr_count($code, '}'), message: 'the braces balance');
+		$this->assertSame(expected: [], actual: $this->service->read());
+	}//end testAFreshOverridesFileDeclaresNothing()
 
 	/**
 	 * The overrides file is the only store: writing, reading and creating it

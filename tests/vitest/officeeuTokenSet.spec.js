@@ -347,6 +347,7 @@ describe('officeeu: the manifest entry', () => {
 		})
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-logo-files
 	it('ships the five logos, each a self-contained SVG in the brand colours', () => {
 		for (const name of ['', '-dark', '-on-light', '-emblem', '-emblem-grey']) {
 			const svg = read('img/logos/officeeu' + name + '.svg')
@@ -372,6 +373,7 @@ describe('officeeu: the manifest entry', () => {
 		expect(grey).not.toMatch(/#FFE600|#020434/)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-layout-block
 	it('carries the tag line along the top of the bar, a 264px navigation, the rail entry and the navy workplace header', () => {
 		expect(ENTRY.layout).toEqual({
 			workplace_layout: 'light',
@@ -383,6 +385,7 @@ describe('officeeu: the manifest entry', () => {
 		})
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-a-string-of-the-entry
 	it('speaks Dutch first and English second on the login card, plainly', () => {
 		const strings = Object.values(ENTRY.login)
 		expect(strings.length).toBeGreaterThan(0)
@@ -409,6 +412,7 @@ describe('officeeu: the palette', () => {
 		expect(LIGHT['--nldesign-color-link-hover']).toBe('#020434')
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-yellow-and-teal-paint-nothing-interactive
 	it('keeps the yellow as the tag with navy on it, and neither yellow nor teal paints anything interactive', () => {
 		expect(LIGHT['--nldesign-color-accent']).toBe('#FFE600')
 		expect(LIGHT['--nldesign-color-accent-text']).toBe('#020434')
@@ -506,6 +510,7 @@ describe('officeeu: the palette', () => {
 	})
 })
 
+// @spec openspec/specs/officeeu-token-set/spec.md#scenario-light-and-dark-pairs
 describe('officeeu: every text pair reaches AA', () => {
 	for (const [scheme, { tokens, main }] of Object.entries(SCHEMES)) {
 		it('in the ' + scheme + ' scheme', () => {
@@ -532,6 +537,7 @@ describe('officeeu: every text pair reaches AA', () => {
 		expect(ratio('#020434', '#FFE600')).toBeGreaterThan(15)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-headers-figures-are-measured
 	it('states the figures its header claims', () => {
 		const stated = (fg, bg) => Math.round(ratio(fg, bg) * 100) / 100
 		expect(stated('#ffffff', '#1570EF')).toBe(4.57)
@@ -562,6 +568,7 @@ describe('officeeu: every text pair reaches AA', () => {
 })
 
 describe('officeeu: the dark scheme', () => {
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-bar-stays-navy-in-the-dark
 	it('keeps the bar on the dark navy with white on it in both dark scopes', () => {
 		for (const scope of [OVERRIDES.media, OVERRIDES.explicit]) {
 			expect(scope['--nldesign-color-header-background']).toBe('#0a0b2e')
@@ -603,6 +610,7 @@ describe('officeeu: the dark scheme', () => {
 		expect(selectors.every((sel) => sel.startsWith(':root body'))).toBe(true)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-dark-variant-is-fresh
 	it('is generated from the current light file', () => {
 		const header = read('css/tokens/dark/officeeu.css').split('\n')[0]
 		const claimed = /sha256:([0-9a-f]{64})/.exec(header)
@@ -629,6 +637,7 @@ describe('officeeu: Files as the boards draw it', () => {
 			.flatMap((rule) => rule.nodes.filter((node) => node.prop === prop))
 			.map((node) => node.value)
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-files-rules
 	it('scopes every Files rule to the Files app', () => {
 		expect(rules.length).toBeGreaterThan(0)
 		for (const rule of rules) {
@@ -697,6 +706,7 @@ describe('officeeu: Files as the boards draw it', () => {
 		expect(declared(batch, 'color')[0]).toMatch(/--officeeu-files-link/)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-files-on-the-officeeu-set-with-the-recommendations-app-enabled
 	it('leaves out the recommendations strip above the Files list, no other list header', () => {
 		const hidden = rules
 			.filter((rule) =>
@@ -903,6 +913,7 @@ describe('officeeu: the logo on the login card', () => {
 		)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-login-card-logo
 	it('draws the navy wordmark on the light card and the white one on the dark card, 187 by 56', () => {
 		expect(LIGHT['--thematiq-login-logo-top']).toBe('22px')
 		expect(LIGHT['--thematiq-login-logo-box-width']).toBe('187px')
@@ -931,6 +942,7 @@ describe('officeeu: the font', () => {
 		expect(LIGHT['--nldesign-font-family']).toMatch(/^'Montserrat',/)
 	})
 
+	// @spec openspec/specs/officeeu-token-set/spec.md#scenario-the-weights-are-served
 	it.each(['css/fonts.css', 'css/systems/nldesign/fonts.css'])(
 		'%s serves Montserrat in 400, 500, 600 and 700 from the app, under the OFL',
 		(sheet) => {

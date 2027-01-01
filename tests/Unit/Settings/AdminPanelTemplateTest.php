@@ -89,6 +89,7 @@ class AdminPanelTemplateTest extends TestCase {
 
 	/**
 	 * Admin::getForm() answers with the settings/admin template and the form's state.
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-settings-panel-loads-template-with-all-parameters
 	 *
 	 * @return void
 	 */
@@ -106,6 +107,7 @@ class AdminPanelTemplateTest extends TestCase {
 
 	/**
 	 * With nothing stored the set is nextcloud and both switches are off.
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-default-values-for-fresh-installation
 	 *
 	 * @return void
 	 */
@@ -119,6 +121,7 @@ class AdminPanelTemplateTest extends TestCase {
 
 	/**
 	 * The token editor has its mount point, with a localized loading line inside it.
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-token-editor-mount-point-rendered
 	 *
 	 * @return void
 	 */
@@ -133,6 +136,7 @@ class AdminPanelTemplateTest extends TestCase {
 	 * The template is plain PHP: it loads the vanilla admin script and style and mounts no Vue app.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-template-is-plain-php
 	 */
 	public function testTheTemplateIsPlainPhpWithNoVueMountPoint(): void {
 		$template = $this->template();
@@ -147,6 +151,7 @@ class AdminPanelTemplateTest extends TestCase {
 	 * Output goes through p(); the template never prints a value unescaped.
 	 *
 	 * @return void
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-xss-prevention-via-output-escaping
 	 */
 	public function testTheTemplatePrintsNothingUnescaped(): void {
 		$template = $this->template();

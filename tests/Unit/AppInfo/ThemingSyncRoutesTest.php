@@ -74,6 +74,7 @@ class ThemingSyncRoutesTest extends TestCase {
 	 * @spec openspec/specs/theming-sync/spec.md#scenario-non-admin-access-denied
 	 *
 	 * @return void
+	 * @spec openspec/specs/theming-sync-dialog/spec.md#scenario-unauthenticated-access-denied
 	 */
 	public function testBothThemingMethodsAreAdminOnly(): void {
 		foreach (['getThemingValues', 'updateThemingValues'] as $method) {

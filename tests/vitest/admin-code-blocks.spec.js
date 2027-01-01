@@ -58,6 +58,8 @@ describe('code blocks on the Theming page', () => {
 		expect(template).not.toContain('thematiq-environment-panel__code')
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-no-code-block-tokens-in-the-set
+	// @spec openspec/specs/admin-settings/spec.md#scenario-the-sets-code-block-tokens-show-through
 	it('reads the set tokens first and Nextcloud variables as fallback', () => {
 		expect(rule).not.toBe('')
 		expect(rule).toContain(

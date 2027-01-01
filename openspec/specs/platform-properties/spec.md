@@ -91,6 +91,7 @@ When the active token set declares an SVG favicon under `img/logos/`, thematiq S
 The domain the workspace answers on SHALL be set in Nextcloud's `config.php` (`trusted_domains`, `overwrite.cli.url`) and in hosting, not in thematiq. Every URL thematiq writes into a page, a stylesheet or an email SHALL be built through Nextcloud's `IURLGenerator`, so it carries the configured domain.
 
 #### Scenario: The workspace moves to the organisation's domain
+@e2e tests/e2e/spec-coverage/platform-properties.spec.ts
 - GIVEN an administrator serves the workspace on `werkplek.example.nl`
 - WHEN a user opens a page with a token set that has a logo
 - THEN every URL thematiq emitted on that page points at `werkplek.example.nl`
@@ -100,6 +101,7 @@ The domain the workspace answers on SHALL be set in Nextcloud's `config.php` (`t
 The imprint and privacy statement links in the footer and on the login page SHALL be core Theming fields. thematiq SHALL NOT hide or restyle them out of view. The email footer links thematiq adds (privacy and accessibility statement) SHALL be thematiq settings and SHALL NOT change core's fields.
 
 #### Scenario: A privacy link is set in core
+@e2e tests/e2e/spec-coverage/platform-properties.spec.ts
 - GIVEN an administrator set a privacy statement URL on core's Theming page
 - WHEN a visitor opens the login page with any thematiq token set active
 - THEN the privacy statement link is visible
@@ -109,6 +111,7 @@ The imprint and privacy statement links in the footer and on the login page SHAL
 The product name, slogan and web address SHALL be set on core's Theming page. thematiq SHALL NOT change their values. thematiq's own slogan setting SHALL only hide the slogan on the login page and SHALL leave core's stored slogan unchanged.
 
 #### Scenario: The slogan is hidden
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testConditionalStylesheetsLoadedWhenEnabled (phpunit: the hide-slogan sheet is loaded when the setting is on) and tests/Unit/HideSloganSheetTest.php::testOnlyTheLoginFooterIsHidden (phpunit: the sheet hides only the login page's guest footer, so no administration page loses its slogan); not asserted: the rendered login page, and that core still stores the slogan
 - GIVEN core holds the slogan "Samen werken"
 - WHEN the administrator turns on hiding the slogan in thematiq
 - THEN the login page shows no slogan
@@ -153,6 +156,7 @@ thematiq's administration section SHALL implement Nextcloud's `IDelegatedSetting
 thematiq SHALL be published in the Nextcloud app store under the id `thematiq`, in the category `customization`, under the EUPL-1.2 licence, with the Nextcloud versions it supports declared in `appinfo/info.xml`. An administrator SHALL be able to install and update it from the Apps page without a shell.
 
 #### Scenario: An administrator installs thematiq
+@e2e exclude a store install needs the app store and a server with no stable page to drive; asserted by phpunit:OCA\Thematiq\Tests\Unit\AppInfo\InstallDeclarationsResolveTest::testEveryClassTheInstallDeclaresHasAFile and ::testEveryInstallStepAlsoRunsOnUpgrade (every install step, job, command and admin panel info.xml names has a file, and no install step is missing from post-migration), InfoXmlTest::testTheStoreFieldsAreDeclared (id, licence, category, version range); seen red with a step renamed and with a post-migration step removed)
 - GIVEN a Nextcloud server within the declared version range with app store access
 - WHEN an administrator clicks "Download and enable" for thematiq on the Apps page
 - THEN thematiq is enabled and its section appears on the Theming administration page

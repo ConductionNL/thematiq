@@ -50,11 +50,12 @@ describe('conduction-new workplace bar', () => {
 		const bar = declsFor(
 			(s) => s === ':root body:not(#body-login) #header:not(#x)',
 		)
-		expect(bar['background-color']).toBe(
-			'var(--conduction-new-bar-background) !important',
+		// The shared `--thematiq-bar-painted` rule paints the bar from these.
+		expect(tokens['--thematiq-bar-painted']).toBe('1')
+		expect(bar['--thematiq-bar-background']).toBe(
+			'var(--conduction-new-bar-background)',
 		)
-		expect(bar['border-bottom']).toBe('0 !important')
-		expect(bar['--nldesign-header-icon-filter']).toBe('none')
+		expect(bar['--thematiq-bar-ink']).toBe('var(--conduction-new-bar-ink)')
 		expect(tokens['--conduction-new-bar-background']).toBe(
 			'var(--nldesign-component-header-background-color)',
 		)
@@ -247,11 +248,20 @@ describe('conduction-new workplace bar', () => {
 
 	it('rings focus on the bar in orange with a cobalt-900 halo', () => {
 		const focus = declsFor(
-			(s) => s.endsWith(':focus-visible') && s.includes('#header'),
+			(s) =>
+				flat(s)
+				=== ':root body:not(#body-login) #header:not(#x) > * :is(a, button, input, [tabindex]):focus-visible',
 		)
-		expect(focus.outline).toBe(
-			'2px solid var(--conduction-new-bar-focus) !important',
+		// The ring itself is the shared `--thematiq-bar-painted` rule's.
+		expect(focus.outline).toBeUndefined()
+		expect(focus['box-shadow']).toBe(
+			'0 0 0 4px var(--conduction-new-bar-focus-halo) !important',
 		)
+		expect(
+			declsFor((s) => s === ':root body:not(#body-login) #header:not(#x)')[
+				'--thematiq-bar-focus'
+			],
+		).toBe('var(--conduction-new-bar-focus)')
 		expect(tokens['--conduction-new-bar-focus']).toBe('var(--c-orange-knvb)')
 		expect(tokens['--conduction-new-bar-focus-halo']).toBe('var(--c-cobalt-900)')
 	})

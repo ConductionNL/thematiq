@@ -72,6 +72,7 @@ describe('css/hide-slogan.css', () => {
 		document.body.innerHTML = ''
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-multiple-selector-coverage-for-robustness
 	it('targets the footer on its own, in the login page and in the login container', () => {
 		const selectors = rules().flatMap((r) => r.selectors)
 		for (const selector of SELECTORS) {
@@ -79,6 +80,8 @@ describe('css/hide-slogan.css', () => {
 		}
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-footer-element-hidden-with-display-none
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-both-hiding-mechanisms-applied
 	it('removes the footer from the layout and hides it, both with !important, under every selector', () => {
 		for (const selector of SELECTORS) {
 			const rule = rules().find((r) => r.selectors.includes(selector))
@@ -97,12 +100,16 @@ describe('css/hide-slogan.css', () => {
 		}
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-print-stylesheet-compatibility
 	it('holds no media query, so the footer is hidden in print as on screen', () => {
 		const atRules = []
 		css.walkAtRules((at) => atRules.push(at.name))
 		expect(atRules).toEqual([])
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-other-guest-box-elements-unaffected
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-login-page-layout-preserved
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-accessibility-tree-impact
 	it('hides the slogan footer on the login page and leaves the login box shown', () => {
 		page('body-login', 'body-login-container', LOGIN)
 		const footer = document.querySelector('footer.guest-box')
@@ -113,6 +120,7 @@ describe('css/hide-slogan.css', () => {
 		expect(getComputedStyle(box).visibility).not.toBe('hidden')
 	})
 
+	// @spec openspec/specs/hide-slogan/spec.md#scenario-non-login-page-footers-unaffected
 	it('leaves the footer of a non-login page alone', () => {
 		page(
 			'body-user',

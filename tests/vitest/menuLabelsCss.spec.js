@@ -62,6 +62,8 @@ const ENTRY = '#header nav.app-menu .app-menu-entry'
 const LINK = '#header nav.app-menu .app-menu-entry__link'
 
 describe('show menu labels on the Nextcloud 32 header', () => {
+	// @spec openspec/specs/menu-labels/spec.md#scenario-app-menu-icons-hidden
+	// @spec openspec/specs/menu-labels/spec.md#scenario-cognitive-accessibility
 	it('hides both icon selectors with display none and visibility hidden', () => {
 		for (const selector of [
 			'#header nav.app-menu .app-menu-icon',
@@ -71,6 +73,7 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		}
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-icons-hidden-for-all-apps
 	it('hides icons by class alone, never per app', () => {
 		let scoped = 0
 		css.walkRules((rule) => {
@@ -84,6 +87,13 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		expect(scoped).toBe(0)
 	})
 
+	it('sets no font of its own, so labels keep the application typography', () => {
+		const fonts = []
+		css.walkDecls(/^font(-family)?$/, (decl) => fonts.push(decl.parent.selector))
+		expect(fonts).toEqual([])
+	})
+
+	// @spec openspec/specs/menu-labels/spec.md#scenario-labels-made-visible
 	it('makes labels visible', () => {
 		expectImportant(LABEL, {
 			display: 'inline-block',
@@ -92,6 +102,9 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		})
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-label-typography
+	// @spec openspec/specs/menu-labels/spec.md#scenario-active-item-distinguished-by-font-weight
+	// @spec openspec/specs/menu-labels/spec.md#scenario-labels-with-nowrap-prevent-wrapping
 	it('types labels at 14px, weight 400, line height 1.4, nowrap, and the active label at 600', () => {
 		expectImportant(LABEL, {
 			'font-size': '14px',
@@ -105,6 +118,7 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		)
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-label-positioning-overrides-nextcloud-defaults
 	it('overrides the default label positioning', () => {
 		expectImportant(LABEL, {
 			position: 'static',
@@ -114,10 +128,13 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		})
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-label-padding-for-spacing
 	it('pads labels 0 8px and aligns them in the middle', () => {
 		expectImportant(LABEL, { padding: '0 8px', 'vertical-align': 'middle' })
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-menu-entry-dimensions
+	// @spec openspec/specs/menu-labels/spec.md#scenario-menu-stretches-to-accommodate-all-labels
 	it('sizes each entry to its label, never below 80px', () => {
 		expectImportant(ENTRY, {
 			height: 'var(--header-height)',
@@ -127,6 +144,7 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		})
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-menu-entry-link-layout
 	it('lays the entry link out as a centred column over the full entry height', () => {
 		expectImportant(LINK, {
 			display: 'flex',
@@ -138,6 +156,7 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		})
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-default-active-indicator-removed
 	it('removes the default active dot', () => {
 		expectImportant('#header nav.app-menu .app-menu-entry--active::before', {
 			'background-color': 'transparent',
@@ -145,6 +164,7 @@ describe('show menu labels on the Nextcloud 32 header', () => {
 		})
 	})
 
+	// @spec openspec/specs/menu-labels/spec.md#scenario-active-state-visible-on-all-backgrounds
 	it('leaves the label colour to the header text token', () => {
 		expect(declsFor(LABEL).color).toBeUndefined()
 		expect(

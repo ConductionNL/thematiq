@@ -103,6 +103,7 @@ describe('the login page of the board', () => {
 		expect(document.querySelector('.thematiq-login-intro p')).toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-an-sso-button-comes-first
 	it('moves a single SSO button above the form, labels it and adds the divider', async () => {
 		page({ sso: 1 })
 		installState(ZUIDDRECHT)
@@ -430,6 +431,7 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 			+ '</p></footer>'
 	}
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-form
 	it('unticks Remember me once when the set says off', async () => {
 		boardPage()
 		installState({ rememberDefault: 'off' })
@@ -476,6 +478,7 @@ describe('the sign-in board details (login-aside-board-details)', () => {
 		expect(document.querySelector('.thematiq-login-device')).toBeNull()
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-kvks-footer
 	it('closes the footer line with a link that has no hint', async () => {
 		boardPage()
 		installState({
@@ -563,6 +566,7 @@ describe('the brand caption beside the guest logo (login-brand-caption)', () => 
 		).toBe('werkplek')
 	})
 
+	// @spec openspec/specs/workplace-layout/spec.md#scenario-no-brand-keys-no-change
 	it('draws nothing without a name or a tagline', async () => {
 		page()
 		document.body.insertAdjacentHTML('afterbegin', header)

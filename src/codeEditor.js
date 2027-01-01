@@ -111,6 +111,20 @@ function labelEditor(host, labelledBy) {
 }
 
 /**
+ * Put the editor's host element after the text area and hide the text area.
+ *
+ * @param {HTMLTextAreaElement} textarea The field the editor stands in for.
+ * @return {HTMLElement} The host element.
+ */
+function placeHost(textarea) {
+	const host = document.createElement('div')
+	host.className = 'nldesign-code-editor'
+	textarea.after(host)
+	textarea.hidden = true
+	return host
+}
+
+/**
  * Mount an editor over a text area.
  *
  * @param {HTMLTextAreaElement} textarea The field the editor stands in for.
@@ -121,11 +135,7 @@ function labelEditor(host, labelledBy) {
  * @return {{unmount: Function, ready: Promise<HTMLElement>}} The way to take the editor away again, and the editable region once CodeMirror has drawn it.
  */
 function mount(textarea, options = {}) {
-	const host = document.createElement('div')
-	host.className = 'nldesign-code-editor'
-	textarea.after(host)
-	textarea.hidden = true
-
+	const host = placeHost(textarea)
 	const app = editorApp(textarea, {
 		language: editorLanguage(options.language),
 		height: options.height || '180px',

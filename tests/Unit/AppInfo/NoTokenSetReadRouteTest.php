@@ -45,6 +45,7 @@ class NoTokenSetReadRouteTest extends TestCase {
 	 * Only the POST is registered on /settings/tokenset, and the controller has no reader.
 	 *
 	 * @return void
+	 * @spec openspec/specs/token-sets/spec.md#scenario-no-separate-read-route-for-the-active-token-set
 	 */
 	public function testOnlyThePostIsRegistered(): void {
 		$verbs = [];

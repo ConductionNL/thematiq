@@ -130,11 +130,16 @@
    Every colour is a token of the set; the file loads with the baarn set
    only, so no other set changes. */
 :root {
+	--thematiq-nav-end-rule: 1;
+	--thematiq-nav-count-badge: 1;
+	--thematiq-nav-count-radius: 0;
+	--thematiq-widget-card-square: 1;
 	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-caption-block: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
 	--thematiq-nav-toggle-hidden: 1;
@@ -175,11 +180,6 @@ body {
 	border-radius: 0;
 }
 
-:is(#content, #content-vue) .app-navigation:has(#app-navigation-vue),
-:is(#content, #content-vue) #app-navigation-vue.app-navigation {
-	border-inline-end: 1px solid var(--color-border) !important;
-}
-
 /* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
    tokens in :root above), 15px regular. */
 
@@ -207,19 +207,12 @@ body {
 	--thematiq-nav-caption-tracking: 0.06em;
 
 	font-family: var(--nldesign-font-family) !important;
-	display: block !important;
-	height: auto !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	line-height: 16px !important;
 }
 
-/* An entry: 34px, square, 14px medium. */
+/* An entry: square, 14px medium. The 34px row comes from the shared layer. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.app-navigation-entry, .app-navigation-entry-link) {
-	min-height: 34px;
 	border-radius: 0 !important;
 }
 
@@ -260,38 +253,21 @@ body {
 	font-weight: 600;
 }
 
-/* The count: a 22px gold square with ink figures. The NL Design element
-   sheet paints every `div` outside the header with an id-strength rule, so
-   this carries three ids' worth. */
+/* The count: gold with ink figures. Its square 22px shape comes from
+   `--thematiq-nav-count-badge: 1` with `--thematiq-nav-count-radius: 0`. The
+   NL Design element sheet paints every `div` outside the header with an
+   id-strength rule, so this carries three ids' worth. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	:is(.counter-bubble__counter, .cn-app-nav__count):not(#header *) {
-	box-sizing: border-box;
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 0 !important;
 	background-color: var(
 		--nldesign-component-navigation-badge-background-color
 	) !important;
 	color: var(--nldesign-component-navigation-badge-color) !important;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 22px;
 }
 
 /* The settings foldout above the footer entries, drawn as one of them
-   (`--thematiq-nav-footer-sized: 1` draws the row): its padding, square,
-   its 20px icon. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div
-	> .button-vue {
-	padding: 0 10px !important;
-	border-radius: 0 !important;
-}
-
+   (`--thematiq-nav-footer-sized: 1` draws the row): its 20px icon. */
 :is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
@@ -328,7 +304,9 @@ body {
    every card title. The live pages drew them bold in ink (700, #333); a card
    title also takes the boards' 24px line. The blue is the set's primary,
    4.59:1 on the white card. Cards are square on four of the five boards and
-   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. */
+   on baarn.nl; LpToday's 12px corner is the Zuiddrecht board's literal. The
+   square card is the shared --thematiq-widget-card-square rule, turned on in
+   section 4. */
 :root #launchpad-app .cn-widget-wrapper .cn-widget-wrapper__title {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
@@ -344,14 +322,6 @@ body {
 	) {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 300 !important;
-}
-
-:root
-	#launchpad-app
-	.cn-widget-wrapper:not(.cn-widget-wrapper--chromeless):not(
-		.cn-widget-wrapper--borderless
-	) {
-	border-radius: 0 !important;
 }
 
 /* 7. THE TODAY PAGE (board LpToday with ds=baarn, measured 4 Dec 2026 in

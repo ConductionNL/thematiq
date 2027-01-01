@@ -101,17 +101,13 @@ export function emblemUrl(path, oc = window.OC) {
 }
 
 /**
- * Draw the grid over the whole page, behind everything on it. Once.
+ * Mount the wave on a new ground layer and keep it in step with the narrow-screen query.
  *
- * @param {object|null} block The hex wave block
- * @param {Document} [doc] The document (a seam for tests).
- * @return {object|null} The mountHexWave handle, null when nothing is drawn
+ * @param {object} block The hex wave block
+ * @param {Document} doc The document
+ * @return {object} The mountHexWave handle
  */
-export function drawHexWave(block, doc = document) {
-	if (!block || doc.getElementById(GROUND)) {
-		return null
-	}
-	addWaveStyle(doc)
+function mountOn(block, doc) {
 	const ground = addGround(doc)
 	const view = doc.defaultView
 	const narrow = narrowQuery(view)
@@ -123,6 +119,21 @@ export function drawHexWave(block, doc = document) {
 	})
 	followNarrow(narrow, () => wave.update(options()))
 	return wave
+}
+
+/**
+ * Draw the grid over the whole page, behind everything on it. Once.
+ *
+ * @param {object|null} block The hex wave block
+ * @param {Document} [doc] The document (a seam for tests).
+ * @return {object|null} The mountHexWave handle, null when nothing is drawn
+ */
+export function drawHexWave(block, doc = document) {
+	if (!block || doc.getElementById(GROUND)) {
+		return null
+	}
+	addWaveStyle(doc)
+	return mountOn(block, doc)
 }
 
 /**

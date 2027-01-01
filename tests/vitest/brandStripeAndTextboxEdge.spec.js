@@ -52,6 +52,7 @@ const ratio = (a, b) => {
 }
 
 describe('the brand stripe on a portal header', () => {
+	// @spec openspec/specs/brand-stripe/spec.md#scenario-a-portal-header-matches-the-top-bar
 	it('declares the seven --cn-brand-stripe-* properties, each reading its --nldesign-brand-stripe-* token', () => {
 		const root = rootDecls('css/brand-stripe.css')
 		const seven = [

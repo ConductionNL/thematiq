@@ -17,6 +17,7 @@ Token sets are organization-specific CSS files that override default Rijkshuisst
 The app MUST discover available token sets by scanning the `css/tokens/` directory for CSS files and merging metadata from `token-sets.json` for shipped sets and from the `custom_token_sets` appconfig manifest for uploaded sets (files matching `custom-*.css`).
 
 #### Scenario: Token sets discovered from filesystem
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testEveryCssFileBecomesASetWithTheFourFields (phpunit)
 - GIVEN the nldesign app is installed
 - AND the `css/tokens/` directory contains CSS files (e.g. `rijkshuisstijl.css`, `amsterdam.css`)
 - WHEN `TokenSetService::getAvailableTokenSets()` is called
@@ -25,6 +26,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND each entry MUST have a `name`, `description`, and `design_system` field
 
 #### Scenario: Metadata merged from manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testShippedManifestSuppliesTheMetadataAndTheDesignSystemDefault (phpunit)
 - GIVEN `token-sets.json` exists and contains an entry with `id: "amsterdam"`
 - AND `css/tokens/amsterdam.css` exists on the filesystem
 - WHEN the available token sets are retrieved
@@ -34,6 +36,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND if the manifest entry has a `theming` object, it MUST be included in the response
 
 #### Scenario: Custom set metadata merged from appconfig manifest
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithManifestCarriesMetadata (phpunit)
 - GIVEN `css/tokens/custom-gemeente-voorbeeld.css` exists
 - AND the `custom_token_sets` appconfig manifest contains an entry for `custom-gemeente-voorbeeld` with name "Gemeente Voorbeeld" and a `theming` object
 - WHEN the available token sets are retrieved
@@ -41,6 +44,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the entry MUST be marked as custom (`custom: true`) so the dropdown can label it
 
 #### Scenario: CSS file exists without manifest entry
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testCustomFileWithoutManifestUsesIdFallback and tests/Unit/Service/TokenSetServiceMergeTest.php::testAnUndescribedFileGetsTheGeneratedNameDescriptionAndDesignSystem (phpunit)
 - GIVEN a file `css/tokens/custom-org.css` exists
 - AND neither `token-sets.json` nor the `custom_token_sets` appconfig manifest contains an entry with `id: "custom-org"`
 - WHEN the available token sets are retrieved
@@ -65,6 +69,7 @@ The app MUST discover available token sets by scanning the `css/tokens/` directo
 - AND the collision MUST be logged at warning level
 
 #### Scenario: Token sets sorted alphabetically
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testAlphabeticalSortSpansBothGroups (phpunit)
 - GIVEN multiple token sets are discovered, shipped and custom
 - WHEN the list is returned
 - THEN the token sets MUST be sorted alphabetically by `name` (case-insensitive via `strcasecmp`) across both groups
@@ -88,6 +93,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
   `logo_dark` (relative path to a dark-surface logo variant within `img/logos/`)
 
 #### Scenario: Dark logo metadata passed through
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceMergeTest.php::testTheDarkLogoPathPassesThroughAndIsOmittedWhenAbsent (phpunit)
 
 - GIVEN a manifest entry whose `theming` object contains
   `logo_dark: "img/logos/rijkshuisstijl-dark.svg"`
@@ -96,6 +102,7 @@ The `token-sets.json` manifest MUST follow a defined schema for each entry.
 - AND sets without `logo_dark` MUST simply omit the key (no null placeholder)
 
 #### Scenario: Dark logo consumed by the generated dark variant
+@e2e exclude read from the generated stylesheets, not the page; covered by tests/vitest/kvkNavigationAndHeadingTokens.spec.js::The generated dark variant of a set with a dark logo (vitest)
 
 - GIVEN a token set with `theming.logo_dark` set and an existing dark logo file
 - WHEN the set's dark variant is generated (see the `dark-mode` spec)
@@ -191,18 +198,21 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 - AND IConfig MUST NOT be updated
 
 #### Scenario: Path traversal with forward slash prevented
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithAForwardSlashIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `/` (e.g., "../../etc/passwd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '/')` MUST return `true`
 - AND the method MUST return `false` immediately without filesystem access
 
 #### Scenario: Path traversal with dot-dot prevented
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAnIdWithTwoDotsIsRefusedWithoutLookingAtAnyFile (phpunit)
 - GIVEN a malicious token set id containing `..` (e.g., "..%2F..%2Fetc%2Fpasswd")
 - WHEN `isValidTokenSet()` is called
 - THEN `str_contains($tokenSetId, '..')` MUST return `true`
 - AND the method MUST return `false` immediately
 
 #### Scenario: Validation checks actual file existence
+@e2e exclude covered by tests/Unit/Service/TokenSetServiceValidityTest.php::testAPlainIdIsValidOnlyWhenItsStylesheetExists (phpunit)
 - GIVEN the id passes path traversal checks
 - WHEN `isValidTokenSet()` continues
 - THEN it MUST construct the path `{appPath}/css/tokens/{tokenSetId}.css`
@@ -212,6 +222,7 @@ The app MUST validate that a token set is valid (exists on filesystem, no path t
 Each token set CSS file MUST define organization-specific `--nldesign-*` variables on `:root`.
 
 #### Scenario: Complete token set
+@e2e exclude the stylesheets are read and compared, not rendered; vitest tests/vitest/completeTokenSet.spec.js::declares the primary colour itself, in the value the organisation uses and tests/vitest/completeTokenSet.spec.js::declares the text colour on the primary colour itself and tests/vitest/completeTokenSet.spec.js::sets no --nldesign-* variable that defaults.css does not define and tests/vitest/tokenSetCatalogue.spec.js::overrides the primary colour and the text on it, and may override any other nldesign token
 - GIVEN a token set like `rijkshuisstijl.css`
 - WHEN loaded after `defaults.css`
 - THEN it MUST override `--nldesign-color-primary` with the organization's primary color
@@ -328,6 +339,7 @@ sets, plus the `lasuite` set for European sovereign-workplace (MijnBureau/EDIC) 
 additionally ship the published Cunningham blue base as a `cunningham` set.
 
 #### Scenario: All required token sets present
+@e2e exclude read from the token files, not the page; covered by tests/vitest/tokenSetCatalogue.spec.js::contains the core sets and at least 40 token files (vitest)
 
 - GIVEN the nldesign app is installed
 - WHEN the `css/tokens/` directory is scanned
@@ -336,6 +348,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
 - AND the total number MUST be at least 40
 
 #### Scenario: Token set count matches manifest
+@e2e exclude read from the token files, not the page; covered by tests/vitest/tokenSetCatalogue.spec.js::gives every manifest entry a CSS file (vitest)
 
 - GIVEN the `token-sets.json` manifest lists N entries
 - WHEN the `css/tokens/` directory is scanned
@@ -344,6 +357,7 @@ additionally ship the published Cunningham blue base as a `cunningham` set.
   manifest entries receive auto-generated names)
 
 #### Scenario: Token sets include major Dutch municipalities
+@e2e exclude read from the token files, not the page; covered by tests/vitest/tokenSetCatalogue.spec.js::includes the major Dutch municipalities and the government organisations (vitest)
 
 - GIVEN the available token sets
 - THEN they MUST include: amsterdam, rotterdam, denhaag, utrecht, groningen, nijmegen, leiden,
@@ -1044,6 +1058,7 @@ a generated dark variant, a manifest entry in `token-sets.json` and a logo at
 organisation.
 
 #### Scenario: The set is listed and selectable
+@e2e tests/e2e/spec-coverage/example-gemeente-set.spec.ts
 - **GIVEN** the app installed from this change
 - **WHEN** an admin opens the token set dropdown
 - **THEN** "(EXAMPLE) Gemeente" MUST be listed beside the four example school sets
@@ -1086,6 +1101,7 @@ weights 400, 600 and 700 (latin subset, woff2) under the SIL Open Font License 1
 licence recorded in `REUSE.toml`. The family stack MUST end in a generic fallback.
 
 #### Scenario: The font loads from the app
+@e2e tests/e2e/spec-coverage/example-gemeente-set.spec.ts
 - **GIVEN** the `example-gemeente` set active
 - **WHEN** a page renders body text
 - **THEN** the computed font family MUST resolve to Source Sans 3 from the app's own `css/fonts/` files
@@ -1148,6 +1164,7 @@ MUST be radii only, no colours, so that no other set's corners change.
 - AND it MUST hold no hex or rgb colour literal
 
 #### Scenario: Other sets keep their corners
+@e2e exclude covered by tests/vitest/kvkCorners.spec.js::keep their corners: no shared sheet names the corners KVK sets (vitest: the shared sheets are read)
 - GIVEN the shared sheets (`css/systems/**`, `css/*.css`)
 - WHEN they are read
 - THEN none of them MUST name `--cn-board-control-radius`, `--cn-kpi-radius` or `--cn-detail-header-card-radius`
@@ -1159,6 +1176,7 @@ label MUST be the button's accessible name (no `aria-label`). Without the proper
 unlabelled button with the `Quick add` label.
 
 #### Scenario: Unlabelled by default
+@e2e tests/e2e/spec-coverage/kvk-sidebar-and-headings.spec.ts
 - GIVEN no set property
 - WHEN the bar is drawn
 - THEN the button MUST have `aria-label` "Quick add" and no `.thematiq-quick-add__label`
@@ -1192,6 +1210,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 32px in the heading face and colour. No other set's headings may change.
 
 #### Scenario: Headings read the set's heading tokens
+@e2e exclude covered by tests/vitest/kvkHeadings.spec.js::maps the set heading tokens onto the generic heading tokens (vitest: the :root block of the set's own file)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN its `:root` heading block is read
 - THEN `--nldesign-component-heading-font-family` MUST be `var(--kvk-basis-heading-font-family)`
@@ -1218,6 +1237,7 @@ colours MUST follow the set's dark heading colour. A list page title in the boar
 - THEN its font family MUST be `var(--nldesign-font-family)` with `!important`
 
 #### Scenario: Ciutadella has a fallback
+@e2e exclude the font stack is read from css/tokens/kvk.css; vitest tests/vitest/kvkHeadings.spec.js::names Ciutadella first with a shipped face behind it
 - GIVEN `css/tokens/kvk.css`
 - WHEN `--kvk-basis-heading-font-family` is read
 - THEN it MUST name Ciutadella first and a shipped face after it
@@ -1231,11 +1251,13 @@ The rules MUST live in the set's own override file and MUST read the set's token
 literals, so that no other set's navigation changes.
 
 #### Scenario: The create button wears the action colour
+@e2e exclude covered by tests/vitest/kvkSidebar.spec.js::draws the create button in the action colour, 42px (vitest: read from the set's own file)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for `.app-navigation-new .button-vue` is read
 - THEN its background MUST be `var(--nldesign-color-action)` and its height `42px`
 
 #### Scenario: The selected entry has a straight primary line
+@e2e exclude covered by tests/vitest/kvkSidebar.spec.js::draws the selected entry as a light tint with a straight 3px primary line (vitest: read from the set's own file)
 - GIVEN `css/token-overrides/kvk.css`
 - WHEN the rule for the selected navigation entry is read
 - THEN its background MUST be `var(--nldesign-color-primary-light)`
@@ -1310,6 +1332,7 @@ on screen, a 44/52px page title, and the hero band's 48px and 56px room. A workp
 change.
 
 #### Scenario: The portal's content column
+@e2e exclude covered in part by tests/vitest/kvkPortalContentColumn.spec.js (vitest: the set's page width, gutter and header width put the content column at x 114 on a 1440px screen). Not asserted: that the portal's own sheet reads those tokens and the rendered position of the logo, title and tiles, which live in portaliq
 - **GIVEN** a portal on the kvk set at 1440px wide
 - **WHEN** a visitor opens its start page
 - **THEN** the logo, the title and the task tiles start at x 114

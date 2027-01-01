@@ -249,6 +249,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * `version` fields alongside the pre-existing `imported`/`skipped`/`warnings`.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-declared-package-version-is-recorded-and-listed
 	 */
 	public function testUploadDtcgReturnsStructuredDiagnosticsAndVersion(): void {
 		$document = [
@@ -313,6 +314,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * with HTTP 422 carrying the full structured diagnostics.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-zero-yield-import-fails-actionably
 	 */
 	public function testUploadZeroYieldDtcgReturns422WithDiagnostics(): void {
 		$document = [
@@ -339,6 +341,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * A malformed JSON upload is rejected with HTTP 422 and no file is written.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-malformed-json-is-rejected
 	 */
 	public function testUploadMalformedJsonReturns422(): void {
 		$this->mockUpload(name: 'Broken', filename: 'broken.tokens.json', content: '{ "color": { "primary": {');
@@ -355,6 +358,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * full cycle path, while the valid sibling token still imports.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-alias-cycle-produces-an-actionable-per-token-error
 	 */
 	public function testUploadWithAliasCycleStillImportsValidTokenAndReportsError(): void {
 		$document = [
@@ -445,6 +449,7 @@ class CustomTokenSetControllerTest extends TestCase {
 	 * not limited to the CSS upload format.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-the-w3c-design-tokens-path-is-gated-identically
 	 */
 	public function testJsonUploadWithSemicolonSmugglingIsRejected(): void {
 		$document = [
@@ -489,10 +494,61 @@ class CustomTokenSetControllerTest extends TestCase {
 	}//end testJsonUploadWithCommentMarkerSmugglingIsRejected()
 
 	/**
+	 * Scenario: A dangerous construct that survives normalisation is a hard 422.
+	 * A CSS upload carrying `expression(`, `javascript:` or a raw `<` is refused
+	 * with HTTP 422 naming the property, and neither a CSS file nor a manifest
+	 * entry is written.
+	 *
+	 * @param string $property       The declared property.
+	 * @param string $value          The dangerous value.
+	 * @param bool   $namesProperty  Whether the refusal names the declared property: an accepted name is
+	 *                               refused at a property derived from it, so only a kept name is named.
+	 *
+	 * @spec openspec/specs/custom-token-sets/spec.md
+	 *
+	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-dangerous-construct-that-survives-normalisation-is-a-hard-422
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('dangerousCssDeclarations')]
+	public function testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten(string $property, string $value, bool $namesProperty): void {
+		$this->mockUpload(name: 'Gemeente Voorbeeld', filename: 'huisstijl.css', content: ':root { ' . $property . ': ' . $value . '; }');
+
+		$response = $this->controller->upload();
+
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'forbidden value', haystack: json_encode($response->getData()));
+		if ($namesProperty === true) {
+			$this->assertStringContainsString(needle: $property, haystack: json_encode($response->getData()));
+		}
+
+		$written = glob($this->appDir . '/css/tokens/custom-*');
+		$this->assertSame(expected: [], actual: $written);
+		$this->assertSame(expected: [], actual: $this->service->list());
+	}//end testACssUploadWithADangerousValueIsRefusedAndNothingIsWritten()
+
+	/**
+	 * Dangerous declarations: under a name the converter keeps verbatim and
+	 * under an accepted name.
+	 *
+	 * @return array<string, array{string, string, bool}> The declarations.
+	 */
+	public static function dangerousCssDeclarations(): array {
+		return [
+			'expression() under a kept name' => ['--utrecht-colorPrimary', 'expression(alert(1))', true],
+			'javascript: under a kept name' => ['--utrecht-colorPrimary', 'url(javascript:alert(1))', true],
+			'raw markup under a kept name' => ['--utrecht-colorPrimary', '<script>', true],
+			'expression() under an accepted name' => ['--nldesign-color-primary', 'expression(alert(1))', false],
+			'javascript: under an accepted name' => ['--nldesign-color-primary', 'url(javascript:alert(1))', false],
+			'raw markup under an accepted name' => ['--nldesign-color-primary', '<script>', false],
+		];
+	}//end dangerousCssDeclarations()
+
+	/**
 	 * A legitimate mapped value (no injection characters) is accepted and
 	 * stored — no regression for benign W3C Design Tokens uploads.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-the-w3c-design-tokens-path-is-gated-identically
 	 */
 	public function testJsonUploadWithCleanValueIsAccepted(): void {
 		$document = [

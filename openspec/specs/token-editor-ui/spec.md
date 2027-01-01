@@ -53,6 +53,7 @@ Component groups follow the tabs, one per owning component or app, each under a 
 - AND no token MUST appear in more than one
 
 #### Scenario: The date picker has its own group
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the registry holds `--nldesign-nc-dp-hover-color` owned by the date picker
 - WHEN the admin opens the "Date picker" group
 - THEN the token MUST be listed there with `--dp-hover-color` as its row label
@@ -155,6 +156,8 @@ Each token row MUST have an inline reset button that clears that token's custom 
 - AND the "customized" indicator MUST be removed
 - AND the live preview MUST immediately reflect the reset value
 - AND the token MUST be removed from `custom-overrides.css` on the next Save
+
+@e2e exclude the editor is a page script whose rows and preview are asserted against a mounted DOM; covered by tests/vitest/admin-token-editor.spec.js::resets a row to its saved value and keeps that value on the preview (the input reverts, the customised badge goes, the preview follows) and tests/vitest/admin-token-editor.spec.js::drops the preview value of a reset row that was never saved (vitest).
 
 ### Requirement: Colour fields accept transparency
 
@@ -301,12 +304,14 @@ with 400.
 The editor MUST offer one search field that filters every tab and group by label, CSS name and owning component.
 
 #### Scenario: Search by CSS name
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the editor is open
 - WHEN the admin types `dp-hover` in the search field
 - THEN `--nldesign-nc-dp-hover-color` MUST be shown
 - AND groups without a match MUST be hidden
 
 #### Scenario: Search by component name
+@e2e tests/e2e/spec-coverage/token-editor-dutch-search.spec.ts
 - GIVEN the editor is open in Dutch
 - WHEN the admin types `datumkiezer`
 - THEN every token of the date picker group MUST be shown
@@ -316,10 +321,13 @@ The editor MUST offer one search field that filters every tab and group by label
 - WHEN the field gets focus
 - THEN its accessible name MUST state that it searches the tokens
 
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::finds a token by its CSS name and hides the groups without a match (Search by CSS name), tests/vitest/admin-token-editor-scale.spec.js::finds every token of a group by its translated heading (Search by component name) and tests/vitest/admin-token-editor-scale.spec.js::gives the search field a label (The search field has a label) (vitest).
+
 ### Requirement: Advanced tokens warn before they are edited
 The Advanced group MUST be collapsed by default and MUST show a warning, in text, that its values change Nextcloud's layout and can break it.
 
 #### Scenario: The group starts collapsed
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the editor is opened
 - WHEN the page renders
 - THEN the Advanced group MUST be collapsed
@@ -331,6 +339,8 @@ The Advanced group MUST be collapsed by default and MUST show a warning, in text
 - THEN the warning MUST appear above the first field
 - AND it MUST NOT rely on colour alone
 
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::puts the layout variables in a collapsed Advanced group that warns before the first field (the group starts collapsed with aria-expanded false, and opening it shows the text warning as the first element of the panel) (vitest).
+
 ### Requirement: Each row shows Nextcloud's own value and the token's note
 Each row MUST show the value Nextcloud gives the variable under the admin's current theme, and the token's description when one exists. The description is the `description` of its `variable-status.json` entry: plain text for an administrator, saying what the token changes and when changing it is risky, translated into the administrator's language. The entry's `note` is a developer note and MUST NOT be shown in the editor.
 
@@ -341,6 +351,7 @@ Each row MUST show the value Nextcloud gives the variable under the admin's curr
 - THEN the row for `--dp-hover-color` MUST show Nextcloud's own light value next to the field
 
 #### Scenario: A note is shown
+@e2e tests/e2e/spec-coverage/token-editor-search-and-groups.spec.ts
 - GIVEN the description of `--color-text-selection` says it colours the text the user has selected
 - WHEN its row renders
 - THEN the description MUST be shown with the row
@@ -380,6 +391,8 @@ The editor MUST NOT build the rows of a collapsed group until the admin opens it
 - GIVEN the registry holds 453 internal tokens
 - WHEN the settings page loads
 - THEN no row of a collapsed group MUST be in the document
+
+@e2e exclude covered by tests/vitest/admin-token-editor-scale.spec.js::builds no row of a collapsed group on load (vitest).
 
 ### Requirement: The editor states the registry's count
 The editor MUST show the number of editable tokens the registry reports, and the user documentation MUST state the same number.

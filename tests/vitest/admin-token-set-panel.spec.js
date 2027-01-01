@@ -629,6 +629,7 @@ describe('token set panel helpers', () => {
 		).toEqual(['--nldesign-color-badge-text'])
 	})
 
+	// @spec openspec/specs/admin-settings/spec.md#scenario-an-accent-that-carries-ink-is-measured-with-the-ink-on-it
 	it('measures an accent that carries ink with the text colour on it (board zuidwaard/TqSet)', () => {
 		const tokens = {
 			'--nldesign-color-text': '#1B1C1D',

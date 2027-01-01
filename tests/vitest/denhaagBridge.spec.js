@@ -90,6 +90,7 @@ describe('the Den Haag section of the public bridge', () => {
 		).toThrow(/--denhaag-case-card-title-color/)
 	})
 
+	// @spec openspec/specs/brand-motif-on-portals/spec.md#scenario-the-generator-refuses-a-website-rule-nothing-reads
 	it('refuses a website rule no pinned component reads', () => {
 		const stale = structuredClone(mapping)
 		stale.website['--denhaag-nothing-reads-this'] = {
@@ -174,6 +175,9 @@ describe('the cascade a portal sees', () => {
 		expect(
 			value('tilburg', '--denhaag-step-marker-current-background-color'),
 		).toBe(resolve(merged.get('--nldesign-color-primary'), merged))
+		expect(value('tilburg', '--denhaag-step-marker-current-color')).toBe(
+			resolve(merged.get('--nldesign-color-primary-text'), merged),
+		)
 	})
 
 	it('a set with its own step marker keeps it', () => {

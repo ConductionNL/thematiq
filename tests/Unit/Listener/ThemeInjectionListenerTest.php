@@ -161,6 +161,8 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * The login event injects with context `login` and never consults the
 	 * per-app guard.
 	 *
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-login-and-settings-pages-are-always-themed
+	 *
 	 * @return void
 	 */
 	public function testLoginEventInjectsWithLoginContextAndSkipsGuard(): void {
@@ -176,7 +178,10 @@ class ThemeInjectionListenerTest extends TestCase {
 	/**
 	 * An excluded app (identified via the response's own app id) skips injection.
 	 *
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-excluded-app-renders-without-any-nldesign-css
+	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-excluded-app-is-unthemed-for-a-group-mapped-user
 	 */
 	public function testExcludedResponseAppSkipsInjection(): void {
 		$response = new TemplateResponse('calendar', 'index', [], TemplateResponse::RENDER_AS_USER);
@@ -190,6 +195,8 @@ class ThemeInjectionListenerTest extends TestCase {
 
 	/**
 	 * A non-excluded response app stays fully themed.
+	 *
+	 * @spec openspec/specs/per-app-theming/spec.md#scenario-non-excluded-app-stays-fully-themed
 	 *
 	 * @return void
 	 */
@@ -384,6 +391,7 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-login-card-of-the-board
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-only-the-login-page-asks-for-the-copy
 	 */
 	#[DataProvider('loginCopyProvider')]
 	public function testTheLoginCopyRunsOnAThemedLoginPageOnly(bool $themed, bool $login, int $expected): void {
@@ -444,6 +452,7 @@ class ThemeInjectionListenerTest extends TestCase {
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-workplace-draws-the-not-found-page-of-the-board
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-only-nextclouds-own-404-page-asks-for-the-copy
 	 */
 	#[DataProvider('notFoundProvider')]
 	public function testTheNotFoundCopyRunsOnTheCore404Only(string $app, string $template, bool $themed, int $expected): void {

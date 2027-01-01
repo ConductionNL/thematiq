@@ -22,6 +22,7 @@ The system MUST maintain a `custom-overrides.css` file in the nldesign app's CSS
 - AND the CSS stack MUST function correctly with the file absent
 
 #### Scenario: File exists with custom tokens
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit): the saved overrides are the last stylesheet the page is given, after every design-system and token layer. Not asserted: that the browser applies them, which is the cascade
 - GIVEN `custom-overrides.css` contains one or more `--color-*` overrides
 - WHEN the browser loads the CSS stack
 - THEN the overrides MUST apply on top of all other CSS layers
@@ -53,6 +54,7 @@ loaded after design system stylesheets" states. It only has to follow `defaults.
 token-overrides, dark variant, contrast fixes, theme and component scopes).
 
 #### Scenario: Custom override wins over NL Design token set
+@e2e exclude covered in part by tests/Unit/Service/CssInjectionServiceTest.php::testCustomOverridesAlwaysLoadedLast (phpunit): the overrides file loads after the token set and its mapping layer, so the cascade lets it win. Not asserted: the resolved colour, which needs a rendered page
 - GIVEN `tokens/utrecht.css` sets `--nldesign-color-primary: #CC0000`
 - AND `overrides.css` maps `--color-primary: var(--nldesign-color-primary)`
 - AND `custom-overrides.css` sets `--color-primary: #0000FF`
@@ -72,6 +74,7 @@ token-overrides, dark variant, contrast fixes, theme and component scopes).
 When a brand-group colour token is set, the file MUST also carry its dark value, with `!important`, in two dark scopes after the `:root` block: a `@media (prefers-color-scheme: dark)` block scoped to a `body` with no chosen theme, and a `body[data-theme-dark], body[data-themes*=dark]` block. A user who chose the dark theme gets Nextcloud's dark colours declared on `body`, which a `:root` value never reaches. The dark value is derived by `DarkPaletteService`, or is the admin's own dark value when one was given; a settable Nextcloud variable gets a dark line only from the admin's own value. PHPUnit tests/Unit/Service/CustomOverridesServiceDarkScopesTest.php::testDarkScopesWritten asserts both scopes.
 
 #### Scenario: File is written by the save endpoint
+@e2e exclude covered by tests/Unit/Service/CustomOverridesFileFormatTest.php::testASaveWritesTheHeaderAndOneImportantLinePerToken (phpunit), seen failing with the !important dropped
 - GIVEN the admin saves token overrides via the editor
 - WHEN the backend writes `custom-overrides.css`
 - THEN the file MUST match the format:
@@ -87,6 +90,7 @@ When a brand-group colour token is set, the file MUST also carry its dark value,
 - AND a posted brand-group colour MUST also get its dark value in the two dark scopes the file format requirement names, below the `:root` block
 
 #### Scenario: No custom tokens results in empty overrides block
+@e2e exclude covered by tests/Unit/Service/CustomOverridesFileFormatTest.php::testSavingWithEveryTokenResetLeavesAnEmptyRootAndKeepsTheFile (phpunit)
 - GIVEN the admin saves with all tokens reset to default
 - WHEN the backend writes `custom-overrides.css`
 - THEN the file MUST contain only the header comment and an empty `:root {}` block
@@ -101,17 +105,19 @@ editor's own rows and its own Save rather than through a path of its own, so the
 implementation of "what an edit is" and it cannot disagree with itself.
 
 #### Scenario: Read current overrides
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerPerSetReadTest.php::testReadsTheNamedSetsOverrides and tests/Unit/Service/CustomOverridesFileFormatTest.php::testAReadGivesOnlyWhatTheFileDeclares (phpunit)
 - GIVEN `custom-overrides.css` exists with some overrides
 - WHEN the admin settings panel loads
 - THEN a GET request to `/settings/overrides` MUST return the list of currently overridden token names and values as JSON
 - AND the response MUST include only tokens present in `custom-overrides.css` (not defaults or resolved values)
 
 #### Scenario: Write new overrides
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testUnknownTokenIs400 and ::testValidSaveReportsAndAuditsWhatWasWritten, and tests/Unit/Service/RuntimeFile/DirectoryRuntimeFileStoreTest.php::testAWriteReplacesTheFileAndLeavesNoTemporaryFile (phpunit): a token outside the registry is a 400 that writes nothing, a valid save answers 200 with the number written and the tokens it wrote, and leaves exactly those tokens in the file, and the write replaces the file without leaving a temporary one
 - GIVEN the admin clicks Save with a new set of token values
 - WHEN a POST request is made to `/settings/overrides` with the token map
 - THEN the backend MUST validate each token name against the editable token registry
-- AND it MUST write the validated tokens to `custom-overrides.css` atomically (write to temp file, rename)
-- AND it MUST return HTTP 200 with the final set of written tokens
+- AND it MUST write the validated tokens to `custom-overrides.css` through Nextcloud's app data, replacing the file's content in one `putContent` call
+- AND it MUST return HTTP 200 with the final set of written tokens, as `tokens`, next to the `written` count
 
 #### Scenario: Write fails due to filesystem permissions
 @e2e exclude covered by tests/Unit/Service/CustomOverridesWriteRefusedTest.php::testARefusedWriteThrowsAndLeavesTheExistingFileUnchanged and tests/Unit/Controller/OverridesControllerValidationTest.php::testWriteFailureHidesPath (phpunit)
@@ -146,6 +152,7 @@ Token overrides MUST NOT be stored in Nextcloud's `appconfig` table or any datab
 - AND no database query MUST be required to restore custom tokens
 
 #### Scenario: Resetting to defaults requires only file deletion
+@e2e exclude covered by tests/Unit/Service/CustomOverridesFileFormatTest.php::testDeletingTheFileIsAFullReset (phpunit)
 - GIVEN an admin wants to remove all custom overrides
 - WHEN they delete `custom-overrides.css` (or use a "Reset all" action that empties it)
 - THEN the CSS stack MUST revert entirely to the NL Design token set and Nextcloud defaults

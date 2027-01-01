@@ -59,6 +59,7 @@ class LasuiteFontStackTest extends TestCase {
 	 * Only the La Suite fonts layer and La Frankendesk's own files declare the variable.
 	 *
 	 * @return void
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-stack
 	 */
 	public function testOnlyFrankendeskRestatesTheLasuiteFontFamily(): void {
 		$this->assertSame(

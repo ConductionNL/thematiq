@@ -244,6 +244,13 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		).toBe(false)
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-the-tour-walks-every-feature-of-the-menu
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-a-step-change-is-announced
+	 * Asserts the seven steps in order, "Step 1 of 7", "Open the apps menu", Done on the last step,
+	 * and the live region saying "Step 2 of 7: Your apps in a row" after Next. Not asserted: the
+	 * spotlight on each data-walkthrough-id, and Next is clicked rather than pressed with the keyboard.
+	 */
 	it('walks every step with the card of the boards, and Done stores the version core as seen', async () => {
 		page()
 		const io = http()
@@ -309,6 +316,10 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		expect(progress.pop()[1]).toBe('')
 	})
 
+	/*
+	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-a-step-whose-part-is-absent-is-skipped
+	 * With create actions not drawn the count reads "Step 1 of 6".
+	 */
 	it('leaves out an optional step whose part is not drawn, and counts only the steps shown', async () => {
 		page({ create: false })
 		const tour = mod.createMenuWalkthrough({ http: http() })
@@ -536,6 +547,7 @@ describe('the apps menu walkthrough', { timeout: 60000 }, () => {
 		tour.close()
 	})
 
+	// @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-reduced-motion
 	it('passes the reduced-motion look to the engine', async () => {
 		const original = window.matchMedia
 		window.matchMedia = (q) => ({

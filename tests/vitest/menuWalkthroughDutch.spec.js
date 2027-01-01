@@ -61,6 +61,7 @@ describe('the apps menu tour in Dutch', { timeout: 60000 }, () => {
 			}))
 	})
 
+	// @spec openspec/specs/apps-menu-walkthrough/spec.md#scenario-the-copy-is-in-dutch-for-a-dutch-person
 	it('titles the pin step "Zet een app vast in de bovenbalk" for a Dutch person', async () => {
 		const data = JSON.parse(
 			readFileSync(resolve(ROOT, 'src/walkthrough/apps-menu.json'), 'utf8'),

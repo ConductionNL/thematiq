@@ -13,12 +13,14 @@ Provides a complete, audited mapping between all Nextcloud CSS custom properties
 The system MUST account for every CSS custom property in the generated Nextcloud variable inventory, covering the theming app's vocabulary, the properties Nextcloud's shipped code reads, and the Conduction `--cn-*` layer.
 
 #### Scenario: All Nextcloud variables are accounted for
+@e2e exclude covered by tests/vitest/nextcloudVariableInventory.spec.js (vitest, `npm run test:inventory`): every inventory entry has a status and every excluded entry a reason; an inventory check, not a browser state.
 - GIVEN the inventory lists every custom property of the supported Nextcloud release
 - WHEN `npm run test:inventory` runs
 - THEN every entry MUST have a status of `mapped`, `settable` or `excluded`
 - AND every `excluded` entry MUST carry a reason
 
 #### Scenario: New Nextcloud variable is added upstream
+@e2e exclude covered in part by tests/vitest/nextcloudVariableInventory.spec.js (vitest): an inventory entry without a status fails the suite, and the generated mappings page must match the inventory. Not run here: regenerating the inventory from a newer Nextcloud release.
 - GIVEN Nextcloud adds a new CSS custom property in a future release
 - WHEN the inventory is regenerated from that release
 - THEN `npm run test:inventory` MUST fail until the new property has a status
@@ -30,6 +32,7 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 @e2e exclude The four scenarios below assert stylesheet content and the inventory status; the observable effect of a settable variable is proven in the browser by "A settable variable keeps Nextcloud's value until set" and "A set value reaches the page".
 
 #### Scenario: Mapped variable
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (overrides carry !important) (vitest)
 - GIVEN a Nextcloud CSS variable that has an appropriate NL Design equivalent
 - WHEN the `overrides.css` is loaded
 - THEN the variable MUST be overridden using `var(--nldesign-*)` syntax with `!important`
@@ -47,6 +50,7 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 - AND the reason it was once left alone MUST be kept as the token's note for theme authors
 
 #### Scenario: Excluded variable
+@e2e exclude an inventory guard over the stylesheets, no page of its own; covered by tests/vitest/nextcloudVariableInventory.spec.js::excludes every icon entry with a reason, and no thematiq stylesheet assigns one (vitest)
 - GIVEN a Nextcloud CSS variable whose inventory class is `icon`
 - WHEN the inventory guard runs
 - THEN the variable MUST carry status `excluded` with a reason
@@ -56,16 +60,19 @@ Every `theme` entry in the Nextcloud variable inventory MUST be either mapped to
 The system MUST include a `defaults.css` file that defines sensible default values for ALL `--nldesign-*` tokens.
 
 #### Scenario: Token has no organization-specific override
+@e2e exclude covered by tests/vitest/nldesignDefaultsLayer.spec.js (vitest): a shipped set leaves the favourite colour out and defaults.css declares it; the cascade itself is plain CSS.
 - GIVEN an organization token set that does not define `--nldesign-color-favorite`
 - WHEN the CSS is loaded in order (defaults, then the token set)
 - THEN `--nldesign-color-favorite` MUST have the default value from `defaults.css`
 
 #### Scenario: Token is overridden by organization
+@e2e exclude covered by tests/vitest/nldesignDefaultsLayer.spec.js (vitest): Amsterdam declares its own primary colour, and it differs from the default.
 - GIVEN an organization token set that defines `--nldesign-color-primary` (e.g. Gemeente Amsterdam: `#004699`)
 - WHEN the CSS is loaded in order
 - THEN `--nldesign-color-primary` MUST have the token set's value (`#004699`), overriding the default
 
 #### Scenario: New nldesign token is added
+@e2e exclude read from the stylesheets, not the page; covered by tests/vitest/nextcloudVariableMappingLayers.spec.js (every directly mapped token has a default) (vitest)
 - GIVEN a developer adds a new `--nldesign-*` token
 - WHEN they update the system
 - THEN the new token MUST be added to `defaults.css` with a default value
@@ -96,6 +103,7 @@ The system MUST include a `mappings.md` file, generated from the inventory, docu
 The nldesign app MUST load CSS files in the following order to ensure correct cascading.
 
 #### Scenario: CSS files load in correct order
+@e2e exclude covered by tests/vitest/nldesignDefaultsLayer.spec.js (the bundle declares the six stylesheets in order) and tests/Unit/Service/CssInjectionServiceTest.php::testStandardNldesignOrder, testCustomOverridesAlwaysLoadedLast (phpunit: the token set follows them and the saved overrides come last).
 - GIVEN the nldesign app is enabled
 - WHEN the page loads
 - THEN the design system's stylesheets MUST be injected first, in the order `design-systems.json` declares: fonts, defaults, utrecht-bridge, theme, overrides, element-overrides
@@ -195,12 +203,14 @@ Every failure path MUST degrade to the shipped file. A stale stock theme is a co
 no stock theme at all is a blank page.
 
 #### Scenario: The set follows the installed version
+@e2e tests/e2e/spec-coverage/nextcloud-stock-set.spec.ts
 - GIVEN an instance running a Nextcloud version whose stock values differ from `css/tokens/nextcloud.css`
 - WHEN the `nextcloud` token set is applied
 - THEN the `--nldesign-*` token values MUST be the ones the instance's own theme computes
 - AND the shipped file MUST NOT be loaded for that set
 
 #### Scenario: The set follows core theming
+@e2e tests/e2e/spec-coverage/nextcloud-stock-set.spec.ts
 - GIVEN an admin who has set a primary colour in Nextcloud's own theming settings
 - WHEN the `nextcloud` token set is applied
 - THEN the resolved tokens MUST carry that colour, because it is the colour the instance wears

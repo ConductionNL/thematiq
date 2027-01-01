@@ -480,6 +480,8 @@ class GroupThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/multi-brand-token-sources/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-a-group-is-switched-to-another-brand
+	 * @spec openspec/specs/multi-brand-token-sources/spec.md#scenario-the-administrator-updates-a-source-with-a-changed-primary-colour
 	 */
 	public function testAGroupMappedToABrandSetSeesThatBrandAndOthersSeeTheDefault(): void {
 		$brands = ['custom-gemeente-voorbeeld-noord', 'custom-gemeente-voorbeeld-zuid'];
@@ -679,6 +681,7 @@ class GroupThemingServiceTest extends TestCase {
 	 * cached resolution: the very next resolve re-queries group membership.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-subadmin-picks-the-house-style-of-their-municipality
 	 */
 	public function testGenerationBumpInvalidatesCache(): void {
 		$config = $this->fakeConfig(initial: ['token_set' => 'nextcloud']);

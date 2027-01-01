@@ -76,6 +76,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 	 * Scenario: with no administrator value, the menu uses the set's pins and switches.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-sets-pins-apply-where-the-administrator-set-none
 	 */
 	public function testTheSetsValuesApplyWhereTheAdministratorSetNone(): void {
 		$settings = $this->settings(entry: ['menu' => ['pinned' => ['launchpad', 'files'], 'topBarTitles' => true]]);
@@ -91,6 +92,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 	 * Scenario: the administrator's value wins over the set's.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-administrator-wins-over-the-set
 	 */
 	public function testTheAdministratorsValueWinsOverTheSets(): void {
 		$settings = $this->settings(entry: ['menu' => ['pinned' => ['launchpad', 'files'], 'topBarTitles' => true]]);
@@ -106,6 +108,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 	 * Scenario: an unknown key or a value outside its rule is left out; the shipped value stands.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-wrong-entry-falls-back-to-the-shipped-value
 	 */
 	public function testAWrongEntryFallsBackToTheShippedValue(): void {
 		$settings = $this->settings(entry: ['menu' => ['columns' => 99, 'shape' => 'hexagon', 'nonsense' => true, 'tiles' => true]]);
@@ -122,6 +125,7 @@ final class AppMenuSetDefaultsTest extends TestCase {
 	 * Scenario: a set without a menu block, or another active set, changes nothing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-set-without-a-menu-block-changes-nothing
 	 */
 	public function testASetWithoutAMenuBlockKeepsTheShippedValues(): void {
 		$this->assertSame(expected: AppMenuSettings::DEFAULTS, actual: $this->settings(entry: [])->base());

@@ -6,6 +6,7 @@
  * opens where Nextcloud places it.
  *
  * @spec openspec/specs/apps-menu-opening/spec.md
+ * @spec openspec/specs/rijkshuisstijl-token-set/spec.md#scenario-the-menu-rules
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -59,7 +60,10 @@ describe('the apps menu shift', () => {
 			read('css/token-overrides/kvk.css'),
 			':root body:not(#body-login) #header a.thematiq-brand',
 		)
-		expect(brand).toMatch(/--cn-board-brand-width: 0px;/)
+		expect(brand).not.toMatch(/--cn-board-brand-width/)
 		expect(brand).toMatch(/padding-inline-end: 0 !important;/)
+		expect(read('css/token-overrides/kvk.css')).toMatch(
+			/--thematiq-brand-hugs-caption:\s*1;/,
+		)
 	})
 })

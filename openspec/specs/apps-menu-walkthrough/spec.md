@@ -27,6 +27,7 @@ Boards: TqMenuTour, TqMenuTourApps, TqMenuTourMore, TqMenuTourReorder,
 TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 
 #### Scenario: The tour walks every feature of the menu
+@e2e exclude covered by tests/vitest/menuWalkthrough.spec.js::walks every step with the card of the boards, and Done stores the version core as seen (vitest)
 - GIVEN a person who never saw the tour, on a page with the workplace apps menu and more apps than fit above the fold
 - WHEN they open the apps menu
 - THEN the tour MUST show the steps open, apps, more, reorder, pin, create and settings, in that order
@@ -35,6 +36,7 @@ TqMenuTourPin, TqMenuTourNew, TqMenuTourSettings.
 - AND the last step MUST offer Done
 
 #### Scenario: A step whose part is absent is skipped
+@e2e exclude covered by tests/vitest/menuWalkthrough.spec.js::leaves out an optional step whose part is not drawn, and counts only the steps shown (vitest), seen failing with the skip removed
 - GIVEN the administrator switched create actions off for everyone
 - WHEN a person who never saw the tour opens the apps menu
 - THEN the tour MUST NOT show the create step
@@ -62,6 +64,7 @@ the first-time setup wizard is open on the page.
 Board: TqMenuTour.
 
 #### Scenario: Opening the menu for the first time starts the tour
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::loads the tour only on the first open of the menu with a tour due, never on page load and ::starts the tour inside the menu's popover with the state, once per page (vitest)
 - GIVEN a person who never saw the tour
 - WHEN they open a page
 - THEN no tour MUST show and the tour's script MUST NOT be loaded
@@ -69,6 +72,7 @@ Board: TqMenuTour.
 - THEN the tour MUST start at the open step with the menu open
 
 #### Scenario: A person who finished the tour does not get it again
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN a person who finished the tour at the installed version
 - WHEN they open the apps menu
 - THEN no tour MUST start and the tour's script MUST NOT be loaded
@@ -77,6 +81,8 @@ Board: TqMenuTour.
 - GIVEN a person on the reorder step of the tour
 - WHEN they reload the page and open the apps menu
 - THEN the tour MUST resume at the reorder step
+
+@e2e exclude the tour is a script driven by initial state and the menu's open event, asserted on a mounted page; covered by tests/vitest/appMenuWalkthroughHooks.spec.js::loads the tour only on the first open of the menu with a tour due, never on page load and tests/vitest/appMenuWalkthroughHooks.spec.js::starts the tour inside the menu's popover with the state, once per page (Opening the menu for the first time starts the tour), tests/vitest/appMenuWalkthroughHooks.spec.js::does not start for a person who saw the tour, nor while the setup wizard is open (A person who finished the tour does not get it again: no start is made), and tests/vitest/menuWalkthrough.spec.js::resumes at the step left part-way together with tests/vitest/appMenuWalkthroughHooks.spec.js::is due again for progress left part-way, and opens the menu by itself for an immediate start (Leaving part-way resumes at the same step) (vitest).
 
 ### Requirement: The menu keeps working while the tour runs (REQ-TQWT-003)
 
@@ -89,12 +95,14 @@ MUST close the tour first and leave the menu open; a second Escape closes the me
 Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 
 #### Scenario: Reordering works on the reorder step
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the reorder step and focus on the app at place 2
 - WHEN Alt and Arrow up is pressed
 - THEN that app MUST be at place 1 and the tour MUST still show the reorder step
 - AND after a reload the app MUST still be at place 1
 
 #### Scenario: Pinning and unpinning work on the pin step
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the pin step and focus on an app that is not pinned
 - WHEN Alt+P is pressed
 - THEN the app MUST be pinned in the top bar
@@ -102,6 +110,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN the app MUST no longer be pinned
 
 #### Scenario: More apps unfolds on the more step and an app moves across the line
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the more step
 - WHEN More apps is pressed
 - THEN the folded apps MUST show and the toggle MUST read "Fewer apps"
@@ -109,6 +118,7 @@ Boards: TqMenuTourMore, TqMenuTourReorder, TqMenuTourPin.
 - THEN that app MUST show after the menu is folded again
 
 #### Scenario: Escape closes the tour, not the menu
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::Escape closes the tour first and leaves the menu open (vitest)
 - GIVEN the tour on the apps step
 - WHEN Escape is pressed
 - THEN the tour MUST close and the apps menu MUST stay open
@@ -131,6 +141,7 @@ answer 404 and store nothing.
 Board: TqMenuTourSettings.
 
 #### Scenario: Closing is remembered on the server
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN a person who closes the tour on its first step
 - WHEN they sign in again in a new browser context and open the apps menu
 - THEN no tour MUST start
@@ -184,6 +195,7 @@ whatever the seen version. With the classic menu style, the account menu entry M
 Boards: TqMenuTourReplay, TqMenuTourSettings, TqSetupAgain.
 
 #### Scenario: Replay from the account menu
+@e2e exclude covered by tests/vitest/appMenuWalkthroughHooks.spec.js::replays from step 1: opens the menu and starts in replay mode (vitest)
 - GIVEN a person who finished the tour
 - WHEN they choose "Replay walkthrough" under Help in the account menu
 - THEN the apps menu MUST open and the tour MUST start at the open step
@@ -205,6 +217,7 @@ card's text MUST meet WCAG AA contrast in every token set.
 Board: TqMenuTour.
 
 #### Scenario: A step change is announced
+@e2e tests/e2e/spec-coverage/apps-menu-walkthrough.spec.ts
 - GIVEN the tour on the open step
 - WHEN Next is pressed with the keyboard
 - THEN the live region MUST say "Step 2 of 7: Your apps in a row"

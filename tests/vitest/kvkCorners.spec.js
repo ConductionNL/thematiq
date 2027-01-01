@@ -24,6 +24,7 @@ const block = (selector) => {
 }
 
 describe('the KVK corners', () => {
+	// @spec openspec/specs/token-sets/spec.md#scenario-a-dialog-keeps-its-corners
 	it('squares Nextcloud cards and keeps dialogs at 8px', () => {
 		const root = block(':root')
 		expect(root).toMatch(/--nldesign-nc-border-radius-container: 0px;/)
@@ -44,6 +45,7 @@ describe('the KVK corners', () => {
 		)
 	})
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-the-case-page
 	it('squares the cards the library rounds with a fixed corner', () => {
 		const at = sheet.indexOf('.cn-look-board .cn-next-step-card--board,')
 		expect(at).toBeGreaterThan(-1)
@@ -93,8 +95,10 @@ describe('the KVK corners', () => {
 		expect(squaredBadges).toEqual([])
 		// The pill radius every badge reads is left alone.
 		expect(sheet).not.toMatch(/--border-radius-pill\s*:/)
-		// The control: a count the set does style is drawn round.
-		expect(sheet).toMatch(/\.cn-app-nav__count[^{]*\{[^}]*border-radius: 11px;/)
+		// The control: the set's navigation counts take the shared badge,
+		// round by default, and the set does not square it.
+		expect(sheet).toMatch(/--thematiq-nav-count-badge:\s*1;/)
+		expect(sheet).not.toMatch(/--thematiq-nav-count-radius/)
 	})
 
 	it('lays the files tab out as one toolbar row, chips below, square table', () => {
@@ -118,10 +122,12 @@ describe('the KVK corners', () => {
 		expect(root).toMatch(/--cn-detail-header-card-radius: 0px;/)
 	})
 
-	it('runs the content area flush and square', () => {
-		const page = block('body:not(#body-login)')
-		expect(page).toMatch(/--body-container-margin: 0px;/)
-		expect(page).toMatch(/--body-container-radius: 0px;/)
+	it('runs the content area flush and square through the full-bleed shell', () => {
+		const kvk = JSON.parse(read('token-sets.json')).find((s) => s.id === 'kvk')
+		expect(kvk.shell).toBe('full-bleed')
+		const shell = read('css/shell-full-bleed.css')
+		expect(shell).toMatch(/--body-container-margin: 0px;/)
+		expect(shell).toMatch(/--body-container-radius: 0px;/)
 	})
 
 	it('gives the board look 4px controls and square cards', () => {
@@ -132,9 +138,9 @@ describe('the KVK corners', () => {
 
 	it('squares KPI tiles; the widget cards are squared by the widget style', () => {
 		expect(block('body')).toMatch(/--cn-kpi-radius: 0px;/)
-		expect(sheet).toMatch(
-			/\.cn-widget-wrapper[\s\S]*?border-radius: var\(--cn-widget-radius, 0\) !important;/,
-		)
+		// The widget cards are square through the shared
+		// --thematiq-widget-card-square rule (widgetCardSquare.spec.js).
+		expect(sheet).toMatch(/--thematiq-widget-card-square:\s*1;/)
 	})
 
 	it('keeps the controls at the set token, 4px', () => {
@@ -155,6 +161,8 @@ describe('the other sets', () => {
 			.filter((file) => String(file).endsWith('.css'))
 			.map((file) => path.join(dir, String(file)))
 
+	// @spec openspec/specs/token-sets/spec.md#scenario-other-sets-keep-their-corners
+	// @spec openspec/specs/token-sets/spec.md#scenario-zuiddrecht-keeps-its-corners
 	it('keep their corners: no shared sheet names the corners KVK sets', () => {
 		const sheets = [
 			...shared('css/systems'),

@@ -151,7 +151,10 @@ class SetupWizardListenerTest extends TestCase {
 	}//end fire()
 
 	/**
-	 * An administrator's user page gets the state and the loader while setup is due.
+	 * An administrator's user page gets the state and the loader while setup is due. The wizard
+	 * itself, with its title and step count, is drawn by the loader and checked in the steps spec.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-administrator-meets-the-wizard-on-the-dashboard
 	 *
 	 * @return void
 	 */
@@ -163,7 +166,10 @@ class SetupWizardListenerTest extends TestCase {
 	}//end testAnAdminsUserPageGetsTheWizard()
 
 	/**
-	 * Nothing once setup is done or skipped.
+	 * Nothing once setup is done or skipped. Closing the done step leaves setup completed
+	 * (SetupActionsTest::testApplyWritesEveryPartThenCompletes stores it), so no wizard opens again.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-close-ends-setup
 	 *
 	 * @return void
 	 */

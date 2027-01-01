@@ -48,6 +48,7 @@ const LICENCES = [
 ]
 
 describe('the setup model', () => {
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-set-up-again-after-finishing
 	it('opens on the shipped defaults when nothing is set, and on the stored choices on Set up again', () => {
 		const fresh = initialChoices({
 			completed: false,
@@ -335,6 +336,50 @@ describe('the wizard', () => {
 		})
 	})
 
+	// @spec openspec/specs/first-time-setup/spec.md#scenario-the-step-offers-no-style-choice
+	it('offers one switch, Use the Thematiq apps menu, and no Workplace or Classic choice', async () => {
+		const vm = await wizard()
+		const words = []
+		const walk = (node) => {
+			if (Array.isArray(node)) {
+				node.forEach(walk)
+			} else if (typeof node === 'string') {
+				words.push(node)
+			} else if (node && typeof node === 'object') {
+				if (node.props) {
+					words.push(
+						...['label', 'aria-label', 'value', 'title']
+							.map((key) => node.props[key])
+							.filter((value) => typeof value === 'string'),
+					)
+				}
+				walk(node.children)
+			}
+		}
+		walk(vm.appsMenu())
+
+		expect(words).toContain('Use the Thematiq apps menu')
+		expect(
+			words.filter((word) => /\b(workplace|classic)\b/i.test(word)),
+		).toEqual([])
+		const radios = []
+		const find = (node) => {
+			if (Array.isArray(node)) {
+				node.forEach(find)
+			} else if (node && typeof node === 'object') {
+				if (
+					node.props
+					&& (node.props.type === 'radio' || node.type === 'select')
+				) {
+					radios.push(node.props.id)
+				}
+				find(node.children)
+			}
+		}
+		find(vm.appsMenu())
+		expect(radios.filter((id) => /style/i.test(String(id)))).toEqual([])
+	})
+
 	it('names the parts that were not applied and keeps Apply open', async () => {
 		const vm = await wizard()
 		answers['/index.php/apps/thematiq/api/setup/action/apply'] = {
@@ -582,6 +627,22 @@ describe('the wizard', () => {
 		).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-the-welcome-offers-three-ways-on
+	 */
+	it('offers Skip, Later and Start on the welcome step', async () => {
+		const vm = await framed()
+		vm.state.stepId = 'welcome'
+		const [skip] = vm.footer({
+			currentStep: { id: 'welcome' },
+			loading: false,
+		})
+		expect(skip.children).toBe('Skip, keep Nextcloud as it is')
+		const props = vm.render().props
+		expect(props.cancelLabel).toBe('Later')
+		expect(props.nextLabel).toBe('Start')
+	})
+
 	// @spec openspec/changes/archive/2026-11-28-first-time-setup/tasks.md#6-live-check
 	it('done with the menu on: Close beside the walkthrough as the primary button with a chevron', async () => {
 		const reload = vi.fn()
@@ -622,6 +683,9 @@ describe('the wizard', () => {
 		expect(node.children[0].props).toMatchObject({ width: 16, height: 16 })
 	})
 
+	/**
+	 * @spec openspec/specs/first-time-setup/spec.md#scenario-start-the-walkthrough
+	 */
 	it('hands over to the walkthrough: stores an immediate start and reloads', async () => {
 		const reload = vi.fn()
 		vi.stubGlobal('location', { reload })

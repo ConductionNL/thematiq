@@ -18,7 +18,8 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 const norm = (text) => text.replace(/\s+/g, ' ').trim()
 const FOLDOUT =
 	":is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings']"
-const LABEL = `${FOLDOUT} > div > .button-vue .button-vue__text`
+const BUTTON = `${FOLDOUT} > div > .button-vue`
+const LABEL = `${BUTTON} .button-vue__text`
 
 /** Declarations per selector inside the flag's container query. */
 function shared(css) {
@@ -44,6 +45,7 @@ describe('the settings foldout entry is shared', () => {
 	it('component-scopes.css draws the foldout and its label', () => {
 		expect(shared(read('css/component-scopes.css'))).toEqual({
 			[FOLDOUT]: { margin: '0 !important', padding: '0 !important' },
+			[BUTTON]: { padding: '0 10px !important' },
 			[LABEL]: {
 				margin: '0',
 				padding: '0',
@@ -65,7 +67,7 @@ describe('the settings foldout entry is shared', () => {
 			expect(css).toMatch(/--thematiq-nav-settings-entry:\s*1;/)
 			postcss.parse(css).walkRules((rule) => {
 				const sel = norm(rule.selector)
-				if (sel === FOLDOUT || sel === LABEL) {
+				if (sel === FOLDOUT || sel === BUTTON || sel === LABEL) {
 					throw new Error(`${set} still sets ${sel}`)
 				}
 			})

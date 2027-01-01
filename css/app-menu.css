@@ -1226,3 +1226,44 @@ body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint {
 		background: var(--thematiq-app-menu-section-line-ink, var(--color-border));
 	}
 }
+
+/* `--thematiq-app-menu-entry-fixed: 1` (31 Dec 2026, from frankendesk and
+ * kvk): an entry's icon box centres its icon and never shrinks, the name is
+ * 15px medium and the description 12px, both on a 1.25 line, the description
+ * as wide as its column. The box's size and every colour stay with the set.
+ * `:root` keeps the strength the sets' own rules had. */
+@container style(--thematiq-app-menu-entry-fixed: 1) {
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.app-item__circle {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.app-item__label {
+		font-size: 15px;
+		font-weight: 500;
+		line-height: 1.25;
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.thematiq-app-menu__description {
+		max-width: 100%;
+		font-size: 12px;
+		line-height: 1.25;
+	}
+}

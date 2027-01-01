@@ -28,6 +28,9 @@
  * @spec openspec/specs/token-editor-ui/spec.md#requirement-per-token-reset
  * @spec openspec/specs/token-editor-ui/spec.md#requirement-editable-token-input
  * @spec openspec/specs/token-editor-ui/spec.md#requirement-live-preview
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-edits-become-a-new-named-theme
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-changing-the-nextcloud-theme-saves-overrides
+ * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-name-already-in-use-is-refused
  * @spec openspec/specs/token-set-apply-dialog/spec.md#requirement-resolved-value-comparison
  * @spec openspec/specs/theming-sync/spec.md#requirement-theming-sync-dialog-frontend
  */
@@ -472,6 +475,8 @@ describe('admin.js token editor', () => {
 			)
 		})
 
+		// @spec openspec/specs/component-tokens/spec.md#scenario-locked-controls-say-why
+		// @spec openspec/specs/component-tokens/spec.md#scenario-only-the-tokens-the-primary-owns-are-locked
 		it('locks only the primary-owned component rows; radius, weight, duration and the brand stay editable', async () => {
 			const RADIUS = '--nldesign-component-button-border-radius'
 			const WEIGHT = '--nldesign-component-button-font-weight'
@@ -526,6 +531,7 @@ describe('admin.js token editor', () => {
 			).toBe(false)
 		})
 
+		// @spec openspec/specs/component-tokens/spec.md#scenario-switching-it-off-restores-the-stored-values
 		it('unlocks them in place when the setting is switched off', async () => {
 			answer('POST', '/settings/primary-drives-components', 200, {
 				status: 'ok',
@@ -622,6 +628,7 @@ describe('admin.js token editor', () => {
 			expect(info.picker.value).toBe('#112233')
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-admin-resets-a-customized-token
 		it('resets a row to its saved value and keeps that value on the preview', async () => {
 			await mount({ overrides: { [BUTTON]: '#aa0000' } })
 			const button = row(BUTTON)
@@ -798,6 +805,7 @@ describe('admin.js token editor', () => {
 			expect(toasts()).toContain('Token overrides saved.')
 		})
 
+		// @spec openspec/specs/token-editor-ui/spec.md#scenario-an-administrator-overrides-the-heading-weight
 		it('stops saving a value whose field was cleared', async () => {
 			answer('POST', '/settings/overrides', 200, { status: 'ok' })
 			await mount({
@@ -1259,6 +1267,7 @@ describe('admin.js token editor', () => {
 				)
 			})
 
+			// @spec openspec/specs/custom-token-sets/spec.md#scenario-a-new-theme-with-another-top-bar-does-not-reload-over-other-unsaved-work
 			it('does not reload over other unsaved work, and says to reload', async () => {
 				await saveAsOpenWoo(
 					[],
@@ -1274,6 +1283,8 @@ describe('admin.js token editor', () => {
 				)
 			})
 
+			// @spec openspec/specs/custom-token-sets/spec.md#scenario-a-new-theme-with-another-top-bar-reloads-once-it-is-saved
+			// @spec openspec/specs/custom-token-sets/spec.md#scenario-values-that-fit-no-token-set-stay-as-overrides
 			it('saves the values the theme cannot hold before it reloads, and says so after', async () => {
 				answer('POST', '/settings/overrides', 200, { status: 'ok' })
 				await saveAsOpenWoo([FONT])

@@ -32,6 +32,7 @@ class HideSloganSettingTest extends TestCase {
 	 * Proves scenario "Route registration".
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-route-registration
 	 */
 	public function testTheSloganRouteIsAPostToTheSettingsController(): void {
 		$routes = (require __DIR__.'/../../../appinfo/routes.php')['routes'];
@@ -48,6 +49,7 @@ class HideSloganSettingTest extends TestCase {
 	 * Proves scenario "Non-admin access denied".
 	 *
 	 * @return void
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-non-admin-access-denied
 	 */
 	public function testTheSloganEndpointIsAdminOnly(): void {
 		$method = new \ReflectionMethod(SettingsController::class, 'setSloganSetting');

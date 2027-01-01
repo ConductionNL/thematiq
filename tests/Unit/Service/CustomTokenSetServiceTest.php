@@ -148,6 +148,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * Storing writes the canonical CSS file and persists a manifest entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-uploaded-set-participates-in-theming-sync
 	 */
 	public function testStoreWritesFileAndManifest(): void {
 		$result = $this->service->store(
@@ -184,6 +185,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-shipped-set-ids-can-never-be-shadowed
 	 */
 	public function testAShippedNameIsStoredUnderTheCustomPrefix(): void {
 		$result = $this->service->store(
@@ -212,6 +214,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-token-sets/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-a-smuggled-second-declaration-never-reaches-the-served-file
 	 */
 	public function testASmuggledSecondDeclarationNeverReachesTheServedFile(): void {
 		$css = ':root { --nldesign-color-primary: red; background: url(https://evil.example/x.png); }';
@@ -238,6 +241,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * manifest and returned by list().
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-declared-package-version-is-recorded-and-listed
 	 */
 	public function testStorePersistsDeclaredVersion(): void {
 		$this->service->store(
@@ -262,6 +266,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * Absent a declared version, the manifest entry never fabricates one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-version-less-package-stores-no-fabricated-version
 	 */
 	public function testStoreWithoutVersionOmitsVersionKey(): void {
 		$this->service->store(
@@ -448,6 +453,7 @@ class CustomTokenSetServiceTest extends TestCase {
 	 * Deleting the active set resets the active token_set to nextcloud.
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-deleting-the-active-set-falls-back-to-nextcloud
 	 */
 	public function testDeleteActiveSetFallsBackToNextcloud(): void {
 		$this->service->store(
@@ -572,4 +578,61 @@ class CustomTokenSetServiceTest extends TestCase {
 		$this->assertNull(actual: $this->service->getRawContent(id: 'rijkshuisstijl'));
 		$this->assertNull(actual: $this->service->getRawContent(id: '../css/tokens/rijkshuisstijl'));
 	}//end testGetRawContentRefusesANonCustomId()
+
+	/**
+	 * Deleting an inactive set removes its file, manifest entry and listing, and no other set.
+	 *
+	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-deletes-an-inactive-custom-set
+	 */
+	public function testDeletingAnInactiveSetRemovesOnlyThatSetFromDiskManifestAndList(): void {
+		foreach (['Gemeente Voorbeeld', 'Midden Delfland'] as $name) {
+			$this->service->store(
+				set: new NewCustomTokenSet(
+					fields: [
+						'displayName' => $name,
+						'description' => '',
+						'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+					]
+				)
+			);
+		}
+
+		$this->assertTrue(condition: $this->service->delete(id: 'custom-gemeente-voorbeeld'));
+
+		$this->assertFileDoesNotExist(filename: $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css');
+		$this->assertFileExists(filename: $this->appDir . '/css/tokens/custom-midden-delfland.css');
+		$this->assertSame(
+			expected: ['custom-midden-delfland'],
+			actual: array_keys(array: $this->service->getManifest())
+		);
+		$this->assertSame(
+			expected: ['custom-midden-delfland'],
+			actual: array_column(array: $this->service->list(), column_key: 'id')
+		);
+	}//end testDeletingAnInactiveSetRemovesOnlyThatSetFromDiskManifestAndList()
+
+	/**
+	 * A stored set is served under its own file name, byte for byte as stored.
+	 *
+	 * @return void
+	 * @spec openspec/specs/custom-token-sets/spec.md#scenario-admin-downloads-an-uploaded-set
+	 */
+	public function testAStoredSetIsServedByteIdenticalUnderItsOwnFileName(): void {
+		$this->service->store(
+			set: new NewCustomTokenSet(
+				fields: [
+					'displayName' => 'Gemeente Voorbeeld',
+					'description' => '',
+					'declarations' => ['--nldesign-color-primary' => '#007bc7'],
+				]
+			)
+		);
+
+		$path = $this->appDir . '/css/tokens/custom-gemeente-voorbeeld.css';
+		$this->assertFileExists(filename: $path);
+		$served = $this->service->getRawContent(id: 'custom-gemeente-voorbeeld');
+		$this->assertSame(expected: file_get_contents(filename: $path), actual: $served);
+		$this->assertStringContainsString(needle: '--nldesign-color-primary', haystack: (string)$served);
+	}//end testAStoredSetIsServedByteIdenticalUnderItsOwnFileName()
 }//end class

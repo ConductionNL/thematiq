@@ -30,6 +30,7 @@ describe('computeThemingPlan without input', () => {
 		expect(plan({ theming: {} }, null)).toEqual(NONE)
 	})
 
+	// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-dialog-not-shown-for-token-set-without-theming-metadata
 	it('offers nothing for a design-system set that declares no theming', () => {
 		expect(
 			plan({ design_system: 'nldesign' }, { primary_color: '#000' }),
@@ -97,6 +98,7 @@ describe('computeThemingPlan for a stock-based set', () => {
 		expect(result.diffs.map((d) => d.proposed)).toEqual(['#00679e', '#00679e'])
 	})
 
+	// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-nothing-to-reset
 	it('offers nothing when core is already stock', () => {
 		expect(plan({ design_system: 'none' }, { has_custom_logo: false })).toEqual(
 			NONE,
@@ -174,6 +176,7 @@ describe('computeThemingPlan for a set with theming', () => {
 		expect(result.payload).toEqual({ background_color: '#112233' })
 	})
 
+	// @spec openspec/specs/platform-properties/spec.md#scenario-the-sync-dialog-names-the-favicon
 	it('offers every image slot the set fills and core does not already hold', () => {
 		const result = plan(
 			{
@@ -255,6 +258,7 @@ describe('computeThemingPlan for a set with theming', () => {
 		).toBe('(custom)')
 	})
 
+	// @spec openspec/specs/theming-sync-dialog/spec.md#scenario-a-set-whose-logo-is-not-the-one-in-place
 	it('offers the logo when the one in place is not the file the set ships', () => {
 		const result = plan(
 			{ theming: { logo: 'img/logos/custom-openwoo.svg' } },

@@ -156,6 +156,8 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	/**
 	 * Scenario: a person saves their own keys, may pin a new external app in the same save, and
 	 * may not save a configuration key.
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-may-not-change-the-theming
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-an-http-address-is-refused
 	 *
 	 * @return void
 	 */
@@ -184,6 +186,37 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	}//end testAPersonSavesOnlyTheirOwnKeys()
 
 	/**
+	 * Scenario: an administrator or a person saves an external app whose address is not one.
+	 *
+	 * The answer is 400 naming `externalApps`, and nothing is stored for the person or for everyone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/external-apps-in-the-app-menu/spec.md#scenario-an-address-that-is-not-one
+	 */
+	public function testAnExternalAppWithAScriptAddressIsRefusedAndNothingIsStored(): void {
+		$app = [
+			'id' => 'intra',
+			'title' => 'Intranet',
+			'payoff' => '',
+			'url' => 'javascript:alert(1)',
+			'icon' => ['library' => 'news'],
+			'visible' => true,
+			'order' => 0,
+		];
+
+		$byAdmin = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['externalApps' => [$app]]);
+		$this->assertSame(expected: 400, actual: $byAdmin->getStatus());
+		$this->assertSame(expected: 'externalApps', actual: $byAdmin->getData()['field']);
+		$this->assertSame(expected: [], actual: $this->app);
+
+		$byPerson = $this->controller(uid: 'anna')->save(settings: ['externalApps' => [$app]]);
+		$this->assertSame(expected: 400, actual: $byPerson->getStatus());
+		$this->assertSame(expected: 'externalApps', actual: $byPerson->getData()['field']);
+		$this->assertSame(expected: [], actual: $this->user);
+	}//end testAnExternalAppWithAScriptAddressIsRefusedAndNothingIsStored()
+
+	/**
 	 * A person saves the contacts menu switch as their own key.
 	 *
 	 * @return void
@@ -203,6 +236,8 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	 *
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-is-a-theming-choice-of-the-administrator-req-tqmt-001
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-may-not-set-titles-in-the-top-bar
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-a-person-may-not-switch-titles-off-for-themselves
 	 *
 	 * @return void
 	 */
@@ -225,6 +260,9 @@ final class AppMenuSettingsControllerTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-setting-stored-as-enabled
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-setting-stored-as-disabled
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-setting-persists-across-restarts
 	 */
 	public function testTheAdministratorStoresTheTopBarTitlesSwitchOnAndOff(): void {
 		$on = $this->controller(uid: 'root', admin: true)->saveDefaults(settings: ['topBarTitles' => true]);

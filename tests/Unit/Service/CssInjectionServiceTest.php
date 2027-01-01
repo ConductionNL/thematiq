@@ -330,7 +330,12 @@ class CssInjectionServiceTest extends TestCase {
 	 * The standard nldesign order: design-system stylesheets (declared
 	 * order), token set, icon/error contrast, custom-overrides — layers 1-8.
 	 *
+	 * @spec openspec/specs/nextcloud-variable-mapping/spec.md#scenario-css-files-load-in-correct-order
+	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-standard-css-load-order-for-nldesign-design-system
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-token-set-css-loaded-after-design-system-stylesheets
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-order-on-a-workspace-page
 	 */
 	public function testStandardNldesignOrder(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);
@@ -397,6 +402,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * renders byte-identically to stock.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-stock-nextcloud-design-system-loads-no-stylesheets
 	 */
 	public function testNoneDesignSystemLoadsOnlyTheComponentLayer(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'nextcloud']);
@@ -454,6 +460,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/css-architecture/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-order-on-a-workspace-page-internal-scopes-sit-after-the-component-scopes
 	 */
 	public function testASetWithAnInternalTokenCarriesTheInternalScopesAfterTheComponentScopes(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'custom-openwoo']);
@@ -482,8 +489,12 @@ class CssInjectionServiceTest extends TestCase {
 	 * design-system and token layer.
 	 *
 	 * @spec openspec/specs/runtime-file-storage/spec.md
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-file-exists-with-custom-tokens
+	 * @spec openspec/specs/custom-css-overrides/spec.md#scenario-custom-override-wins-over-nl-design-token-set
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-custom-overrides-still-come-last
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-custom-overrides-always-loaded-last
 	 */
 	public function testCustomOverridesAlwaysLoadedLast(): void {
 		$this->configureAppValues();
@@ -523,6 +534,9 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md#scenario-css-loading-order-relative-to-other-conditionals
 	 *
 	 * @return void
+	 * @spec openspec/specs/platform-properties/spec.md#scenario-the-slogan-is-hidden
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-feature-enabled-loads-css
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-css-loading-position-in-cascade
 	 */
 	public function testConditionalStylesheetsLoadedWhenEnabled(): void {
 		$this->configureAppValues(overrides: ['hide_slogan' => '1', 'show_menu_labels' => '1']);
@@ -599,6 +613,10 @@ class CssInjectionServiceTest extends TestCase {
 	 * The conditional stylesheets are absent when their flags are disabled.
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-off-by-default-leaves-stored-component-colours-alone
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-on-does-not-destroy-what-it-overrules
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-feature-disabled-skips-css
+	 * @spec openspec/specs/hide-slogan/spec.md#scenario-slogan-visible-when-feature-disabled
 	 */
 	public function testConditionalStylesheetsAbsentWhenDisabled(): void {
 		$this->configureAppValues();
@@ -722,6 +740,8 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/component-tokens/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-switching-it-on-makes-the-primary-win
+	 * @spec openspec/specs/component-tokens/spec.md#scenario-on-overrules-a-stored-per-component-value
 	 */
 	public function testPrimaryLockEmittedLastWhenTheSettingIsOn(): void {
 		$this->configureAppValues(overrides: ['primary_drives_components' => '1']);
@@ -871,10 +891,54 @@ class CssInjectionServiceTest extends TestCase {
 	}//end testMarianneEmittedWhenLasuiteAndGateEnabled()
 
 	/**
+	 * On the login page the theme scopes follow the last stylesheet of the
+	 * lasuite design system and come before the component scopes.
+	 *
+	 * @spec openspec/specs/css-architecture/spec.md
+	 *
+	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-order-on-the-login-page
+	 */
+	public function testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage(): void {
+		$this->configureAppValues(overrides: ['token_set' => 'lasuite', 'marianne_enabled' => '0']);
+		$this->designSystemService->method('getTokenSetMeta')->with('lasuite')
+			->willReturn(['design_system' => 'lasuite']);
+		$this->designSystemService->method('getDesignSystem')->with('lasuite')->willReturn(
+			[
+				'id' => 'lasuite',
+				'name' => 'La Suite numérique',
+				'description' => '',
+				'stylesheets' => [
+					'systems/lasuite/fonts',
+					'systems/lasuite/defaults',
+					'systems/lasuite/brand-override',
+					'systems/lasuite/bridge',
+					'systems/lasuite/element-overrides',
+				],
+			]
+		);
+
+		$styleLog = [];
+		$fontLog = [];
+		$service = $this->buildService(styleLog: $styleLog, fontLog: $fontLog);
+		$service->inject('login');
+
+		$lastSystem = array_search(needle: 'systems/lasuite/element-overrides', haystack: $styleLog, strict: true);
+		$themeScopes = array_search(needle: 'theme-scopes', haystack: $styleLog, strict: true);
+		$componentScopes = array_search(needle: 'component-scopes', haystack: $styleLog, strict: true);
+		$this->assertNotFalse(condition: $lastSystem);
+		$this->assertNotFalse(condition: $themeScopes);
+		$this->assertNotFalse(condition: $componentScopes);
+		$this->assertGreaterThan(minimum: $lastSystem, actual: $themeScopes);
+		$this->assertGreaterThan(minimum: $themeScopes, actual: $componentScopes);
+	}//end testThemeScopesFollowTheLastLasuiteStylesheetOnTheLoginPage()
+
+	/**
 	 * `systems/lasuite/marianne` is NOT emitted when the gate is off (the
 	 * default), even for the `lasuite` design system.
 	 *
 	 * @spec openspec/specs/marianne-font/spec.md
+	 * @spec openspec/specs/lasuite-stack/spec.md#scenario-inter-served-by-default-marianne-gated
 	 *
 	 * @return void
 	 */
@@ -931,6 +995,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * Absent `themed_contexts` themes every context (byte-identical default).
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-default-themes-every-context
 	 */
 	public function testAbsentThemedContextsThemesEveryContext(): void {
 		$this->configureAppValues(overrides: ['themed_contexts' => '[]']);
@@ -959,6 +1024,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * nothing, `user` remains fully themed.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-a-context-can-be-deliberately-unthemed
 	 */
 	public function testConfiguredListExcludesUnlistedContexts(): void {
 		$this->configureAppValues(overrides: ['themed_contexts' => '["user"]']);
@@ -989,6 +1055,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * Unparseable JSON in `themed_contexts` fails open to themed, without raising.
 	 *
 	 * @return void
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-invalid-configuration-fails-open-to-themed
 	 */
 	public function testInvalidJsonThemedContextsFailsOpen(): void {
 		$this->configureAppValues(overrides: ['themed_contexts' => 'not-json{']);
@@ -1068,6 +1135,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-freeform-css-wins-over-the-token-editor
 	 */
 	public function testCustomCssEmittedLastWhenEnabledAndPresent(): void {
 		$this->configureAppValues();
@@ -1097,6 +1165,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-freeform-css-does-not-affect-the-preview-banner
 	 */
 	public function testCustomCssIsLinkedBeforeThePreviewBannerAssets(): void {
 		$this->configureAppValues();
@@ -1128,6 +1197,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/custom-css-freeform/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/custom-css-freeform/spec.md#scenario-feature-disabled-by-default-on-fresh-install
 	 */
 	public function testCustomCssNotEmittedWhenDisabled(): void {
 		$this->configureAppValues();
@@ -1534,6 +1604,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/frankendesk-token-set/spec.md
+	 * @spec openspec/specs/dark-mode/spec.md#scenario-a-user-in-dark-mode-sees-the-epe-logo-in-light-ink
 	 */
 	public function testADarkLogoLayerFollowsTheDarkVariant(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'frankendesk']);
@@ -1597,6 +1668,13 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/app-token-set-selection/spec.md
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-menu-la-frankendesk-apps-menu-follows-the-appmenu-board
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-brand-bar
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-widget-titles
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-tables
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-title-widget
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-launchpad-layout
+	 * @spec openspec/specs/frankendesk-token-set/spec.md#scenario-other-sets-keep-their-bar-top-bar-ends-as-board-header-draws-it
 	 */
 	public function testASetWithoutElementOverridesLoadsNothingExtra(): void {
 		// Amsterdam ships no css/token-overrides/ file (Rijkshuisstijl does since it carries the lint).
@@ -1866,8 +1944,10 @@ class CssInjectionServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-the-light-layout-is-one-conditional-stylesheet
 	 * @spec openspec/specs/brand-stripe/spec.md#requirement-the-stripe-is-one-conditional-stylesheet
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-loads-nothing
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-the-default-layout-loads-nothing
 	 */
 	public function testLayoutStylesheetsAreAbsentByDefault(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);
@@ -1911,6 +1991,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-the-workplace-menu-does-not-load-it
 	 */
 	public function testMenuLabelsLoadOnlyWithoutTheWorkplaceMenu(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true']);
@@ -1929,6 +2010,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/menu-labels/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/menu-labels/spec.md#scenario-feature-enabled-loads-css
 	 */
 	public function testMenuLabelsLoadFromTopBarTitlesWithTheClassicHeader(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true']);
@@ -1999,6 +2081,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @spec openspec/specs/apps-menu-settings/spec.md#requirement-show-titles-in-the-top-bar-is-a-theming-choice-of-the-administrator-req-tqmt-005
 	 *
 	 * @return void
+	 * @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-classic-menu-keeps-its-text-labels
 	 */
 	public function testMenuLabelsLoadWithTheClassicMenuStyleUnderTheWorkplaceHeader(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht', 'menu.topBarTitles' => 'true', 'menu.style' => '"classic"']);
@@ -2202,6 +2285,7 @@ class CssInjectionServiceTest extends TestCase {
 				'workplaceBarLogo' => 'emblem',
 				'pageWatermark' => false,
 				'navigationEntryStyle' => 'default',
+				'navigationSettingsIcon' => 'default',
 				'surfaceCorners' => 'default',
 			],
 			actual: $manifest['layout']
@@ -2260,8 +2344,10 @@ class CssInjectionServiceTest extends TestCase {
 	 * that carries none gets none of them (the control).
 	 *
 	 * @spec openspec/specs/workplace-layout/spec.md#requirement-each-newer-option-is-one-conditional-stylesheet
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-carrying-every-newer-default-loads-each-stylesheet-and-the-inline-width
 	 *
 	 * @return void
+	 * @spec openspec/specs/workplace-layout/spec.md#scenario-a-set-carrying-every-newer-default-loads-each-stylesheet-and-the-inline-width
 	 */
 	public function testTheNewerLayoutDefaultsEmitTheirStylesheetsAndTheInlineWidth(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'zuiddrecht']);
@@ -2469,6 +2555,7 @@ class CssInjectionServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/css-architecture/spec.md#requirement-the-theme-adds-no-script-to-an-ordinary-page
+	 * @spec openspec/specs/css-architecture/spec.md#scenario-an-ordinary-page-under-a-theme
 	 */
 	public function testAnOrdinaryPageGetsStylesheetsAndHeadersOnly(): void {
 		$this->configureAppValues(overrides: ['token_set' => 'rijkshuisstijl']);

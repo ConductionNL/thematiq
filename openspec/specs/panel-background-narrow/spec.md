@@ -11,6 +11,7 @@ The nldesign solid-ground rule SHALL NOT paint an element with a `cn-` class thr
 catch-all.
 
 #### Scenario: dossiq's queue
+@e2e exclude a stylesheet rule, no page of its own; covered by tests/vitest/panelBackgroundSkipsLibrary.spec.js::skips nextcloud-vue elements (vitest), which asserts the solid-ground panel catch-all leaves nextcloud-vue elements out
 
 - **GIVEN** an index page with a side panel in a nextcloud-vue app under an nldesign set
 - **THEN** the page shows the workspace ground around its cards, not the card colour

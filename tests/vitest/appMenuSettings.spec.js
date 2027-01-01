@@ -142,6 +142,7 @@ describe('the apps menu drawn from the settings', () => {
 		expect(grid.hasAttribute('data-thematiq-tiles')).toBe(false)
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-the-page-root-carries-the-shape
 	it('puts round on the page root when the shape is not an allowed one', async () => {
 		const grid = openMenu()
 		installState(
@@ -324,6 +325,7 @@ describe('the apps menu drawn from the settings', () => {
 		expect(footer.querySelector('a').textContent).toBe('Apps beheren')
 	})
 
+	// @spec openspec/specs/apps-menu-settings/spec.md#scenario-keycloak-with-the-line-shield
 	it('marks the first section as work apps, and draws filled or line icons for external apps', async () => {
 		const grid = openMenu()
 		installState(

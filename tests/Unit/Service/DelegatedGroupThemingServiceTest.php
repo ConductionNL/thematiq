@@ -303,6 +303,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * @spec openspec/specs/per-group-theming/spec.md
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-delegates-a-group
 	 */
 	public function testDelegatingARowKeepsItsSetForMembersUntilAChoice(): void {
 		$this->app['group_token_sets'] = (string)json_encode([['group' => 'gemeente-a', 'tokenSet' => 'rijkshuisstijl']]);
@@ -361,6 +362,8 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * The subadmin of a delegated group sets an allowed set: mapping updated, generation bumped, audited.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-subadmin-picks-the-house-style-of-their-municipality
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-the-brand-owner-sees-who-changed-a-groups-look
 	 */
 	public function testSubadminOfTheGroupChoosesAnAllowedSet(): void {
 		$generation = (int)($this->app['group_token_sets_generation'] ?? 0);
@@ -428,6 +431,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * Another group, a set outside the list, and a locked group are refused; nothing changes.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-set-outside-the-allowed-list-is-refused
 	 */
 	public function testRefusedChoicesChangeNothing(): void {
 		$this->subAdmins[] = 'anna:concern';
@@ -454,6 +458,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * Locking a group back keeps its current set and removes it from the subadmin's list.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-an-administrator-locks-a-group-again
 	 */
 	public function testLockingBackKeepsTheSetAndHidesTheGroup(): void {
 		$this->service()->setDelegatedTokenSet(uid: 'anna', choice: new DelegatedChoice(group: 'gemeente-a', tokenSet: 'gemeente-a-huisstijl'));
@@ -523,6 +528,9 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * The subadmin endpoints: a choice for the own group, 403 for another group or a plain user.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-the-endpoints-need-the-grant
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-subadmin-cannot-change-another-group
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-a-set-outside-the-allowed-list-is-refused
 	 */
 	public function testSubadminEndpoints(): void {
 		// The endpoints need the delegated setting, not just a session.
@@ -564,6 +572,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * group, and tells Administration privileges its name.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-undelegated-groups-stay-locked
 	 */
 	public function testGroupHouseStyleBlockOnlyForSubadminsOfDelegatedGroups(): void {
 		$block = new GroupHouseStyle(delegation: $this->service(), userSession: $this->session(), l10n: $this->l10n());
@@ -632,6 +641,7 @@ class DelegatedGroupThemingServiceTest extends TestCase {
 	 * The list holds only the subadmin's delegated groups, in mapping order, each with the fields the page reads.
 	 *
 	 * @return void
+	 * @spec openspec/specs/per-group-theming/spec.md#scenario-undelegated-groups-stay-locked
 	 */
 	public function testTheListHoldsOnlyTheSubadminsDelegatedGroups(): void {
 		$this->subAdmins[] = 'anna:gemeente-b';

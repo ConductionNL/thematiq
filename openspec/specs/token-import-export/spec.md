@@ -24,6 +24,7 @@ The download MUST carry the request token: the endpoint is CSRF-protected, so a 
 refused and the browser reports the download as failed.
 
 #### Scenario: Download says what it does first
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'Download names the theme and downloads nothing until it is confirmed' (vitest, real DOM events on js/admin.js)
 
 - GIVEN the admin is on the theming settings with the token editor loaded
 - WHEN the admin clicks Download
@@ -33,6 +34,7 @@ refused and the browser reports the download as failed.
 - AND Cancel MUST close the dialog without downloading
 
 #### Scenario: Admin downloads overrides
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'confirming Download fetches the saved overrides as custom-overrides.css' (vitest: the saved file is requested with the request token and offered as custom-overrides.css)
 
 - GIVEN `custom-overrides.css` contains `--color-primary: #c00000` and `--color-error: #b30000`
 - WHEN the admin clicks Download
@@ -81,6 +83,7 @@ Before the file picker opens, the panel MUST say in a dialog that the file repla
 saved for the theme.
 
 #### Scenario: Upload says what it does first
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'Upload says what it replaces and opens the file picker only after the admin confirms' (vitest, real DOM events on js/admin.js)
 
 - GIVEN the admin is on the theming settings with the token editor loaded
 - WHEN the admin clicks Upload
@@ -91,6 +94,7 @@ saved for the theme.
 - AND Cancel MUST close the dialog without opening the file picker
 
 #### Scenario: Admin uploads a valid overrides file
+@e2e exclude covered by tests/vitest/admin-overrides-download-upload.spec.js 'an uploaded file is posted to the import endpoint and its result is counted' and 'after an upload the editor reloads and shows the imported values' (vitest; the preview follows the editor rows, which are asserted)
 
 - GIVEN a CSS file contains `--color-primary: #aa0000` and `--color-error: #990000`
 - WHEN the admin uploads the file
@@ -120,6 +124,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 @e2e exclude All import-validation scenarios require a file upload and assertions on the server's parse response: backend validation logic with no DOM surface, and a run would change the shared environment's custom-overrides.css.
 
 #### Scenario: File contains unknown tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAnUnknownTokenIsRejectedAndTheKnownOneWritten (phpunit, the real parser)
 - GIVEN an uploaded CSS file contains `--color-primary: #aa0000` (known) and `--my-custom-var: red` (unknown)
 - WHEN the file is imported
 - THEN `--color-primary` MUST be written to `custom-overrides.css`
@@ -127,6 +132,7 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND the response MUST report: "2 tokens found: 1 imported, 1 skipped"
 
 #### Scenario: File contains only unknown tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAFileOfOnlyUnknownTokensWritesNothingAndIsNotAnError (phpunit, the real parser)
 - GIVEN an uploaded CSS file contains only variables not in the editable token registry
 - WHEN the file is imported
 - THEN `custom-overrides.css` MUST be written as empty (header + empty `:root {}`)
@@ -134,18 +140,21 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND no error MUST be thrown (it is valid to import a file that contributes no tokens)
 
 #### Scenario: File contains excluded tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesImportExcludedTokenTest.php::testAnExcludedIconTokenIsSkippedAndCounted (phpunit, the real parser: `--icon-download-dark` is not written and counts as skipped, the known colour beside it is written)
 - GIVEN an uploaded CSS file contains `--icon-download-dark: url(x.svg)` (excluded, class `icon`)
 - WHEN the file is imported
 - THEN `--icon-download-dark` MUST be silently rejected
 - AND it MUST be counted in the "skipped" total
 
 #### Scenario: File contains a formerly excluded token
+@e2e exclude covered by tests/Unit/Controller/OverridesImportExcludedTokenTest.php::testAFormerlyExcludedTokenIsWrittenAndCounted (phpunit, the real parser: `--color-main-background` is written and counts as imported)
 - GIVEN an uploaded CSS file contains `--color-main-background: #fdfcf8`
 - WHEN the file is imported
 - THEN `--color-main-background` MUST be written to `custom-overrides.css`
 - AND it MUST be counted in the "imported" total
 
 #### Scenario: File is not valid CSS
+@e2e exclude covered by tests/Unit/Controller/OverridesImportUnknownTokensTest.php::testAFileThatIsNotCssIsRefusedAndNothingIsWritten (phpunit: a JSON file is refused 415 by the upload check, a stylesheet without custom properties 400, nothing written either way); also covered in part by tests/Unit/Controller/OverridesControllerValidationTest.php::testAFileThatIsNotCssIsRefusedAndTheSavedOverridesStay (phpunit): plain text with no custom property is a 400, JSON and an empty file are refused earlier as a 415, and the saved overrides stay as they were. Not asserted: the exact error wording
 - GIVEN the admin uploads a file that is not parseable CSS (e.g. a JSON file or empty file)
 - WHEN the import endpoint receives the file
 - THEN the server MUST return HTTP 400
@@ -164,6 +173,7 @@ After a successful import, the UI MUST show a summary of the import result befor
 @e2e exclude Requires performing a file upload that mutates shared-env custom-overrides.css — not safe to run in shared test environment.
 
 #### Scenario: Import summary is shown
+@e2e exclude covered in part by tests/vitest/admin-overrides-download-upload.spec.js 'an uploaded file is posted to the import endpoint and its result is counted' and 'after an upload the editor reloads and shows the imported values' (vitest, real DOM events on js/admin.js): the summary sentence is shown with the counts, and the editor rows show the imported values without a page reload. Not asserted: that the message can be dismissed
 - GIVEN a file with 15 tokens was uploaded, of which 12 were known and 3 were unknown
 - WHEN the import completes
 - THEN the UI MUST show a message: "12 tokens imported, 3 tokens skipped (not recognized)"
@@ -175,6 +185,7 @@ The import MUST be handled by a dedicated POST endpoint that accepts a multipart
 @e2e exclude API endpoint assertion (multipart POST, JSON response format) — backend/network-layer, not testable via DOM; upload control presence is covered by token-import-export spec-coverage.
 
 #### Scenario: Upload endpoint receives file
+@e2e exclude covered in part by tests/vitest/admin-overrides-download-upload.spec.js 'an uploaded file is posted to the import endpoint and its result is counted' (vitest: one POST to the import endpoint whose form data carries the file) and tests/Unit/Controller/OverridesImportExcludedTokenTest.php (phpunit: the server parses the file with the real parser and answers `imported` and `skipped`). Not asserted: the multipart content type header
 - GIVEN the admin submits a file via the Upload button
 - WHEN the request is made
 - THEN it MUST POST to `POST /api/overrides/import` as `multipart/form-data`

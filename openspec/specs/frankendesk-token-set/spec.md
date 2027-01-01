@@ -26,6 +26,7 @@ stack MUST start with self-hosted Public Sans and MUST NOT name Marianne. The se
 steps the bundle reads, so the bridge resolves to the same colours.
 
 #### Scenario: The set carries every lasuite token
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::resolves every token of its parent, from the chain or in its own colours (vitest)
 - GIVEN `css/tokens/lasuite.css` and `css/tokens/frankendesk.css`
 - WHEN every custom property of the parent is looked up in the set
 - THEN each one MUST be declared there
@@ -56,6 +57,7 @@ from `lasuite`, and the parent's tokens come first in the cascade.
 
 #### Scenario: Selecting frankendesk loads the lasuite bundle and one token file
 
+@e2e tests/e2e/spec-coverage/frankendesk-token-set.spec.ts
 - GIVEN an administrator has applied the `frankendesk` token set
 - WHEN an authenticated page renders
 - THEN the Thematiq stylesheets MUST include, in this order, every `lasuite` bundle stylesheet,
@@ -122,6 +124,7 @@ scopes, in an inline layer emitted after the dark file. A set ships a dark logo 
 
 #### Scenario: The header shows the dark mark in dark mode
 
+@e2e tests/e2e/spec-coverage/frankendesk-token-set.spec.ts
 - GIVEN `frankendesk` is the active token set
 - WHEN the page is in dark mode, by OS preference or by an explicit dark theme
 - THEN the computed `background-image` of `#header .logo` MUST end in
@@ -182,6 +185,7 @@ generated dark file. Every text pair it introduces MUST reach 4.5:1 and every co
 set MUST ship `img/logos/frankendesk-emblem-grey.svg` for the login watermark.
 
 #### Scenario: The surfaces reach AA in light and dark
+@e2e exclude covered by tests/vitest/frankendeskTokenSet.spec.js::declares the same dark values in both dark scopes and the per-scope text pair cases that follow it (vitest)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN its light values and its dark values are measured
 - THEN every text pair MUST clear 4.5:1 and the field edge and the button outline 3:1
@@ -193,6 +197,7 @@ in both dark scopes, 34 by 30px. The shipped dark logo and dark emblem MUST draw
 page, other than the stitch drawn on the frames.
 
 #### Scenario: The dark bar draws the white emblem
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The dark bar draws the white emblem, both dark scopes name frankendesk-emblem-white.svg
 - GIVEN the system dark preference scope of `css/token-overrides/frankendesk.css`
 - WHEN `--frankendesk-workplace-emblem` is read
 - THEN it MUST name `frankendesk-emblem-white.svg`
@@ -209,6 +214,7 @@ With the `frankendesk` set active, every focused link, button and field MUST sho
 `--nldesign-focus-ring-color` (`#0a76f6` in light and dark) outside a 2px gap in the card colour.
 
 #### Scenario: The ring
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The ring, focus-visible draws a 2px card ring and a 4px ring in the focus colour
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `:focus-visible` rule is read
 - THEN its box-shadow MUST be `0 0 0 2px var(--frankendesk-workplace-card), 0 0 0 4px var(--nldesign-focus-ring-color, #0a76f6)`
@@ -221,6 +227,7 @@ divider, MUST draw the bar 68px with the row under the band, and MUST restate `-
 Sans first and without Marianne.
 
 #### Scenario: The bar opens with the band
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The bar opens with the band, the header ::after draws the band from the top edge and the header is 68px
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the `#header::after` rule is read
 - THEN it MUST draw `--frankendesk-workplace-band` from the bar's top edge, `--frankendesk-workplace-band-height` high
@@ -235,6 +242,7 @@ Sans first and without Marianne.
 @e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testTheDarkButtonTextReachesFourPointFiveToOne (phpunit, both dark scopes)
 
 #### Scenario: Other sets are unchanged
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN none of these rules MUST apply
@@ -245,16 +253,19 @@ brand bar) MUST draw the set's emblem without the wordmark, 36px high as board H
 be the theming name. The rules MUST be in `css/token-overrides/frankendesk.css`.
 
 #### Scenario: The logo is the emblem alone
+@e2e exclude covered by tests/vitest/frankendeskWorkplace.spec.js::draws the emblem alone 41 by 36, the name 17px bold (vitest); also tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The logo is the emblem alone, the brand ::before is 41px by 36px and draws the emblem before the set logo
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the brand block logo rules are read
 - THEN both `::before` rules MUST draw the set's emblem (`--nldesign-emblem-url`) 41px wide and 36px high
 
 #### Scenario: The caption is the theming name
+@e2e exclude the values are read from the token-override sheet, not from a rendered page; vitest tests/vitest/frankendeskWorkplaceBar.spec.js::Scenario: The caption is the theming name, the sheet never sets the caption to the slogan
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the sheet is read
 - THEN it MUST NOT set `--thematiq-brand-caption: slogan`
 
 #### Scenario: Other sets keep their brand block
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page with the top bar loads
 - THEN its logo and caption MUST look as before
@@ -269,6 +280,7 @@ With the `frankendesk` set active, the apps menu MUST show one section headed "A
 - THEN the first group MUST be titled "Apps" and start with launchpad as "Vandaag", `hintPlace` MUST be "title", `externalTitle` "Systemen van het bureau", `externalOpen` true and `settingsLabel` "Appmenu instellen"
 
 #### Scenario: Other sets keep their menu
+@e2e tests/e2e/spec-coverage/frankendesk-apps-menu-cards.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN the menu is resolved
 - THEN it MUST be the same as before
@@ -281,6 +293,7 @@ light violet under a violet edge with a white icon ground. The external systems 
 The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the set's `app_menu.app_icons`.
 
 #### Scenario: Apps are cards
+@e2e tests/e2e/spec-coverage/frankendesk-apps-menu-cards.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the app tile rules are read
 - THEN a tile MUST be a column with 14px 10px 12px padding, a 1px line, square corners and a 44px icon ground
@@ -292,6 +305,7 @@ The rules MUST be in `css/token-overrides/frankendesk.css` and the glyphs in the
 - THEN every app id MUST have an `app_icons` entry with stroke 1.6
 
 #### Scenario: The bell glyph is in the text colour
+@e2e tests/e2e/spec-coverage/frankendesk-workplace-chrome.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bell icon rule is read
 - THEN its colour MUST be the set's text token
@@ -346,6 +360,7 @@ show; the index page's primary header button MUST be 40px with square corners an
 - THEN the views MUST be 36px, the chosen one in the link blue on the soft active fill, the create button 40px with square corners
 
 #### Scenario: Other sets keep the board look's chips
+@e2e tests/e2e/spec-coverage/frankendesk-other-sets-board-looks.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN a list page loads
 - THEN its chips MUST look as before
@@ -385,6 +400,7 @@ name MUST be weight 500 with the avatar's initials in `--frankendesk-workplace-l
 - THEN they MUST declare the values above
 
 #### Scenario: Other sets keep their header
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN its header MUST look as before
@@ -394,11 +410,13 @@ With the `frankendesk` set active on a screen wider than 512px, the header's log
 window's start edge, as board Header pads it. A phone MUST keep the workplace header's own start padding.
 
 #### Scenario: The bar pads 24px at its start
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header rule is read
 - THEN `#header` MUST have `padding-inline-start: 24px` inside `@media (min-width: 513px)`
 
 #### Scenario: Other sets keep their bar
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a signed-in page loads
 - THEN the header's start padding MUST be as before
@@ -420,6 +438,7 @@ With the `frankendesk` set active, muted text MUST be #666666 in the light schem
 @e2e exclude covered by tests/Unit/FrankendeskDarkSchemeTest.php::testBothDarkScopesGiveTheWorkplaceRolesTheDsfrDarkValues and ::testBothDarkScopesGiveTheSurfaceRolesTheDsfrDarkValues (phpunit, all six values in both dark scopes) and tests/vitest/frankendeskWorkplace.spec.js::keeps the DSFR dark values of the v2 SignInDark board (vitest)
 
 #### Scenario: Other sets keep their look
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN a page loads
 - THEN its counters, table head, focus and colours MUST look as before
@@ -431,16 +450,19 @@ a group caption MUST be 12px bold (700) capitals tracked 0.04em, in `--frankende
 `css/token-overrides/frankendesk.css`.
 
 #### Scenario: An entry follows the board
+@e2e tests/e2e/spec-coverage/frankendesk-navigation-rows.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the navigation entry rules are read
 - THEN the link MUST be 40px high, padded 12px at its inline start, 15px, with a 12px gap and a 20px icon
 
 #### Scenario: A caption follows the board
+@e2e tests/e2e/spec-coverage/frankendesk-navigation-rows.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the caption rule is read
 - THEN it MUST be 12px, weight 700, uppercase with 0.04em letter spacing, in `--frankendesk-workplace-subtle`
 
 #### Scenario: Other sets keep their navigation
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its entries MUST look as before
@@ -455,11 +477,13 @@ published PNG next to the vectors, and `img/illustrations/SOURCE.md`, `REUSE.tom
 and the docs MUST credit it as "Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2".
 
 #### Scenario: The set switches the watermark on and names the picture
+@e2e tests/e2e/spec-coverage/frankendesk-brand-and-ground.spec.ts
 - GIVEN `token-sets.json` and `css/token-overrides/frankendesk.css`
 - WHEN the `frankendesk` layout block and the override's custom properties are read
 - THEN `page_watermark` MUST be `"1"` and the light and dark scopes MUST name the two tone variants
 
 #### Scenario: Other sets draw no mark
+@e2e exclude covered by tests/Unit/Service/LayoutOptionsServiceTest.php::testNoOtherSetLoadsThePageWatermark (phpunit)
 - GIVEN any set other than `frankendesk` and `kvk`
 - WHEN a signed-in page loads
 - THEN `css/page-watermark.css` MUST NOT load and nothing MUST be drawn behind the content
@@ -480,6 +504,7 @@ With the `frankendesk` set active, the initials chip in a board-look table that 
 - THEN its initials MUST be 11px, weight 700, in the link blue on the soft blue
 
 #### Scenario: Other sets keep the board look chip
+@e2e tests/e2e/spec-coverage/frankendesk-other-sets-board-looks.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN a list with people loads
 - THEN the chip MUST look as before
@@ -496,11 +521,13 @@ button. The rules MUST be in `css/token-overrides/frankendesk.css`.
 - THEN its selector MUST follow `.app-navigation__list` and MUST NOT follow `.app-navigation__body`
 
 #### Scenario: Button, rows and captions are inset as the board
+@e2e tests/e2e/spec-coverage/frankendesk-navigation-insets.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the inset rules are read
 - THEN the create button wrapper MUST pad 20px 14px 14px, the lists 8px 14px with no gap, and a caption name 10px inline-start
 
 #### Scenario: Other sets keep their navigation (la Frankendesk navigation insets follow the Sidebar board)
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its button, rows, captions and foot MUST look as before
@@ -522,6 +549,7 @@ under it and 10px in from the rows' sides. The rules MUST be in `css/token-overr
 - THEN it MUST have margin 12px 10px, be `--frankendesk-workplace-band-height` high and draw `--frankendesk-workplace-band`
 
 #### Scenario: Other sets keep their navigation (la Frankendesk navigation spacing follows the Sidebar board)
+@e2e exclude a property of which files load, not of a page; covered by tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is in the chain of no other set, so its override file loads only when it is applied and tests/vitest/frankendeskOtherSetsUnchanged.spec.js::is read by no stylesheet that every set loads (vitest)
 - GIVEN any set other than `frankendesk`
 - WHEN an app with a navigation loads
 - THEN its rows, captions and foot MUST look as before
@@ -600,6 +628,7 @@ be `--frankendesk-card-title-size` (17px), and a list card's body MUST be inset 
 - THEN it MUST set `margin-inline: 20px`, `padding-inline: 0` and a 1px top rule in the hover grey
 
 #### Scenario: Other sets keep their widget cards
+@e2e tests/e2e/spec-coverage/frankendesk-other-sets-board-looks.spec.ts
 - GIVEN any set other than `frankendesk`
 - WHEN a dashboard loads
 - THEN its widget cards MUST look as before
@@ -657,6 +686,7 @@ Under the frankendesk set, the buttons with words in a record page's header SHAL
 - THEN both are square 40px buttons with 15px words and no icon, outlined and filled in #000091
 
 #### Scenario: List stepper
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::leaves the list stepper's icon-only buttons out of the record header rules (vitest on the override file: every record header button rule excludes the list navigation and icon-only buttons; that the stepper then paints its own look needs the record page in a browser)
 - GIVEN the previous and next record buttons (icon only)
 - THEN they keep their own look
 
@@ -666,6 +696,7 @@ it `18px !important`), and the pinned-app rules MUST carry `#header:not(#x)` so 
 `css/header-hairline.css`, which loads later with the same selectors.
 
 #### Scenario: The bar's start and the pins
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheBarStartsTwentyFourPixelsInOnWideScreens and tests/Unit/FrankendeskHeaderSheetTest.php::testEveryPinRuleOutranksTheHairlineSheet (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the bar's media rule and the pin rules are read
 - THEN `padding-inline-start` MUST be `24px` and important, and the pin rules MUST end in
@@ -676,6 +707,7 @@ With the `frankendesk` set active, the user's name MUST be in `--frankendesk-wor
 700, the apps menu's "Apps" title and section headings 700, and an external entry's name in the ink.
 
 #### Scenario: The chip and the titles
+@e2e tests/e2e/spec-coverage/frankendesk-apps-menu-cards.spec.ts
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the user chip, title and external label rules are read
 - THEN they MUST carry those values
@@ -759,6 +791,7 @@ The frankendesk set MUST draw a launchpad title widget figure's value on a 1.25 
 in the set's warning colour.
 
 #### Scenario: The team lead's deadline figure
+@e2e exclude covered by tests/Unit/FrankendeskGreetingFigureSheetTest.php::testTheFigureValueIsTwentySixPixelsOnAOneTwentyFiveLine and tests/Unit/FrankendeskGreetingFigureSheetTest.php::testAWarningToneTileTakesTheSetsWarningColourAsItsAccent (phpunit), which read the sheet: the value is 26px on a 1.25 line (32.5px) and a warning-tone tile takes the set's warning colour #b34000
 - GIVEN the frankendesk set and the My team greeting band with a warning figure
 - WHEN the band renders
 - THEN the value is 26px on a 32.5px line in #b34000
@@ -779,6 +812,7 @@ border but a 2px underline in `--frankendesk-workplace-field-edge`, square corne
 that outranks `css/header-hairline.css`'s field rule, and the search menu MUST be at most 394px wide.
 
 #### Scenario: The search field
+@e2e exclude covered by tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchFieldIsTheBoardField and tests/Unit/FrankendeskHeaderSheetTest.php::testTheSearchMenuIsAtMostBoardWidth (phpunit)
 - GIVEN `css/token-overrides/frankendesk.css`
 - WHEN the header search rules are read
 - THEN the field rule's selector MUST contain `#header:not(#x)` and set `background-color`
@@ -861,6 +895,7 @@ single 1px rule, and MUST draw a warning greeting figure in the set's warning co
 - THEN one rule runs under the head and the first news row starts 11px below it
 
 #### Scenario: A warning figure on the greeting band
+@e2e exclude covered by tests/Unit/FrankendeskGreetingFigureSheetTest.php::testAWarningFigureOnTheGreetingBandReadsTheSetsWarningColour and tests/Unit/FrankendeskGreetingFigureSheetTest.php::testTheSetsWarningColourIsTheBoardsOrange (phpunit), which read the sheet and the set's token file: the band's figure takes --color-element-warning from the set's warning colour, which is #b34000
 - GIVEN a greeting figure whose caption asks for the warning colour
 - WHEN the page renders
 - THEN it is drawn in #b34000
@@ -889,6 +924,7 @@ The frankendesk set MUST draw the words of a board-look detail header's secondar
 the same colour as its edge.
 
 #### Scenario: Aanvulling vragen
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::draws the secondary header button's words in the link blue, the colour of its edge (vitest on the override file: the words and the edge both read the link blue, which is #000091 in the light scope; the rendered label on a Dossiq case page needs a browser)
 - GIVEN the frankendesk set and a Dossiq case page in the board look
 - WHEN a secondary header button renders
 - THEN its label is drawn in #000091, as its border
@@ -898,6 +934,7 @@ The frankendesk set MUST draw the board-look detail page's side column 360px wid
 the set's ink colour.
 
 #### Scenario: The Termijn card on a case
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::draws the side column 360px wide and ::draws the side card titles in the ink, and the ink is #161616 in the light scope (vitest on the override file: the rule's values are asserted, not their `!important` flags, and not the rendered page)
 - GIVEN the frankendesk set and a Dossiq case page with a side column
 - WHEN the page renders
 - THEN the side column is 360px wide
@@ -909,6 +946,7 @@ the link blue and an open step in the line grey, with no gap between steps and 1
 step name in 14px weight 500, in the ink for done and current steps and the muted grey for open ones.
 
 #### Scenario: A case at its second step
+@e2e exclude covered in part by tests/vitest/frankendeskWorkplace.spec.js::draws the stage bars 6px, square and gapless: done green, current the link blue, open the line grey and ::draws step names 14px 500, in the ink for done and current steps and the muted grey for open ones (vitest on the override file: the bar tokens and the label rules are asserted, not the rendered strip at step 2)
 - GIVEN the frankendesk set and a Dossiq case page in the board look at step 2
 - WHEN the stage strip renders
 - THEN step 1's bar is green, step 2's blue and the later steps grey, all square
@@ -989,6 +1027,7 @@ on `.header-end`, the divider before the person 10px after the control before it
 the chip's chevron in the subtle grey.
 
 #### Scenario: The search field reaches its board width
+@e2e tests/e2e/spec-coverage/frankendesk-top-bar.spec.ts
 - GIVEN the frankendesk set at 1440px, five named pins, the bell and the user chip of board Header
 - WHEN the top bar is drawn
 - THEN the user chip ends 20px from the window's right edge

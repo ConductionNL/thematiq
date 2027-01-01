@@ -385,6 +385,7 @@ class ThemeVersionServiceTest extends TestCase {
 	 * A capture stores the bundle and lists it with its metadata.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-switching-the-token-set-leaves-a-version
 	 */
 	public function testCaptureStoresTheBundleAndListsIt(): void {
 		$service = $this->service();
@@ -505,6 +506,7 @@ class ThemeVersionServiceTest extends TestCase {
 	 * A failing app data folder is logged and never thrown.
 	 *
 	 * @return void
+	 * @spec openspec/specs/theme-versions/spec.md#scenario-a-full-app-data-folder-does-not-block-a-change
 	 */
 	public function testAFailingAppDataFolderReturnsNullAndWarns(): void {
 		$logger = $this->createMock(type: LoggerInterface::class);
