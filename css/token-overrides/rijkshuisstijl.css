@@ -66,8 +66,6 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-primary-filled: 1;
-	--thematiq-nav-primary-background: var(--nldesign-color-primary);
-	--thematiq-nav-primary-text: var(--nldesign-color-primary-text);
 	--thematiq-nav-primary-font-size: 20px;
 	--thematiq-nav-primary-font-weight: 700;
 	--thematiq-nav-caption-fixed: 1;
@@ -144,6 +142,13 @@
 	--utrecht-alert-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--utrecht-status-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
 	--utrecht-data-badge-border-radius: var(--rijkshuisstijl-border-radius-none);
+}
+
+/* The create button's colours (--thematiq-nav-primary-filled) read variables
+ * whose dark values are declared on body, so they are declared there too. */
+:root body {
+	--thematiq-nav-primary-background: var(--nldesign-color-primary);
+	--thematiq-nav-primary-text: var(--nldesign-color-primary-text);
 }
 
 /* 1b. The lint on the login page and the guest pages only. Inside

@@ -161,8 +161,6 @@
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-primary-filled: 1;
-	--thematiq-nav-primary-background: var(--frankendesk-workplace-button);
-	--thematiq-nav-primary-text: var(--frankendesk-workplace-button-text);
 	--thematiq-nav-primary-font-size: 15px;
 	--thematiq-nav-primary-font-weight: 500;
 	--thematiq-launchpad-column-fixed: 1;
@@ -270,6 +268,13 @@
 	 * token file's stack here. Marianne is not named. */
 	--lasuite-font-family:
 		'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* The create button's colours (--thematiq-nav-primary-filled) read variables
+ * whose dark values are declared on body, so they are declared there too. */
+:root body {
+	--thematiq-nav-primary-background: var(--frankendesk-workplace-button);
+	--thematiq-nav-primary-text: var(--frankendesk-workplace-button-text);
 }
 
 /* Square surface corners come from css/surface-corners-square.css

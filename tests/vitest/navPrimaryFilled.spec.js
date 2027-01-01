@@ -62,11 +62,11 @@ function paintRules(sheet) {
 	return out
 }
 
-/** The :root custom properties of a set file. */
-function rootTokens(sheet) {
+/** The custom properties a set file declares on one top-level selector. */
+function tokensOn(sheet, selector) {
 	const out = {}
 	sheet.walkRules((rule) => {
-		if (rule.selector !== ':root' || rule.parent.type !== 'root') {
+		if (rule.selector !== selector || rule.parent.type !== 'root') {
 			return
 		}
 		rule.walkDecls(/^--/, (d) => {
@@ -111,10 +111,15 @@ describe('navigation create button filled by tokens', () => {
 	for (const [set, expected] of Object.entries(OPTED_IN)) {
 		it(`${set} sets the flag and its values, and no longer paints the button itself`, () => {
 			const sheet = parse(`css/token-overrides/${set}.css`)
-			const tokens = rootTokens(sheet)
+			const tokens = tokensOn(sheet, ':root')
+			const onBody = tokensOn(sheet, ':root body')
 			expect(tokens['--thematiq-nav-primary-filled']).toBe('1')
 			for (const [token, value] of Object.entries(expected)) {
-				expect(tokens[token]).toBe(value)
+				// The colours read variables whose dark values sit on body, so a
+				// colour token on :root would keep the light value in the dark.
+				const colour = /-(background|text)$/.test(token)
+				expect((colour ? onBody : tokens)[token]).toBe(value)
+				expect((colour ? tokens : onBody)[token]).toBeUndefined()
 			}
 			expect(paintRules(sheet)).toEqual([])
 		})
@@ -122,7 +127,7 @@ describe('navigation create button filled by tokens', () => {
 
 	it('leaves a set without the flag unpainted', () => {
 		for (const set of ['baarn', 'kvk', 'zuiddrecht']) {
-			const tokens = rootTokens(parse(`css/token-overrides/${set}.css`))
+			const tokens = tokensOn(parse(`css/token-overrides/${set}.css`), ':root')
 			expect(tokens['--thematiq-nav-primary-filled']).toBeUndefined()
 		}
 	})
