@@ -16,6 +16,7 @@ import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
+import { sharedListBody } from './helpers/sharedListBody.js'
 
 const read = (file) =>
 	fs.readFileSync(path.resolve(__dirname, '../../', file), 'utf8')
@@ -61,13 +62,13 @@ describe('kvk widget cards', () => {
 	it('sets the title in the heading face and colour', () => {
 		// The title itself, not the title icon beside it.
 		const title = declsFor(kvk, /\.cn-widget-wrapper__title(?![\w-])/)
-		expect(title['font-size']).toBe(
-			'var(--cn-widget-title-size, 20px) !important',
-		)
+		expect(kvk).toMatch(/--thematiq-widget-title-text:\s*1;/)
 		expect(title['font-family']).toBe(
 			'var(--kvk-basis-heading-font-family) !important',
 		)
-		expect(title.color).toBe('var(--kvk-basis-heading-color) !important')
+		expect(kvk).toMatch(
+			/--thematiq-widget-title-color:\s*var\(--kvk-basis-heading-color\);/,
+		)
 	})
 
 	it("draws 18px card titles on a page that greets as its heading, also via launchpad's title widget", () => {
@@ -103,10 +104,13 @@ describe('kvk widget cards', () => {
 	})
 
 	it('rules the first row of a list card in the ground colour, not a chart or a headed table', () => {
-		const rule = declsFor(
-			kvk,
+		// The shared list-card rule (component-scopes.css) resolved against
+		// kvk's --thematiq-widget-list-* tokens.
+		const shared = sharedListBody('kvk')
+		expect(shared.selector).toMatch(
 			/__content:not\(:has\(.*\.cn-chart-widget, thead:not\(\.cn-data-table__hidden-head\) th\)\)$/,
 		)
+		const rule = shared.decls
 		expect(rule['border-top']).toBe(
 			'var(--cn-widget-body-rule-width, 1px) solid var(--kvk-basis-color-default-bg-subtle)',
 		)

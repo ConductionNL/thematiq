@@ -36,6 +36,7 @@ import fs from './helpers/cssSource.js'
 import path from 'node:path'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
+import { sharedListBody } from './helpers/sharedListBody.js'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
@@ -330,11 +331,13 @@ describe('the La Frankendesk widget card geometry', () => {
 	})
 
 	it('insets a list body 20px by margin under a hover-grey rule', () => {
-		const body = decls('> .cn-widget-wrapper__content')
+		// The shared list-card rule (component-scopes.css) resolved against
+		// the set's --thematiq-widget-list-* tokens.
+		const body = sharedListBody('frankendesk').decls
 		expect(body['margin-inline']).toBe('20px')
 		expect(body['padding-inline']).toBe('0')
 		expect(body['border-top']).toBe(
-			'1px solid var(--frankendesk-workplace-hover)',
+			'var(--cn-widget-body-rule-width, 1px) solid var(--frankendesk-workplace-hover)',
 		)
 	})
 })
@@ -388,11 +391,14 @@ describe('the La Frankendesk navigation rows', () => {
 	})
 
 	it('sets a caption 12px bold in the subtle grey', () => {
-		const caption = decls('.app-navigation-caption__name')
-		expect(caption['--thematiq-nav-caption-color']).toBe(
+		const tokens = decls(':root body')
+		expect(tokens['--thematiq-nav-caption-color']).toBe(
 			'var(--frankendesk-workplace-subtle)',
 		)
-		expect(caption['--thematiq-nav-caption-weight']).toBe('700')
+		expect(tokens['--thematiq-nav-caption-weight']).toBe('700')
+		expect(tokens['--thematiq-nav-caption-tracking']).toBe('0.04em')
+		const caption = decls('.app-navigation-caption__name')
+		expect(caption['--thematiq-nav-caption-color']).toBeUndefined()
 		expect(caption['font-size']).toBeUndefined()
 	})
 
@@ -504,18 +510,21 @@ describe('the La Frankendesk navigation rows', () => {
 		})
 		expect(tokens['--thematiq-nav-primary-inset']).toBe('1')
 		expect(tokens['--thematiq-nav-primary-pad']).toBe('20px 14px 14px')
+		// The lists' padding is the shared --thematiq-nav-list-padded rule.
 		const lists = decls(':is(.app-navigation__list, .cn-app-nav__footer-list)')
-		expect(lists.padding).toBe('8px 14px')
+		expect(lists.padding).toBeUndefined()
 		expect(lists.gap).toBeUndefined()
-		let listGapFixed
+		const listTokens = {}
 		CSS.walkRules((r) => {
 			if (r.selector === ':root' && r.parent.type === 'root') {
-				r.walkDecls('--thematiq-nav-list-gap-fixed', (d) => {
-					listGapFixed = d.value.trim()
+				r.walkDecls(/^--thematiq-nav-list-/, (d) => {
+					listTokens[d.prop] = d.value.trim()
 				})
 			}
 		})
-		expect(listGapFixed).toBe('1')
+		expect(listTokens['--thematiq-nav-list-gap-fixed']).toBe('1')
+		expect(listTokens['--thematiq-nav-list-padded']).toBe('1')
+		expect(listTokens['--thematiq-nav-list-padding']).toBe('8px 14px')
 		expect(
 			decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top'],
 		).toBe('0')

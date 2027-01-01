@@ -759,7 +759,7 @@ describe('zuiddrecht: the app navigation reaches past the shell canon (board DqS
 	it('paints the captions in the set muted grey', () => {
 		const caption = rules.find(
 			(r) =>
-				r.selector.includes('.app-navigation-caption__name')
+				r.selector === ':root body'
 				&& r.decls['--thematiq-nav-caption-color'],
 		)
 		expect(caption.decls['--thematiq-nav-caption-color']).toMatch(

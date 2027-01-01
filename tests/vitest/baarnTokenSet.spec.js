@@ -597,7 +597,10 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 			/border-radius:\s*var\(--thematiq-nav-settings-radius, 0\) !important;/,
 		)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-settings-radius/)
-		expect(rule('.button-vue__icon {')).not.toMatch(/border-radius/)
+		// The settings icon's height is the shared --thematiq-nav-settings-icon-fixed
+		// rule (navSettingsIconFixed.spec.js); baarn draws no icon rule of its own.
+		expect(OVERRIDES).toMatch(/--thematiq-nav-settings-icon-fixed:\s*1;/)
+		expect(section).not.toContain('.button-vue__icon {')
 		// The count badge is squared through the shared badge's radius token.
 		expect(OVERRIDES).toMatch(/--thematiq-nav-count-radius:\s*0;/)
 	})
@@ -607,9 +610,10 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(OVERRIDES).toMatch(/--thematiq-nav-font-weight:\s*500;/)
 		expect(OVERRIDES).toMatch(/--thematiq-nav-name-font-size:\s*14px;/)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-name-row/)
-		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(
-			/font-weight:\s*400 !important;/,
-		)
+		// the create button's 15px regular is the shared --thematiq-nav-new-font rule
+		expect(OVERRIDES).toMatch(/--thematiq-nav-new-font:\s*1;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-new-font-size:\s*15px;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-new-font-weight:\s*400;/)
 	})
 
 	it("holds every row at the shell canon's 34px with :root strength", () => {
@@ -626,9 +630,17 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 	})
 
 	it("captions in the board's grey, AA on white, and in the muted text in the dark", () => {
-		expect(rule('.app-navigation-caption__name {')).toMatch(
+		const tokens = OVERRIDES.match(
+			/:root body \{[^}]*--thematiq-nav-caption-color:[^}]*\}/,
+		)
+		expect(
+			tokens,
+			'the caption tokens sit on body, beside the dark colour',
+		).not.toBeNull()
+		expect(tokens[0]).toMatch(
 			/--thematiq-nav-caption-color:\s*var\(--baarn-navigation-caption-color\);/,
 		)
+		expect(tokens[0]).toMatch(/--thematiq-nav-caption-eyebrow:\s*1;/)
 		const grey = section.match(
 			/--baarn-navigation-caption-color:\s*(#[0-9a-f]{6});/i,
 		)[1]

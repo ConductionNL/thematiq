@@ -25,7 +25,7 @@ const rulesFor = (css, test) => {
 			const decls = {}
 			rule.walkDecls((d) => {
 				decls[d.prop] =
-					(d.value.replace(/\s+/g, ' ')) + (d.important ? ' !important' : '')
+					d.value.replace(/\s+/g, ' ') + (d.important ? ' !important' : '')
 			})
 			found.push({ selector, decls })
 		}

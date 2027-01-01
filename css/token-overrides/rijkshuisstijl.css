@@ -57,6 +57,9 @@
 :root {
 	/* The login title in lintblauw (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
+	/* The submit button's words in lintblauw (--thematiq-login-submit-text-colored);
+	   its colour token sits on the login body, where the dark primary is set. */
+	--thematiq-login-submit-text-colored: 1;
 	/* A board record page's title in lintblauw (--thematiq-detail-title-colored). */
 	--thematiq-detail-title-colored: 1;
 	--thematiq-search-fixed: 1;
@@ -96,6 +99,8 @@
 	--thematiq-nav-font-size: 20px;
 	--thematiq-nav-gap: 8px;
 	--thematiq-nav-list-gap-fixed: 1;
+	--thematiq-nav-list-padded: 1;
+	--thematiq-nav-list-padding: 22px 14px 8px;
 	/* 1. No lint in the header: --nldesign-color-logo-background,
 	   --nldesign-size-lint and --nldesign-size-lint-height keep the nldesign
 	   defaults (transparent, 0px) here; the login scope below sets them. */
@@ -281,6 +286,7 @@
    the map as its watermark. Tokens only. */
 :root body#body-login {
 	--thematiq-login-brand-color: var(--nldesign-color-primary);
+	--thematiq-login-submit-text-color: var(--nldesign-color-primary);
 	--thematiq-login-aside-ground: var(--rijkshuisstijl-color-cool-grey-100);
 	--thematiq-login-aside-watermark: var(--nldesign-logo-url, none);
 	--thematiq-login-aside-radius: 0;
@@ -977,12 +983,8 @@ html {
 	font-weight: 700 !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .cn-app-nav__footer-list) {
-	padding: 22px 14px 8px !important;
-}
+/* The lists' 22px 14px 8px padding is the shared --thematiq-nav-list-padded
+ * rule (tokens in :root above). */
 
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
 	padding: 0;
@@ -1146,7 +1148,7 @@ html {
 	padding: 0 10px 6px !important;
 }
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+:root body {
 	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
 	--thematiq-nav-caption-size: 14px;
 	--thematiq-nav-caption-weight: 700;
@@ -1175,14 +1177,6 @@ html {
 	line-height: 30px !important;
 }
 
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-sso]:not(#header)
-	> #alternative-logins
-	.button-vue__text {
-	font-weight: 700 !important;
-}
-
 :root body#body-login .login-form button[type='submit'] {
 	--thematiq-login-button-height: 48px;
 	--thematiq-login-button-radius: 0;
@@ -1192,10 +1186,6 @@ html {
 	/* Brand: the outlined button in the primary colour. */
 	border: 1px solid var(--nldesign-color-primary) !important;
 	background-color: var(--color-main-background) !important;
-	color: var(--nldesign-color-primary) !important;
-}
-
-:root body#body-login .login-form button[type='submit'] .button-vue__text {
 	color: var(--nldesign-color-primary) !important;
 }
 
@@ -1219,11 +1209,12 @@ html {
 	border: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important;
 }
 
-:root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
-	color: var(--nldesign-color-primary) !important;
-	font-size: 24px !important;
-	font-weight: 700 !important;
-	line-height: 1.25 !important;
+body {
+	/* A card's title: 24px in the primary colour on a 1.25 line (--thematiq-widget-title-text). */
+	--thematiq-widget-title-text: 1;
+	--thematiq-widget-title-size: 24px;
+	--thematiq-widget-title-line-height: 1.25;
+	--thematiq-widget-title-color: var(--nldesign-color-primary);
 }
 
 :root

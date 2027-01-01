@@ -344,6 +344,37 @@
 	}
 }
 
+/* `--thematiq-widget-list-ruled: 1` (31 Dec 2026, from frankendesk and kvk):
+ * a list card's body is inset --thematiq-widget-list-inset (20px) from the
+ * card's sides by margin, with no padding, under a rule in
+ * --thematiq-widget-list-rule-color, so a rule runs under the title and ends
+ * where the rows do. A placement can drop the rule with
+ * --cn-widget-body-rule-width: 0. A chart, a table with a head of its own and
+ * a card that draws no chrome keep their body as it is. A set declares the
+ * colour on its body, so a dark scheme's value applies. A set without the
+ * flag keeps the library's body. */
+@container style(--thematiq-widget-list-ruled: 1) {
+	:is(#content, #content-vue)
+		.cn-widget-wrapper:not(
+			.cn-widget-wrapper--chromeless,
+			.cn-widget-wrapper--borderless,
+			.cn-widget-wrapper--flush
+		)
+		> .cn-widget-wrapper__content:not(
+			:has(
+				> .cn-table-container,
+				> .cn-widget-object-table,
+				.cn-chart-widget,
+				thead:not(.cn-data-table__hidden-head) th
+			)
+		) {
+		margin-inline: var(--thematiq-widget-list-inset, 20px);
+		padding-inline: 0;
+		border-top: var(--cn-widget-body-rule-width, 1px) solid
+			var(--thematiq-widget-list-rule-color, var(--color-border));
+	}
+}
+
 /* `--thematiq-brand-hugs-caption: 1` (31 Dec 2026, from kvk and zuidwaard):
  * the workplace bar's brand block ends at its caption instead of keeping the
  * shared 237px floor, so the apps button follows the caption as the set's
@@ -362,6 +393,82 @@
 @container style(--thematiq-page-title-bold: 1) {
 	:is(#content, #content-vue) .cn-page-header .cn-page-header__title {
 		font-weight: 700 !important;
+	}
+}
+
+/* `--thematiq-header-title-ground: 1` (1 Jan 2027, from kvk and zuiddrecht):
+ * the greeting a header widget draws on the page ground (not a greeting with a
+ * line under it) takes its size from --thematiq-header-title-size (32px by
+ * default); a set that also sets `--thematiq-header-title-tight: 1` pulls its
+ * letters in by 0.01em. The set keeps its own font and colour. A set without
+ * the flags keeps the library's title. */
+@container style(--thematiq-header-title-ground: 1) {
+	#app-content-vue
+		.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+		.cn-header-widget__title {
+		font-size: var(--thematiq-header-title-size, 32px) !important;
+	}
+}
+
+@container style(--thematiq-header-title-tight: 1) {
+	#app-content-vue
+		.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+		.cn-header-widget__title {
+		letter-spacing: -0.01em;
+	}
+}
+
+/* `--thematiq-title-band-text: 1` (1 Jan 2027, from frankendesk and kvk): the
+ * date line and the sentence of a launchpad title widget with figures beside
+ * it (the greeting band). Date: --thematiq-title-band-date-size (14px) and
+ * --thematiq-title-band-date-color (the muted text colour). Sentence:
+ * --thematiq-title-band-summary-size (the title widget's own summary size, 16px),
+ * -weight (400) and -color (the main text colour). A set without the flag keeps
+ * the library's band. */
+@container style(--thematiq-title-band-text: 1) {
+	#app-content-vue
+		.lp-title-widget:has(.lp-title-widget__figures)
+		.lp-title-widget__date {
+		font-size: var(--thematiq-title-band-date-size, 14px);
+		color: var(
+			--thematiq-title-band-date-color,
+			var(--color-text-maxcontrast)
+		) !important;
+	}
+
+	#app-content-vue
+		.lp-title-widget:has(.lp-title-widget__figures)
+		.lp-title-widget__summary {
+		font-size: var(
+			--thematiq-title-band-summary-size,
+			var(--lp-title-summary-size, 16px)
+		);
+		font-weight: var(--thematiq-title-band-summary-weight, 400);
+		color: var(
+			--thematiq-title-band-summary-color,
+			var(--color-main-text)
+		) !important;
+	}
+}
+
+/* `--thematiq-widget-title-text: 1` (1 Jan 2027, from kvk and rijkshuisstijl):
+ * a widget card's title is bold (700) and takes its colour from
+ * --thematiq-widget-title-color (the main text colour), its size from
+ * --thematiq-widget-title-size, else --cn-widget-title-size, else 20px, and its
+ * line height from --thematiq-widget-title-line-height (1.2). The set keeps its
+ * own font. A set without the flag keeps the library's title. */
+@container style(--thematiq-widget-title-text: 1) {
+	:root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+		font-size: var(
+			--thematiq-widget-title-size,
+			var(--cn-widget-title-size, 20px)
+		) !important;
+		font-weight: 700 !important;
+		line-height: var(--thematiq-widget-title-line-height, 1.2) !important;
+		color: var(
+			--thematiq-widget-title-color,
+			var(--color-main-text)
+		) !important;
 	}
 }
 
@@ -394,6 +501,35 @@
 		padding: 0;
 		font-size: 15px;
 		font-weight: 400 !important;
+	}
+}
+
+/* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk
+ * and kvk): the icon of the sidebar's settings foldout is
+ * --thematiq-nav-settings-icon-size high (20px by default). The set keeps its
+ * own icon width and colour. A set without the flag keeps the library's icon. */
+@container style(--thematiq-nav-settings-icon-fixed: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		.button-vue__icon {
+		height: var(--thematiq-nav-settings-icon-size, 20px) !important;
+	}
+}
+
+/* `--thematiq-nav-list-padded: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the navigation list and the footer list take
+ * --thematiq-nav-list-padding as their padding; a set that sets the flag sets
+ * the token. No `:root` lift: this sheet loads after the sets' own files, and
+ * a set's stronger rule for one side (frankendesk's footer `padding-top: 0`)
+ * must keep winning. A set without the flag keeps the library's padding.
+ * tests/vitest/navListPadded.spec.js holds it. */
+@container style(--thematiq-nav-list-padded: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation__list, .cn-app-nav__footer-list) {
+		padding: var(--thematiq-nav-list-padding) !important;
 	}
 }
 

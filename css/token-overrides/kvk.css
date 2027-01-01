@@ -113,27 +113,9 @@
    where the rows do and the text stays where #2443 put it. A chart, or a
    table with a head of its own (its rule lies under the head), draws none.
    A head hidden for a screen reader (`hideHeader`, cn-data-table__hidden-head)
-   is no head of its own: the card rules its first row. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(
-			> .cn-table-container,
-			> .cn-widget-object-table,
-			.cn-chart-widget,
-			thead:not(.cn-data-table__hidden-head) th
-		)
-	) {
-	margin-inline: 20px;
-	padding-inline: 0;
-	border-top: var(--cn-widget-body-rule-width, 1px) solid
-		var(--kvk-basis-color-default-bg-subtle);
-}
-
+   is no head of its own: the card rules its first row. The shape is the
+   shared rule behind --thematiq-widget-list-ruled; the set names the rule's
+   colour on its body, where its dark tokens redefine the ground colour. */
 /* A STRIP CARD (board kvk/LpStart "Team registratie Utrecht"): a single-row
    card (cn-widget-wrapper--single-row) lays title, note and body out on one
    line, centred in its 18px padding, so the body closes nothing at its foot
@@ -173,10 +155,6 @@
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: var(--cn-widget-title-size, 20px) !important;
-	font-weight: 700 !important;
-	line-height: 1.2;
-	color: var(--kvk-basis-heading-color) !important;
 }
 
 #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__icon {
@@ -418,7 +396,6 @@
 	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
 	.cn-header-widget__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: 40px !important;
 	color: var(--kvk-basis-heading-color) !important;
 }
 
@@ -452,9 +429,18 @@
 	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
+	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
+	/* The create button's 15px medium label (--thematiq-nav-new-font). */
+	--thematiq-nav-new-font: 1;
+	--thematiq-nav-new-font-size: 15px;
+	--thematiq-nav-new-font-weight: 500;
 	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
+	/* The greeting on the page ground is 40px (--thematiq-header-title-ground). */
+	--thematiq-header-title-ground: 1;
+	--thematiq-header-title-size: 40px;
 	--thematiq-widget-header-flat: 1;
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
@@ -466,6 +452,7 @@
 	   more, so the set pads 20px (compdiff on kvk/Dashboard). */
 	--thematiq-widget-body-padded: 1;
 	--thematiq-widget-body-pad-inline: 20px;
+	--thematiq-widget-list-ruled: 1;
 	--thematiq-brand-hugs-caption: 1;
 	--thematiq-detail-header-card: 1;
 	--thematiq-search-height: 40px;
@@ -548,7 +535,17 @@
 /* KPI tiles are square like the widgets they sit beside. The library
    declares this one on `:root` itself, so the set says it one step lower. */
 body {
+	/* A card's title: 700 in the heading colour, its size from --cn-widget-title-size (--thematiq-widget-title-text). */
+	--thematiq-widget-title-text: 1;
+	--thematiq-widget-title-color: var(--kvk-basis-heading-color);
 	--cn-kpi-radius: 0px;
+	/* The greeting band as a title (board kvk/LpStart): its date line is 15px in the
+	   heading colour and its sentence 17px 300 (--thematiq-title-band-text). */
+	--thematiq-title-band-text: 1;
+	--thematiq-title-band-date-size: 15px;
+	--thematiq-title-band-date-color: var(--kvk-basis-heading-color);
+	--thematiq-title-band-summary-size: 17px;
+	--thematiq-title-band-summary-weight: 300;
 }
 
 /* The workplace has no floating page: Nextcloud draws the content area as a
@@ -1014,8 +1011,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	border-color: var(--nldesign-color-action) !important;
 	background-color: var(--nldesign-color-action) !important;
 	color: var(--nldesign-color-action-text) !important;
-	font-size: 15px;
-	font-weight: 500 !important;
 }
 
 :is(#content, #content-vue)
@@ -1050,15 +1045,6 @@ body .cn-files-browser .cn-files-browser__bar {
 
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
-/* The create label 500 also on its text, which the NL Design text rule sets. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation-new, .cn-app-nav__primary-action)
-	.button-vue
-	:is(.button-vue__text, span) {
-	font-weight: 500 !important;
-}
-
 /* The footer rows (help, Advanced) keep a 4px corner, and Advanced is drawn
    as an entry: its 20px icon 10px in, the label 42px into the row (the
    button's wrapper adds 1px, so its gap is 11px). */
@@ -1097,7 +1083,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	.button-vue__icon {
 	width: 20px !important;
 	min-width: 20px !important;
-	height: 20px !important;
 }
 
 :is(#content, #content-vue)
@@ -1208,6 +1193,9 @@ html {
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 4px;
 	--thematiq-app-menu-footer-pad: 12px;
+	/* A list card's rule colour (--thematiq-widget-list-ruled), on the body
+	   so the dark scheme's value applies. */
+	--thematiq-widget-list-rule-color: var(--kvk-basis-color-default-bg-subtle);
 	--thematiq-app-menu-footer-rule: var(--kvk-basis-color-default-border-subtle);
 	--thematiq-app-menu-footer-size: 14px;
 	--thematiq-app-menu-settings-link: 1;
@@ -1896,24 +1884,6 @@ body[data-themes*='dark']
 	--launchpad-announcement-card-accent: var(
 		--kvk-basis-color-highlight-border-default
 	);
-}
-
-/* THE GREETING BAND AS A TITLE (board kvk/LpStart): launchpad's title widget
-   with figures beside it draws the band; its date line is 15px in the heading
-   colour and its sentence 17px 300 in the text colour. */
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__date {
-	font-size: 15px;
-	color: var(--kvk-basis-heading-color);
-}
-
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__summary {
-	font-size: 17px;
-	font-weight: 300;
-	color: var(--color-main-text);
 }
 
 /* THE PAGE WATERMARK (item 10, the SignIn board's panel mark on every page):

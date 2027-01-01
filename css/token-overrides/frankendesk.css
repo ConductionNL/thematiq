@@ -139,6 +139,10 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	/* Navigation: the settings foldout's 20px icon (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
+	/* Widgets: a list card's body inset under a rule (--thematiq-widget-list-ruled). */
+	--thematiq-widget-list-ruled: 1;
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
 	--thematiq-login-title-colored: 1;
 	/* Brand: a board record page's title in the workplace ink (--thematiq-detail-title-colored). */
@@ -172,6 +176,8 @@
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-list-gap-fixed: 1;
+	--thematiq-nav-list-padded: 1;
+	--thematiq-nav-list-padding: 8px 14px;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -433,6 +439,9 @@
 /* ---------------------------------------------------------------- */
 
 :root body#body-login {
+	/* The hairline above the intro's "this device" button. */
+	--thematiq-login-device-rule: 1px solid var(--frankendesk-workplace-line);
+
 	background-color: var(--frankendesk-workplace-ground) !important;
 }
 
@@ -542,11 +551,11 @@
 	--thematiq-login-sso-radius: 0;
 	--thematiq-login-sso-font-size: 15px;
 	--thematiq-login-sso-font-weight: 500;
+	--thematiq-login-sso-text: var(--frankendesk-workplace-button-text);
 
-	/* Brand: the button colours and the label flush with the icon. */
+	/* Brand: the button colour and the label flush with the icon. */
 	padding-inline: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
 }
 
 :root
@@ -555,15 +564,6 @@
 	> #alternative-logins
 	.button-vue:hover {
 	background-color: var(--frankendesk-workplace-button-hover) !important;
-}
-
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-sso]:not(#header)
-	> #alternative-logins
-	.button-vue__text {
-	color: var(--frankendesk-workplace-button-text) !important;
-	font-weight: 500 !important;
 }
 
 /* The SSO icon 10px before the button's words (board SignIn). */
@@ -673,14 +673,6 @@
 	color: var(--frankendesk-workplace-link) !important;
 }
 
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	.login-box__wrapper
-	> .button-vue--vue-tertiary:not(#lost-password) {
-	border-top-color: var(--frankendesk-workplace-line) !important;
-}
-
 /* The parts under the card: white tiles with a hairline, blue icons. */
 :root body#body-login .thematiq-login-parts__icon {
 	border-color: var(--frankendesk-workplace-line);
@@ -705,6 +697,9 @@
 
 /* The page ground behind the cards, and the 68px bar (the band and 64px). */
 :root body:not(#body-login) {
+	/* A list card's rule colour (--thematiq-widget-list-ruled), on the body
+	   so the dark scheme's value applies. */
+	--thematiq-widget-list-rule-color: var(--frankendesk-workplace-hover);
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-app-menu-entry-fixed: 1;
@@ -810,11 +805,13 @@
 /* A group caption: 12px bold capitals in the subtle grey, tracked 0.04em.
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+:root body {
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
 	--thematiq-nav-caption-tracking: 0.04em;
+}
 
+:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
 	padding-inline: 10px 0 !important;
 }
 
@@ -877,13 +874,9 @@
  * 14px, so the create button and every row stand 14px in from the panel's
  * sides, the button 20px from its top and 22px above the first row; rows
  * follow each other with only their own 2px (no list gap); a caption's words
- * start 10px into the row column, level with the rows' icons. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .cn-app-nav__footer-list) {
-	padding: 8px 14px !important;
-}
+ * start 10px into the row column, level with the rows' icons. The lists'
+ * 8px 14px padding is the shared --thematiq-nav-list-padded rule (tokens in
+ * :root above). */
 
 /* The foot opens with the seam's own 12px, not the list's 8px. */
 :root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
@@ -945,15 +938,6 @@
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> :first-child
-	.button-vue__icon {
-	height: 20px !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
 	.button-vue__icon
 	svg {
 	fill: currentcolor;
@@ -994,29 +978,10 @@
  * tokens at the top of this file; its 17px is the card title rule above. */
 
 /* A list card's body: 20px in from the card's sides, each row under a 1px
- * rule in the hover grey, the first one too (the board's .f-item border-top),
- * so a rule runs under the title. The body is inset by margin, so the rule
- * ends where the rows do. A chart, a table with a head of its own, and a card
- * that draws no chrome keep their body as it is. */
-:is(#content, #content-vue)
-	.cn-widget-wrapper:not(
-		.cn-widget-wrapper--chromeless,
-		.cn-widget-wrapper--borderless,
-		.cn-widget-wrapper--flush
-	)
-	> .cn-widget-wrapper__content:not(
-		:has(
-			> .cn-table-container,
-			> .cn-widget-object-table,
-			.cn-chart-widget,
-			thead:not(.cn-data-table__hidden-head) th
-		)
-	) {
-	margin-inline: 20px;
-	padding-inline: 0;
-	border-top: 1px solid var(--frankendesk-workplace-hover);
-}
-
+ * rule in the hover grey, the first one too (the board's .f-item border-top).
+ * The shape is the shared rule behind --thematiq-widget-list-ruled; the set
+ * names the rule's colour on its body (below), where its dark scheme redefines the
+ * hover grey. */
 /* A start page's table card as board LpTeamLead "Termijnen in gevaar" draws
  * it (.f-card with overflow hidden): the head 18px 20px 12px, then a table
  * with a head of its own from border to border, its cells carrying the 14px
@@ -1361,11 +1326,10 @@ html {
 	--lp-title-summary-size: 16px;
 }
 
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__date {
-	font-size: 14px;
-	color: var(--frankendesk-workplace-subtle) !important;
+body {
+	--thematiq-title-band-text: 1;
+	--thematiq-title-band-date-color: var(--frankendesk-workplace-subtle);
+	--thematiq-title-band-summary-color: var(--frankendesk-workplace-text);
 }
 
 #app-content-vue
@@ -1375,13 +1339,6 @@ html {
 	line-height: 1.25 !important;
 	letter-spacing: 0 !important;
 	color: var(--frankendesk-workplace-ink) !important;
-}
-
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__summary {
-	font-weight: 400;
-	color: var(--frankendesk-workplace-text) !important;
 }
 
 /* The status pills in a card's record list (board LpToday's "Mijn zaken": .f
