@@ -79,6 +79,9 @@ describe('the navigation count badge is shared', () => {
 				'font-size': '12px',
 				'font-weight': '700',
 				'line-height': '22px',
+				'background-color':
+					'var( --thematiq-nav-count-background, var(--color-primary-element-light) ) !important',
+				color: 'var( --thematiq-nav-count-color, var(--color-primary-element-light-text) ) !important',
 			},
 		})
 	})
@@ -94,6 +97,26 @@ describe('the navigation count badge is shared', () => {
 			const css = read(`css/token-overrides/${set}.css`)
 			expect(css).toMatch(/--thematiq-nav-count-badge:\s*1;/)
 			expect(ownShape(css)).toEqual([])
+		})
+	}
+
+	for (const set of ['baarn', 'kvk', 'zuiddrecht']) {
+		it(`${set} sets the count colours as tokens, not as a rule`, () => {
+			const css = read(`css/token-overrides/${set}.css`)
+			expect(css).toMatch(/--thematiq-nav-count-background:/)
+			expect(css).toMatch(/--thematiq-nav-count-color:/)
+			let colours = 0
+			postcss.parse(css).walkRules((rule) => {
+				if (
+					/counter-bubble__counter|cn-app-nav__count/.test(rule.selector)
+					&& rule.selector.includes('#app-navigation-vue')
+				) {
+					rule.walkDecls(/^(background-color|color)$/, () => {
+						colours += 1
+					})
+				}
+			})
+			expect(colours).toBe(0)
 		})
 	}
 
