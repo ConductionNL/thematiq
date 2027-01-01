@@ -876,6 +876,7 @@ The frankendesk set MUST draw a launchpad card whose body holds an object table 
 padding, with 12px between the card head and the table.
 
 #### Scenario: Deadlines at risk on the team lead page
+<!-- @e2e exclude covered in part by tests/vitest/frankendeskTableCardAndFoldout.spec.js::lets a table card with a head run from border to border, with no padding round its content (vitest); the card content with no padding and the head's 12px under it; the 14px first column inset is measured in a browser, so that clause has no test -->
 - GIVEN the frankendesk set and a launchpad object-list card that renders a table with a head
 - WHEN the card renders
 - THEN the table's head starts at the card's border and its first column text 14px in
@@ -1023,6 +1024,7 @@ colour. Other sets MUST NOT change.
 - THEN the count MUST be 22px high on #e5e5e5, 12px in 500
 
 #### Scenario: The settings foldout
+<!-- @e2e exclude covered in part by tests/vitest/frankendeskTableCardAndFoldout.spec.js::draws the settings foldout as an entry 14px in from each side, its words 15px regular in the text colour (vitest); the 14px margin and the 15px 400 words in the text colour; the 44px word inset and the 20px cog are not read here, so those clauses have no test -->
 - GIVEN the navigation foot shows "Instellingen"
 - THEN its words MUST be 15px 400 in the text colour, 44px from the row's start
 - AND its icon MUST be the 20px filled cog in the text colour
