@@ -1423,8 +1423,7 @@ body#body-login .input-field__input:focus-visible,
 	--thematiq-pin-current-weight: 600;
 	--thematiq-pin-current-rail-width: 3px;
 	--thematiq-pin-current-rail-color: var(--officeeu-bar-tag);
-
-	gap: 8px;
+	--thematiq-pin-gap: 8px;
 }
 
 :root

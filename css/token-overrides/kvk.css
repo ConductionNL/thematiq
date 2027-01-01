@@ -977,8 +977,7 @@ body .cn-files-browser .cn-files-browser__bar {
 	--thematiq-pin-current-weight: 500;
 	--thematiq-pin-current-rail-width: 3px;
 	--thematiq-pin-current-rail-color: var(--kvk-basis-color-action-1-bg-default);
-
-	gap: 6px;
+	--thematiq-pin-gap: 6px;
 }
 
 :root body:not(#body-login) #header .thematiq-app-pins__pin[data-thematiq-pin] {

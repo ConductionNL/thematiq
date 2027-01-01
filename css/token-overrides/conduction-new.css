@@ -471,8 +471,7 @@
 		--conduction-new-header-current-rail-width
 	);
 	--thematiq-pin-current-rail-color: var(--conduction-new-header-current-color);
-
-	gap: 2px;
+	--thematiq-pin-gap: 2px;
 }
 
 :root

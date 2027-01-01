@@ -749,7 +749,8 @@ body:not(#body-login)
 body:not(#body-login) #header .thematiq-app-pins {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	/* The space between pins; a set or a header layer sets the token. */
+	gap: var(--thematiq-pin-gap, 8px);
 	margin-inline-start: 12px;
 }
 
