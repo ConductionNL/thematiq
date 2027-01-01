@@ -87,6 +87,8 @@ body:not(#body-login)
 		var(--thematiq-app-menu-columns, 4),
 		minmax(0, 1fr)
 	) !important;
+	/* The space between tiles and rows; a set sets --thematiq-app-menu-grid-gap. */
+	gap: var(--thematiq-app-menu-grid-gap, 8px);
 	/* Nextcloud gives every row at least a tile's height; a heading row is a line. */
 	grid-auto-rows: auto !important;
 }

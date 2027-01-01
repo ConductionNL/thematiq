@@ -757,6 +757,7 @@ html {
 :root body:not(#body-login) .app-menu__popover-base {
 	--thematiq-app-menu-width: 800px;
 	--thematiq-app-menu-padding: 20px 22px 18px;
+	--thematiq-app-menu-grid-gap: 10px;
 	--thematiq-app-menu-border-color: var(--rijkshuisstijl-color-cool-grey-300);
 	--thematiq-app-menu-radius: 0;
 	--thematiq-app-menu-title-margin: 0;
@@ -789,7 +790,6 @@ html {
 	.app-menu__popover-base
 	.app-menu__grid[data-thematiq-app-menu] {
 	grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-	gap: 10px;
 }
 
 :root
