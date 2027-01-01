@@ -72,8 +72,13 @@ describe('the KVK sidebar', () => {
 		expect(badge).toMatch(
 			/color: var\(--nldesign-component-badge-color\) !important;/,
 		)
-		expect(badge).toMatch(/height: 22px;/)
-		expect(badge).toMatch(/border-radius: 11px;/)
+		// The 22px round shape comes from the shared count badge flag.
+		expect(read('css/token-overrides/kvk.css')).toMatch(
+			/--thematiq-nav-count-badge:\s*1;/,
+		)
+		expect(read('css/token-overrides/kvk.css')).not.toMatch(
+			/--thematiq-nav-count-radius/,
+		)
 	})
 
 	it('draws section labels in 12px 500 capitals in the subtle grey', () => {

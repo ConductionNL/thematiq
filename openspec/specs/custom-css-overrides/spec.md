@@ -112,12 +112,12 @@ implementation of "what an edit is" and it cannot disagree with itself.
 - AND the response MUST include only tokens present in `custom-overrides.css` (not defaults or resolved values)
 
 #### Scenario: Write new overrides
-@e2e exclude covered in part by tests/Unit/Controller/OverridesControllerValidationTest.php::testUnknownTokenIs400 and ::testValidSaveReportsAndAuditsWhatWasWritten, and tests/Unit/Service/RuntimeFile/DirectoryRuntimeFileStoreTest.php::testAWriteReplacesTheFileAndLeavesNoTemporaryFile (phpunit): a token outside the registry is a 400 that writes nothing, a valid save answers 200 with the number written and leaves exactly those tokens in the file, and the write replaces the file without leaving a temporary one. Not asserted: the answer lists a count, not the tokens
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testUnknownTokenIs400 and ::testValidSaveReportsAndAuditsWhatWasWritten, and tests/Unit/Service/RuntimeFile/DirectoryRuntimeFileStoreTest.php::testAWriteReplacesTheFileAndLeavesNoTemporaryFile (phpunit): a token outside the registry is a 400 that writes nothing, a valid save answers 200 with the number written and the tokens it wrote, and leaves exactly those tokens in the file, and the write replaces the file without leaving a temporary one
 - GIVEN the admin clicks Save with a new set of token values
 - WHEN a POST request is made to `/settings/overrides` with the token map
 - THEN the backend MUST validate each token name against the editable token registry
-- AND it MUST write the validated tokens to `custom-overrides.css` atomically (write to temp file, rename)
-- AND it MUST return HTTP 200 with the final set of written tokens
+- AND it MUST write the validated tokens to `custom-overrides.css` through Nextcloud's app data, replacing the file's content in one `putContent` call
+- AND it MUST return HTTP 200 with the final set of written tokens, as `tokens`, next to the `written` count
 
 #### Scenario: Write fails due to filesystem permissions
 @e2e exclude covered by tests/Unit/Service/CustomOverridesWriteRefusedTest.php::testARefusedWriteThrowsAndLeavesTheExistingFileUnchanged and tests/Unit/Controller/OverridesControllerValidationTest.php::testWriteFailureHidesPath (phpunit)

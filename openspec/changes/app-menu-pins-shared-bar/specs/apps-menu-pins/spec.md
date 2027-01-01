@@ -31,7 +31,7 @@ with that address, never by its place in the menu, so its pin and its place in t
 - THEN Mail MUST be pinned and the live region MUST say "Mail pinned to the top bar."
 
 #### Scenario: Pin an app that links to another program
-@e2e exclude covered by tests/vitest/appMenuPins.spec.js::pins an app whose navigation entry links to another program, under the id the server knows (vitest)
+@e2e exclude covered by tests/vitest/appMenuPinsLinkedProgram.spec.js::stores the pin under the entry id and draws it again after a reload (vitest)
 - GIVEN the navigation entry `integration_openproject` links to `https://openproject.example.org`, an address without `/apps/`
 - WHEN the person pins its tile and reloads the page
 - THEN the pin MUST be stored as `integration_openproject` and still be in the bar, leading to that address

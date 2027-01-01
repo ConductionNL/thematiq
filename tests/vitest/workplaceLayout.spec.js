@@ -488,7 +488,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 		expect(listed).toEqual([])
 	})
 
-	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard, Common Ground, Office EU and Proxy Services carry layout defaults among the shipped sets', () => {
+	it('only the Rijkshuisstijl, La Frankendesk, Conduction 2026, its Northwind demo, Zuiddrecht, its four demo schools, KVK, Baarn, Zuidwaard, Common Ground, Office EU and Proxy Services carry layout defaults among the shipped sets', () => {
 		const carriers = JSON.parse(read('token-sets.json'))
 			.filter((entry) => entry.layout !== undefined)
 			.map((entry) => entry.id)
@@ -496,6 +496,7 @@ describe('the layout stylesheets are off unless asked for', () => {
 			'rijkshuisstijl',
 			'frankendesk',
 			'conduction-new',
+			'northwind',
 			'zuiddrecht',
 			'wilgenboom',
 			'vaartveld',

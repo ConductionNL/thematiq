@@ -45,35 +45,51 @@ const INLINE =
 	/(\*\*([^*]+)\*\*)|(\*([^*\s][^*]*)\*)|(_([^_\s][^_]*)_)|(\[([^\]]+)\]\(([^)\s]+)\))/
 
 /**
+ * The nodes of a link match: the link, or only its label when the address may not be linked.
+ *
+ * @param {Array<string>} match The match of INLINE.
+ * @return {Array<object|string>} The nodes.
+ */
+function linkNodes(match) {
+	if (isLink(match[9])) {
+		return [h('a', linkAttrs(match[9]), inline(match[8]))]
+	}
+	return inline(match[8])
+}
+
+/**
+ * The nodes one inline match stands for.
+ *
+ * @param {Array<string>} match The match of INLINE.
+ * @return {Array<object|string>} The nodes.
+ */
+function inlineNodes(match) {
+	if (match[1]) {
+		return [h('strong', inline(match[2]))]
+	}
+	if (match[3] || match[5]) {
+		return [h('em', inline(match[4] || match[6]))]
+	}
+	return linkNodes(match)
+}
+
+/**
  * One line of inline markdown as vnodes and strings.
  *
  * @param {string} source The line.
  * @return {Array<object|string>} The children.
  */
 export function inline(source) {
-	const out = []
-	let rest = source
-	while (rest !== '') {
-		const match = INLINE.exec(rest)
-		if (match === null) {
-			out.push(rest)
-			break
-		}
-		if (match.index > 0) {
-			out.push(rest.slice(0, match.index))
-		}
-		if (match[1]) {
-			out.push(h('strong', inline(match[2])))
-		} else if (match[3] || match[5]) {
-			out.push(h('em', inline(match[4] || match[6])))
-		} else if (isLink(match[9])) {
-			out.push(h('a', linkAttrs(match[9]), inline(match[8])))
-		} else {
-			out.push(...inline(match[8]))
-		}
-		rest = rest.slice(match.index + match[0].length)
+	const match = INLINE.exec(source)
+	if (match === null) {
+		return source === '' ? [] : [source]
 	}
-	return out
+	const before = source.slice(0, match.index)
+	return [
+		...(before === '' ? [] : [before]),
+		...inlineNodes(match),
+		...inline(source.slice(match.index + match[0].length)),
+	]
 }
 
 /**
@@ -95,61 +111,123 @@ function lines(lines) {
 }
 
 /**
+ * The list block of collected items.
+ *
+ * @param {{tag: string, items: Array<string>}} list The list.
+ * @return {object} The block.
+ */
+function listBlock(list) {
+	return h(
+		list.tag,
+		list.items.map((item) => h('li', inline(item))),
+	)
+}
+
+/**
+ * Close the open paragraph and list into blocks.
+ *
+ * @param {object} state The state of the render.
+ * @return {void}
+ */
+function flush(state) {
+	if (state.paragraph.length > 0) {
+		state.blocks.push(h('p', lines(state.paragraph)))
+		state.paragraph = []
+	}
+	if (state.list !== null) {
+		state.blocks.push(listBlock(state.list))
+		state.list = null
+	}
+}
+
+/**
+ * What a heading line is, or null.
+ *
+ * @param {string} line The line.
+ * @return {object|null} The heading block.
+ */
+function headingBlock(line) {
+	const heading = /^(#{3,4})\s+(.+)$/.exec(line.trim())
+	if (heading === null) {
+		return null
+	}
+	return {
+		kind: 'heading',
+		tag: heading[1].length === 3 ? 'h3' : 'h4',
+		text: heading[2].trim(),
+	}
+}
+
+/**
+ * What a list item line is, or null.
+ *
+ * @param {string} line The line.
+ * @return {object|null} The item block.
+ */
+function itemBlock(line) {
+	const bullet = /^\s*[-*]\s+(.+)$/.exec(line)
+	const numbered = /^\s*\d+[.)]\s+(.+)$/.exec(line)
+	if (!bullet && !numbered) {
+		return null
+	}
+	return {
+		kind: 'item',
+		tag: bullet ? 'ul' : 'ol',
+		text: (bullet || numbered)[1].trim(),
+	}
+}
+
+/**
+ * What a line is: blank, heading, list item or paragraph text.
+ *
+ * @param {string} raw The line as written.
+ * @return {object} The block, with its kind.
+ */
+function lineBlock(raw) {
+	const line = raw.replace(/\s+$/, (spaces) => (spaces.length >= 2 ? '  ' : ''))
+	if (line.trim() === '') {
+		return { kind: 'blank' }
+	}
+	return headingBlock(line) || itemBlock(line) || { kind: 'text', text: line }
+}
+
+const HANDLERS = {
+	blank: (state) => flush(state),
+	heading: (state, block) => {
+		flush(state)
+		state.blocks.push(h(block.tag, inline(block.text)))
+	},
+	item: (state, block) => {
+		if (
+			state.paragraph.length > 0
+			|| (state.list !== null && state.list.tag !== block.tag)
+		) {
+			flush(state)
+		}
+		state.list = state.list || { tag: block.tag, items: [] }
+		state.list.items.push(block.text)
+	},
+	text: (state, block) => {
+		if (state.list !== null) {
+			flush(state)
+		}
+		state.paragraph.push(block.text)
+	},
+}
+
+/**
  * Markdown as a list of block vnodes.
  *
  * @param {string} source The markdown.
  * @return {Array<object>} The blocks.
  */
 export function renderMarkdown(source) {
-	const blocks = []
 	const text = typeof source === 'string' ? source.replace(/\r\n?/g, '\n') : ''
-	let paragraph = []
-	let list = null
-
-	const flush = () => {
-		if (paragraph.length > 0) {
-			blocks.push(h('p', lines(paragraph)))
-			paragraph = []
-		}
-		if (list !== null) {
-			blocks.push(
-				h(
-					list.tag,
-					list.items.map((item) => h('li', inline(item))),
-				),
-			)
-			list = null
-		}
-	}
-
+	const state = { blocks: [], paragraph: [], list: null }
 	for (const raw of text.split('\n')) {
-		const line = raw.replace(/\s+$/, (spaces) =>
-			spaces.length >= 2 ? '  ' : '',
-		)
-		const heading = /^(#{3,4})\s+(.+)$/.exec(line.trim())
-		const bullet = /^\s*[-*]\s+(.+)$/.exec(line)
-		const numbered = /^\s*\d+[.)]\s+(.+)$/.exec(line)
-		if (line.trim() === '') {
-			flush()
-		} else if (heading) {
-			flush()
-			blocks.push(
-				h(heading[1].length === 3 ? 'h3' : 'h4', inline(heading[2].trim())),
-			)
-		} else if (bullet || numbered) {
-			const tag = bullet ? 'ul' : 'ol'
-			if (paragraph.length > 0 || (list !== null && list.tag !== tag)) {
-				flush()
-			}
-			list = list || { tag, items: [] }
-			list.items.push((bullet || numbered)[1].trim())
-		} else {
-			if (list !== null) {
-				flush()
-			}
-			paragraph.push(line)
-		}
+		const block = lineBlock(raw)
+		HANDLERS[block.kind](state, block)
 	}
-	flush()
-	return blocks
+	flush(state)
+	return state.blocks
 }
