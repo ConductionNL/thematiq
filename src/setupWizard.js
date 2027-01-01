@@ -100,6 +100,21 @@ function appFile(path) {
  */
 export async function request(method, path, body) {
 	const json = body !== undefined && !(body instanceof FormData)
+	const response = await fetch(url(path), {
+		method,
+		headers: requestHeaders(json),
+		body: json ? JSON.stringify(body) : body,
+	})
+	return { ok: response.ok, status: response.status, data: await jsonOf(response) }
+}
+
+/**
+ * The headers of a request to the app: the request token, and a JSON content type for a JSON body.
+ *
+ * @param {boolean} json Whether the body is JSON.
+ * @return {object} The headers.
+ */
+function requestHeaders(json) {
 	const headers = {
 		requesttoken: (window.OC || {}).requestToken || '',
 		'OCS-APIRequest': 'true',
@@ -107,12 +122,38 @@ export async function request(method, path, body) {
 	if (json) {
 		headers['Content-Type'] = 'application/json'
 	}
-	const response = await fetch(url(path), {
-		method,
-		headers,
-		body: json ? JSON.stringify(body) : body,
-	})
-	return { ok: response.ok, status: response.status, data: await jsonOf(response) }
+	return headers
+}
+
+/**
+ * Send a set file to be stored among the own sets.
+ *
+ * @param {File} file The set file.
+ * @return {Promise<{ok: boolean, status: number, data: object}>}
+ */
+function uploadSet(file) {
+	return request('POST', '/settings/tokensets/upload', uploadForm(file))
+}
+
+/**
+ * The fallback reason for an apply that was refused: the status it answered with.
+ *
+ * @param {{status: number}} answer The answer.
+ * @return {string}
+ */
+function applyFailedMessage(answer) {
+	return t(APP_ID, 'Apply did not work: {status}', { status: answer.status })
+}
+
+/**
+ * Whether an apply was refused outright. A write that failed half-way answers with the parts
+ * (applied, failed) and an error status, which is not a refusal.
+ *
+ * @param {{ok: boolean, data: object}} answer The answer.
+ * @return {boolean}
+ */
+function refusedOutright(answer) {
+	return !answer.ok && !Array.isArray(answer.data.failed)
 }
 
 /**
@@ -289,19 +330,29 @@ function switchCard({ id, label, checked, onChange, hint, disabled }) {
 		},
 		[
 			switchText({ id, label, hint }),
-			h('input', {
-				id,
-				type: 'checkbox',
-				role: 'switch',
-				class: 'tq-setup__toggle',
-				checked,
-				// Disabled, not hidden: it stays in the reading order with its hint (REQ-TQMT-004).
-				disabled: disabled === true,
-				'aria-describedby': hint ? id + '-hint' : undefined,
-				onChange: (event) => onChange(event.target.checked === true),
-			}),
+			switchInput({ id, checked, onChange, hint, disabled }),
 		],
 	)
+}
+
+/**
+ * The switch itself: a checkbox with the switch role, linked to its hint when it has one.
+ *
+ * @param {object} row The switch: id, checked, onChange, hint, disabled.
+ * @return {object} The vnode.
+ */
+function switchInput({ id, checked, onChange, hint, disabled }) {
+	return h('input', {
+		id,
+		type: 'checkbox',
+		role: 'switch',
+		class: 'tq-setup__toggle',
+		checked,
+		// Disabled, not hidden: it stays in the reading order with its hint (REQ-TQMT-004).
+		disabled: disabled === true,
+		'aria-describedby': hint ? id + '-hint' : undefined,
+		onChange: (event) => onChange(event.target.checked === true),
+	})
 }
 
 function switchText({ id, label, hint }) {
@@ -332,19 +383,135 @@ function radioCard({ name, value, checked, onPick, children }) {
 			class: 'tq-setup__card' + (checked ? ' tq-setup__card--on' : ''),
 		},
 		[
-			// The mark column has one width for the radio and the upload icon, so every title lines up.
-			h('span', { class: 'tq-setup__card-mark' }, [
-				h('input', {
-					type: 'radio',
-					name,
-					value,
-					checked,
-					onChange: () => onPick(value),
-				}),
-			]),
+			radioMark({ name, value, checked, onPick }),
 			h('span', { class: 'tq-setup__card-body' }, children),
 		],
 	)
+}
+
+/**
+ * The mark column of a radio card. It has one width for the radio and the upload icon, so every title lines up.
+ *
+ * @param {object} card The card: name, value, checked, onPick.
+ * @return {object} The vnode.
+ */
+function radioMark({ name, value, checked, onPick }) {
+	return h('span', { class: 'tq-setup__card-mark' }, [
+		h('input', {
+			type: 'radio',
+			name,
+			value,
+			checked,
+			onChange: () => onPick(value),
+		}),
+	])
+}
+
+/**
+ * A set card's title: the set's name, or the plain label for the Nextcloud default.
+ *
+ * @param {object} set The set.
+ * @return {object} The vnode.
+ */
+function setTitle(set) {
+	return h(
+		'strong',
+		set.id === NEXTCLOUD_DEFAULT ? t(APP_ID, 'Nextcloud default') : set.name,
+	)
+}
+
+/**
+ * The hidden file input of the upload card.
+ *
+ * @param {Function} onFile Called with the chosen file, or undefined when there is none.
+ * @return {object} The vnode.
+ */
+function uploadInput(onFile) {
+	return h('input', {
+		type: 'file',
+		class: 'tq-setup__upload-input',
+		accept: '.json,application/json',
+		onChange: (event) => onFile(event.target.files && event.target.files[0]),
+	})
+}
+
+/**
+ * The radio group that holds the house style cards.
+ *
+ * @param {Array} cards The cards.
+ * @param {boolean} dense Whether a licence statement sits among them, so the grid packs densely.
+ * @return {object} The vnode.
+ */
+function cardGrid(cards, dense) {
+	return h(
+		'div',
+		{
+			class: ['tq-setup__cards', dense ? 'tq-setup__cards--dense' : null],
+			role: 'radiogroup',
+			'aria-label': t(APP_ID, 'House style'),
+		},
+		cards,
+	)
+}
+
+/**
+ * An action, not a choice: an upload icon where the set cards have their radio, no swatches.
+ *
+ * @return {object} The vnode.
+ */
+function uploadMark() {
+	return h('span', { class: 'tq-setup__card-mark' }, [svgIcon(mdiTrayArrowUp)])
+}
+
+/**
+ * The note that what Nextcloud has now is kept in the version log.
+ *
+ * @return {object} The vnode.
+ */
+function versionLogNote() {
+	return h('p', { class: 'tq-setup__info' }, [
+		svgIcon(mdiInformationOutline),
+		h(
+			'span',
+			t(APP_ID, 'What Nextcloud has now is kept as a version in the log.'),
+		),
+	])
+}
+
+/**
+ * The login page style column: its label, the style cards and the slogan check.
+ *
+ * @param {object} choices The wizard's choices.
+ * @return {object} The vnode.
+ */
+function loginChoices(choices) {
+	return h('div', { class: 'tq-setup__login-choices' }, [
+		h(
+			'strong',
+			{ id: 'tq-setup-login-label', class: 'tq-setup__label' },
+			t(APP_ID, 'Login page style'),
+		),
+		loginStyleCards(choices),
+		sloganCheck(choices),
+	])
+}
+
+/**
+ * The attributes of the login preview: its class, the set's ground colour and hidden from readers.
+ *
+ * @param {boolean} house Whether the house style themes the preview.
+ * @param {string|null} ground The ground colour, when it is the set's.
+ * @return {object} The vnode props.
+ */
+function previewProps(house, ground) {
+	return {
+		class: [
+			'tq-setup__login-preview',
+			house ? null : 'tq-setup__login-preview--nextcloud',
+		],
+		style: ground ? { background: ground } : null,
+		'aria-hidden': 'true',
+	}
 }
 
 function menuIntro() {
@@ -1542,14 +1709,8 @@ export const SetupWizard = {
 				'/api/setup/action/apply',
 				applyRequest(this.state.choices, this.state.licences),
 			)
-			// A write that failed half-way answers with the parts (applied, failed) and an error status.
-			if (!answer.ok && !Array.isArray(answer.data.failed)) {
-				return reasonOf(
-					answer,
-					t(APP_ID, 'Apply did not work: {status}', {
-						status: answer.status,
-					}),
-				)
+			if (refusedOutright(answer)) {
+				return reasonOf(answer, applyFailedMessage(answer))
 			}
 			this.state.result = answer.data
 			return answer.data.completed === true
@@ -1581,18 +1742,23 @@ export const SetupWizard = {
 			if (!file) {
 				return
 			}
-			const answer = await request(
-				'POST',
-				'/settings/tokensets/upload',
-				uploadForm(file),
-			)
+			const answer = await uploadSet(file)
 			if (!answer.ok) {
 				this.state.uploadMessage = uploadError(answer)
 				return
 			}
 			await this.loadSets()
-			this.state.choices.tokenSet =
-				answer.data.id || this.state.choices.tokenSet
+			this.chooseUploaded(answer.data.id)
+		},
+
+		/**
+		 * Choose the set that was just uploaded, and say so.
+		 *
+		 * @param {string|undefined} id The uploaded set's id; the choice stays when there is none.
+		 * @return {void}
+		 */
+		chooseUploaded(id) {
+			this.state.choices.tokenSet = id || this.state.choices.tokenSet
 			this.state.uploadMessage = uploadedNote()
 		},
 
@@ -1699,12 +1865,7 @@ export const SetupWizard = {
 				checked: set.id === this.state.choices.tokenSet,
 				onPick: (id) => this.pickSet(id),
 				children: [
-					h(
-						'strong',
-						set.id === NEXTCLOUD_DEFAULT
-							? t(APP_ID, 'Nextcloud default')
-							: set.name,
-					),
+					setTitle(set),
 					h('span', { class: 'tq-setup__hint' }, this.licenceLine(set)),
 					setSwatches(set.theming || {}),
 				],
@@ -1725,17 +1886,8 @@ export const SetupWizard = {
 					class: 'tq-setup__card tq-setup__card--upload',
 				},
 				[
-					h('input', {
-						type: 'file',
-						class: 'tq-setup__upload-input',
-						accept: '.json,application/json',
-						onChange: (event) =>
-							this.upload(event.target.files && event.target.files[0]),
-					}),
-					// An action, not a choice: an upload icon where the set cards have their radio, no swatches.
-					h('span', { class: 'tq-setup__card-mark' }, [
-						svgIcon(mdiTrayArrowUp),
-					]),
+					uploadInput((file) => this.upload(file)),
+					uploadMark(),
 					uploadCardBody(),
 				],
 			)
@@ -1761,18 +1913,7 @@ export const SetupWizard = {
 			if (needed !== null && at !== -1) {
 				cards.splice(at + 1, 0, this.licence(needed))
 			}
-			return h(
-				'div',
-				{
-					class: [
-						'tq-setup__cards',
-						needed !== null ? 'tq-setup__cards--dense' : null,
-					],
-					role: 'radiogroup',
-					'aria-label': t(APP_ID, 'House style'),
-				},
-				cards,
-			)
+			return cardGrid(cards, needed !== null)
 		},
 
 		/**
@@ -1841,16 +1982,7 @@ export const SetupWizard = {
 					{ class: 'tq-setup__cells tq-setup__cells--four' },
 					themeCells(theming, this.state.nextcloudNow),
 				),
-				h('p', { class: 'tq-setup__info' }, [
-					svgIcon(mdiInformationOutline),
-					h(
-						'span',
-						t(
-							APP_ID,
-							'What Nextcloud has now is kept as a version in the log.',
-						),
-					),
-				]),
+				versionLogNote(),
 			])
 		},
 
@@ -1859,15 +1991,7 @@ export const SetupWizard = {
 			return h('div', { class: 'tq-setup__step' }, [
 				loginIntro(),
 				h('div', { class: 'tq-setup__login' }, [
-					h('div', { class: 'tq-setup__login-choices' }, [
-						h(
-							'strong',
-							{ id: 'tq-setup-login-label', class: 'tq-setup__label' },
-							t(APP_ID, 'Login page style'),
-						),
-						loginStyleCards(choices),
-						sloganCheck(choices),
-					]),
+					loginChoices(choices),
 					this.loginPreview(),
 				]),
 			])
@@ -1881,26 +2005,16 @@ export const SetupWizard = {
 		 */
 		loginPreview() {
 			const choices = this.state.choices
-			const { house, colour, buttonText, ground, name } = previewLook(
+			const look = previewLook(
 				choices.loginStyle === 'house-style',
 				this.chosenSet,
 			)
-			return h(
-				'div',
-				{
-					class: [
-						'tq-setup__login-preview',
-						house ? null : 'tq-setup__login-preview--nextcloud',
-					],
-					style: ground ? { background: ground } : null,
-					'aria-hidden': 'true',
-				},
-				[
-					this.loginLogo(ground),
-					loginCard(colour, buttonText),
-					loginFooter(name, { ground, hideSlogan: choices.hideSlogan }),
-				],
-			)
+			const { house, colour, buttonText, ground, name } = look
+			return h('div', previewProps(house, ground), [
+				this.loginLogo(ground),
+				loginCard(colour, buttonText),
+				loginFooter(name, { ground, hideSlogan: choices.hideSlogan }),
+			])
 		},
 
 		/**
@@ -2065,6 +2179,19 @@ export const SetupWizard = {
 }
 
 /**
+ * The wizard's own container, added to `body`.
+ *
+ * @return {HTMLElement} The container.
+ */
+function mountPoint() {
+	const container = document.createElement('div')
+	container.id = CONTAINER_ID
+	container.setAttribute('data-thematiq-setup-wizard', '')
+	document.body.appendChild(container)
+	return container
+}
+
+/**
  * Open the wizard in its own container on `body`; once at a time.
  *
  * @param {object|null} [status] The setup status; the page's `setup_status` when left out.
@@ -2075,10 +2202,7 @@ export function open(status) {
 	if (document.getElementById(CONTAINER_ID) !== null) {
 		return null
 	}
-	const container = document.createElement('div')
-	container.id = CONTAINER_ID
-	container.setAttribute('data-thematiq-setup-wizard', '')
-	document.body.appendChild(container)
+	const container = mountPoint()
 	let app = null
 	app = createApp(SetupWizard, {
 		status: status === undefined ? preloadedStatus() : status,
