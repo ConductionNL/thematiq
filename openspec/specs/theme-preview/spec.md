@@ -16,6 +16,7 @@ starting a preview MUST validate the token set id via `TokenSetService::isValidT
 reject invalid ids.
 
 #### Scenario: Starting a preview writes only user values
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewWritesBothUserValuesWithExpiry and ::testStartPreviewLeavesTheInstanceWideSetAndOtherUsersAlone (phpunit)
 
 - GIVEN an admin with uid `admin` and active instance-wide token set `rijkshuisstijl`
 - WHEN the admin starts a preview of `amsterdam`
@@ -24,6 +25,7 @@ reject invalid ids.
 - AND the app value `token_set` MUST remain `rijkshuisstijl` unchanged
 
 #### Scenario: Invalid token set id is rejected
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testStartPreviewRejectsInvalidId and tests/Unit/Controller/PreviewControllerTest.php::testStartReturns400ForInvalidId (phpunit)
 
 - GIVEN a preview start request for id `does-not-exist`
 - WHEN `ThemePreviewService::startPreview()` validates the id
@@ -52,6 +54,7 @@ menu-labels, and the per-app exclusion guard MUST keep their active behaviour. A
 failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 
 #### Scenario: Non-admin users are never affected
+@e2e exclude covered in part by tests/Unit/Service/ThemePreviewServiceTest.php::testAnAdminsPreviewDoesNotReachAnotherUser and tests/Unit/Service/ThemePreviewBannerServiceTest.php::testInactivePreviewEmitsNothing (phpunit): another user resolves the instance-wide set and gets no banner payload. Not asserted: the rendered pages of a second user
 
 - GIVEN an admin is actively previewing `amsterdam`
 - AND a second, non-admin user browses the instance
@@ -60,6 +63,7 @@ failure (no session, CLI/occ, cron, exception) MUST fall back to the active set.
 - AND no preview banner markup, script, or style MUST be present in their pages
 
 #### Scenario: Previewing admin sees the previewed set on real pages
+@e2e exclude covered in part by tests/Unit/Service/ThemePreviewServiceTest.php::testResolveEffectiveTokenSetReturnsPreviewedSetWhenAllValid (phpunit): the previewing admin resolves the previewed set. Not asserted: the stylesheets loaded on a real page and that custom overrides load last
 
 - GIVEN an admin has an active, non-expired preview of `amsterdam`
 - WHEN that admin loads any themed page (Files, Dashboard, the settings area)
@@ -130,6 +134,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 (non-expired) preview MUST return HTTP 400 and change nothing.
 
 #### Scenario: Endpoints are admin-only
+@e2e exclude covered in part by tests/Unit/Controller/PreviewControllerTest.php::testAllMethodsAreAdminAnnotated (phpunit): every preview endpoint carries the admin-setting check. Not asserted: a non-admin request rejected at runtime
 
 - GIVEN an unauthenticated caller or an authenticated non-admin user
 - WHEN any `/settings/preview*` endpoint is called
@@ -137,6 +142,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
   MUST change
 
 #### Scenario: Publish promotes preview to instance-wide active
+@e2e exclude covered in part by tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewSetsAppValueAndClearsUserValues and tests/Unit/Controller/PreviewControllerTest.php::testPublishReturnsOkWithPublishedTokenSet (phpunit): the app value becomes the previewed set and the preview user values are deleted. Not asserted: other users' later page loads
 
 - GIVEN admin `admin` has an active preview of `amsterdam` and the active set is
   `rijkshuisstijl`
@@ -146,6 +152,7 @@ never from request input. Publish MUST promote the caller's previewed id to the 
 - AND every user's subsequent page loads MUST render `amsterdam`
 
 #### Scenario: Publish without an active preview
+@e2e exclude covered by tests/Unit/Service/ThemePreviewServiceTest.php::testPublishPreviewThrowsWhenNoActivePreview and tests/Unit/Controller/PreviewControllerTest.php::testPublishReturns400WhenNoActivePreview (phpunit)
 
 - GIVEN the caller has no preview user values (or only expired ones)
 - WHEN `POST /settings/preview/publish` is called
