@@ -1357,6 +1357,32 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-nav-caption-inset-fixed: 1` (1 Jan 2027, from frankendesk): a
+ * navigation group caption is set in from its inline start by
+ * `--thematiq-nav-caption-inset-start` (0 by default) and not at its end. The
+ * !important keeps the set's earlier !important padding as it was.
+ * Sets without the flag keep the caption's own padding. */
+@container style(--thematiq-nav-caption-inset-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		padding-inline: var(--thematiq-nav-caption-inset-start, 0) 0 !important;
+	}
+}
+
+/* `--thematiq-nav-caption-ellipsis: 1` (1 Jan 2027, from zuiddrecht): a long
+ * navigation group caption stays on one line and ends in an ellipsis. Sets
+ * without the flag let it wrap. The selector has no :root, like the caption
+ * block above, so the collapsed rail still wins. */
+@container style(--thematiq-nav-caption-ellipsis: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {

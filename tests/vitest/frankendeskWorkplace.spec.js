@@ -528,9 +528,17 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(
 			decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top'],
 		).toBe('0')
-		expect(decls('.app-navigation-caption__name')['padding-inline']).toBe(
-			'10px 0',
-		)
+		// The caption's inset is the shared --thematiq-nav-caption-inset-fixed rule.
+		const captionTokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-caption-inset-/, (d) => {
+					captionTokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(captionTokens['--thematiq-nav-caption-inset-fixed']).toBe('1')
+		expect(captionTokens['--thematiq-nav-caption-inset-start']).toBe('10px')
 	})
 })
 
