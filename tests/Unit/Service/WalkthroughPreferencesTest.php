@@ -143,4 +143,80 @@ final class WalkthroughPreferencesTest extends TestCase {
 			actual: $preferences->state(userId: null)
 		);
 	}//end testTheStateCarriesVersionCores()
+
+	/**
+	 * The recent items are stored for one person only, as the five fields of each item.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public function testRecentItemsAreStoredPerPersonWithOnlyTheirFields(): void {
+		$preferences = $this->preferences();
+		$item = [
+			'title'    => 'Rollout-plan-phase-2.pdf',
+			'subline'  => 'in Plans',
+			'url'      => '/f/1',
+			'icon'     => 'icon-file',
+			'provider' => 'files',
+			'typed'    => 'rollout',
+		];
+
+		$stored = $preferences->set(userId: 'anna', key: WalkthroughPreferences::RECENT, value: (string)json_encode([$item]));
+
+		$this->assertSame(
+			expected: [
+				[
+					'title'    => 'Rollout-plan-phase-2.pdf',
+					'subline'  => 'in Plans',
+					'url'      => '/f/1',
+					'icon'     => 'icon-file',
+					'provider' => 'files',
+				],
+			],
+			actual: json_decode((string)$stored, true)
+		);
+		$this->assertNull(actual: $preferences->get(userId: 'bram', key: WalkthroughPreferences::RECENT));
+		$this->assertStringNotContainsString(needle: 'rollout"', haystack: (string)$stored);
+	}//end testRecentItemsAreStoredPerPersonWithOnlyTheirFields()
+
+	/**
+	 * At most eight items stay, a url is kept once, and an item without a url is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public function testRecentItemsKeepEightWithoutDuplicates(): void {
+		$items = [['title' => 'no url']];
+		for ($index = 0; $index < 12; $index++) {
+			$items[] = ['title' => 'Item ' . $index, 'url' => '/r/' . ($index % 10)];
+		}
+
+		$kept = json_decode(WalkthroughPreferences::recentItems(value: (string)json_encode($items)), true);
+
+		$this->assertCount(expectedCount: WalkthroughPreferences::RECENT_MAX_ITEMS, haystack: $kept);
+		$this->assertSame(expected: ['/r/0', '/r/1', '/r/2', '/r/3', '/r/4', '/r/5', '/r/6', '/r/7'], actual: array_column($kept, 'url'));
+		$this->assertSame(expected: 'Item 0', actual: $kept[0]['title']);
+	}//end testRecentItemsKeepEightWithoutDuplicates()
+
+	/**
+	 * Clearing, or sending anything that is not a list, removes the stored list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/search-ask-assistant/specs/header-search-ask/spec.md
+	 */
+	public function testClearingOrGarbageRemovesTheRecentItems(): void {
+		$preferences = $this->preferences();
+		$preferences->set(userId: 'anna', key: WalkthroughPreferences::RECENT, value: '[{"url":"/f/1"}]');
+		$this->assertNotNull(actual: $preferences->get(userId: 'anna', key: WalkthroughPreferences::RECENT));
+
+		$this->assertNull(actual: $preferences->set(userId: 'anna', key: WalkthroughPreferences::RECENT, value: '[]'));
+		$this->assertNull(actual: $preferences->get(userId: 'anna', key: WalkthroughPreferences::RECENT));
+
+		$preferences->set(userId: 'anna', key: WalkthroughPreferences::RECENT, value: '[{"url":"/f/1"}]');
+		$this->assertNull(actual: $preferences->set(userId: 'anna', key: WalkthroughPreferences::RECENT, value: '{"url":"/f/1"}'));
+		$this->assertNull(actual: $preferences->get(userId: 'anna', key: WalkthroughPreferences::RECENT));
+	}//end testClearingOrGarbageRemovesTheRecentItems()
 }//end class
