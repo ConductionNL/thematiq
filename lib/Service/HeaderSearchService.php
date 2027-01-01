@@ -271,13 +271,7 @@ class HeaderSearchService {
 	 */
 	public function inject(): void {
 		try {
-			$user = $this->userSession->getUser();
-			$userId = null;
-			if ($user !== null) {
-				$userId = $user->getUID();
-			}
-
-			if ($this->provide(userId: $userId, language: $this->l10nFactory->findLanguage()) === true) {
+			if ($this->provide(userId: $this->signedInUserId(), language: $this->l10nFactory->findLanguage()) === true) {
 				$this->emitAssets();
 			}
 		} catch (Throwable $error) {
@@ -289,9 +283,20 @@ class HeaderSearchService {
 	}//end inject()
 
 	/**
+	 * The uid of the signed-in person.
+	 *
+	 * @return string|null The uid, or null when nobody is signed in.
+	 */
+	private function signedInUserId(): ?string {
+		return $this->userSession->getUser()?->getUID();
+	}//end signedInUserId()
+
+	/**
 	 * Load the panel's script and stylesheet.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) - \OCP\Util is the Nextcloud API for asset injection.
 	 */
 	protected function emitAssets(): void {
 		Util::addScript(application: AppIdentity::APP_ID, file: self::ASSET);
