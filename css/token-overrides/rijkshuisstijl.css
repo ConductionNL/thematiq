@@ -94,6 +94,13 @@
 	--thematiq-nav-entry-plain: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 0;
+	--thematiq-nav-settings-button: 1;
+	--thematiq-nav-settings-button-height: 54px;
+	--thematiq-nav-settings-button-padding: 12px 10px;
+	--thematiq-nav-settings-button-font-size: 20px;
+	--thematiq-nav-create-button-type: 1;
+	--thematiq-nav-create-button-font-size: 20px;
+	--thematiq-nav-create-button-font-weight: 700;
 	--thematiq-nav-entry-height: 54px;
 	--thematiq-nav-inset: 10px;
 	--thematiq-nav-font-size: 20px;
@@ -968,10 +975,11 @@ html {
 	width: 100% !important;
 	background-color: var(--nldesign-color-primary) !important;
 	color: var(--nldesign-color-primary-text) !important;
-	font-size: 20px !important;
-	font-weight: 700 !important;
 }
 
+/* The create button's 20px bold type is the shared
+ * --thematiq-nav-create-button-type rule (tokens in :root above); its colour
+ * follows the scheme, so it stays here. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -979,8 +987,6 @@ html {
 	.button-vue
 	:is(.button-vue__text, .button-vue__icon) {
 	color: var(--nldesign-color-primary-text) !important;
-	font-size: 20px !important;
-	font-weight: 700 !important;
 }
 
 /* The lists' 22px 14px 8px padding is the shared --thematiq-nav-list-padded
@@ -1100,21 +1106,16 @@ html {
 	padding: 0 14px 20px !important;
 }
 
+/* The button's 54px row, 12px 10px padding and 20px regular label are the
+ * shared --thematiq-nav-settings-button rule (tokens in :root above); its
+ * colour follows the scheme, so it stays here. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> div:first-child
 	> .button-vue {
-	width: 100% !important;
-	height: 54px !important;
-	min-height: 54px !important;
-	padding: 12px 10px !important;
-	border: 0 !important;
-	background: transparent !important;
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
-	font-size: 20px !important;
-	font-weight: 400 !important;
 }
 
 :root
@@ -1129,8 +1130,6 @@ html {
 	margin: 0;
 	padding: 0;
 	color: var(--rijkshuisstijl-color-foreground-link) !important;
-	font-size: 20px !important;
-	font-weight: 400 !important;
 	line-height: 30px;
 }
 

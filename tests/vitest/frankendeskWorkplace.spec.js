@@ -779,7 +779,18 @@ describe('the La Frankendesk navigation create button', () => {
 			}
 		})
 		expect(out.height).toBe('40px')
-		expect(out['font-size']).toBe('15px')
+		// The 15px type is the shared --thematiq-nav-create-button-type rule, by tokens.
+		const tokens = {}
+		CSS.walkRules((rule) => {
+			if (rule.selector === ':root' && rule.parent.type === 'root') {
+				rule.walkDecls(/^--/, (decl) => {
+					tokens[decl.prop] = decl.value.trim()
+				})
+			}
+		})
+		expect(tokens['--thematiq-nav-create-button-type']).toBe('1')
+		expect(tokens['--thematiq-nav-create-button-font-size']).toBe('15px')
+		expect(out['font-size']).toBeUndefined()
 		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
 		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
 	})
