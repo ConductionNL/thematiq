@@ -200,15 +200,6 @@ body {
 	font-weight: 400 !important;
 }
 
-/* A group caption: 6px above its first entry, 20px under the group before. */
-
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
-	--thematiq-nav-caption-tracking: 0.06em;
-
-	font-family: var(--nldesign-font-family) !important;
-}
-
 /* An entry: square, 14px medium. The 34px row comes from the shared layer. */
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -439,6 +430,12 @@ body {
    (design-system baarn --sc-work-text, the department page's Files tile). The white glyph on the gold is the board's; the tile's name
    is its tooltip and label, so the gold carries no text. */
 :root body {
+	/* A group caption: the shared caption rules in css/component-scopes.css
+	 * read these. They sit on body, where the dark scheme declares the colour. */
+	--thematiq-nav-caption-color: var(--baarn-navigation-caption-color);
+	--thematiq-nav-caption-tracking: 0.06em;
+	--thematiq-nav-caption-eyebrow: 1;
+	--thematiq-nav-caption-family: var(--nldesign-font-family);
 	--sc-primary: var(--baarn-color-blue);
 	--sc-primary-deep: var(--baarn-color-blue-deep);
 	--sc-accent: var(--baarn-color-gold);
