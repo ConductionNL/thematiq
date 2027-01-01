@@ -155,6 +155,9 @@
 	--thematiq-nav-new-sized: 1;
 	--thematiq-nav-new-height: 42px;
 	--thematiq-nav-new-radius: 0;
+	--thematiq-nav-new-font: 1;
+	--thematiq-nav-new-font-size: 15px;
+	--thematiq-nav-new-font-weight: 400;
 	--baarn-navigation-active-color: var(--baarn-color-gold-ink);
 
 	/* The board's caption grey (#6F6F6F, 5.0:1 on white): a step lighter
@@ -182,25 +185,9 @@ body {
 	border-radius: 0;
 }
 
-/* The create button: 42px, square (the shared --thematiq-nav-new-sized rule,
-   tokens in :root above), 15px regular. */
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.cn-app-nav__primary-action, .app-navigation-new)
-	.button-vue {
-	font-size: 15px;
-	font-weight: 400 !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.cn-app-nav__primary-action, .app-navigation-new)
-	.button-vue
-	:is(.button-vue__text, span) {
-	font-size: 15px;
-	font-weight: 400 !important;
-}
+/* The create button: 42px, square (the shared --thematiq-nav-new-sized rule)
+   in 15px regular (the shared --thematiq-nav-new-font rule), tokens in :root
+   above. */
 
 /* An entry: square, 14px medium. The 34px row comes from the shared layer. */
 :is(#content, #content-vue)

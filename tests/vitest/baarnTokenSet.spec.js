@@ -610,9 +610,10 @@ describe('baarn: the app navigation of the DqSidebar board', () => {
 		expect(OVERRIDES).toMatch(/--thematiq-nav-font-weight:\s*500;/)
 		expect(OVERRIDES).toMatch(/--thematiq-nav-name-font-size:\s*14px;/)
 		expect(OVERRIDES).not.toMatch(/--thematiq-nav-name-row/)
-		expect(rule('.button-vue {\n\tfont-size: 15px')).toMatch(
-			/font-weight:\s*400 !important;/,
-		)
+		// the create button's 15px regular is the shared --thematiq-nav-new-font rule
+		expect(OVERRIDES).toMatch(/--thematiq-nav-new-font:\s*1;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-new-font-size:\s*15px;/)
+		expect(OVERRIDES).toMatch(/--thematiq-nav-new-font-weight:\s*400;/)
 	})
 
 	it("holds every row at the shell canon's 34px with :root strength", () => {
