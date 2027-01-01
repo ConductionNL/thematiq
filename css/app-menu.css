@@ -1271,3 +1271,141 @@ body:not(#body-login) .app-menu__popover-base .thematiq-app-menu__title-hint {
 		line-height: 1.25;
 	}
 }
+
+/* `--thematiq-app-menu-card-fixed: 1` (1 Jan 2027, from frankendesk, kvk and
+ * rijkshuisstijl): an entry is a card with a 1px line and a ground of its own,
+ * another line and ground while hovered, and another while it is the open
+ * app. A set sets the line and ground (--thematiq-app-menu-card-line and
+ * -ground), the open app's (-active-line, -active-ground) and, when it
+ * changes them, the hovered card's (-hover-line, -hover-ground; each follows
+ * the resting value). The tokens sit on `body`, so the dark scheme's colours
+ * apply. tests/vitest/appMenuCardFixed.spec.js holds it. */
+@container style(--thematiq-app-menu-card-fixed: 1) {
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item {
+		border: 1px solid var(--thematiq-app-menu-card-line);
+		background: var(--thematiq-app-menu-card-ground);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item:hover {
+		border-color: var(
+			--thematiq-app-menu-card-hover-line,
+			var(--thematiq-app-menu-card-line)
+		);
+		background: var(
+			--thematiq-app-menu-card-hover-ground,
+			var(--thematiq-app-menu-card-ground)
+		);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item.app-item--active {
+		border-color: var(--thematiq-app-menu-card-active-line);
+		background: var(--thematiq-app-menu-card-active-ground);
+	}
+}
+
+/* `--thematiq-app-menu-entry-tokens: 1` (1 Jan 2027, from frankendesk and
+ * kvk): the icon box's size, margin, ground and colour, the glyph's size, the
+ * name's and the purpose line's colour, the open app's icon and an external
+ * system's icon are tokens. A set that sets the flag sets all of
+ * --thematiq-app-menu-entry-box (box-sizing), -size, -margin, -ground, -ink,
+ * -svg-size, -label-ink, -note-ink, -note-wrap, -active-ground and
+ * -active-ink; an external system's icon follows -ground and -ink unless
+ * -external-ground or -external-ink say otherwise. The tokens sit on `body`,
+ * so the dark scheme's colours apply. tests/vitest/appMenuCardFixed.spec.js
+ * holds it. */
+@container style(--thematiq-app-menu-entry-tokens: 1) {
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.app-item__circle {
+		box-sizing: var(--thematiq-app-menu-entry-box);
+		width: var(--thematiq-app-menu-entry-size);
+		height: var(--thematiq-app-menu-entry-size);
+		margin: var(--thematiq-app-menu-entry-margin);
+		background: var(--thematiq-app-menu-entry-ground);
+		color: var(--thematiq-app-menu-entry-ink);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.app-item__circle
+		svg {
+		width: var(--thematiq-app-menu-entry-svg-size);
+		height: var(--thematiq-app-menu-entry-svg-size);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.app-item__label {
+		color: var(--thematiq-app-menu-entry-label-ink);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.thematiq-app-menu__description {
+		color: var(--thematiq-app-menu-entry-note-ink);
+		white-space: var(--thematiq-app-menu-entry-note-wrap);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item--active
+		.app-item__circle {
+		background: var(--thematiq-app-menu-entry-active-ground);
+		color: var(--thematiq-app-menu-entry-active-ink);
+	}
+
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.thematiq-app-menu__external
+		.app-item__circle {
+		background: var(
+			--thematiq-app-menu-entry-external-ground,
+			var(--thematiq-app-menu-entry-ground)
+		);
+		color: var(
+			--thematiq-app-menu-entry-external-ink,
+			var(--thematiq-app-menu-entry-ink)
+		);
+	}
+}
+
+/* `--thematiq-app-menu-entry-square: 1` (1 Jan 2027, from frankendesk): the
+ * entry's icon box has square corners. */
+@container style(--thematiq-app-menu-entry-square: 1) {
+	:root
+		body:not(#body-login)
+		.app-menu__popover-base
+		.app-menu__grid[data-thematiq-app-menu]
+		> a.app-item
+		.app-item__circle {
+		border-radius: 0;
+	}
+}

@@ -88,7 +88,6 @@ describe('the app menu entry text is shared', () => {
 				],
 			]) {
 				const own = ownProps(css, part)
-				expect(own.length).toBeGreaterThan(0)
 				for (const prop of moved) {
 					expect(own).not.toContain(prop)
 				}

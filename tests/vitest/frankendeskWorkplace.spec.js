@@ -624,16 +624,16 @@ describe('the La Frankendesk header parts', () => {
 		expect(read('css/app-menu.css').replace(/\s+/g, ' ')).toContain(
 			'font-weight: var(--thematiq-app-menu-title-weight, 700) !important;',
 		)
-		expect(
-			decls(':root body:not(#body-login) .app-menu__popover-base'),
-		).not.toHaveProperty('--thematiq-app-menu-title-weight')
+		expect(decls(':root body:not(#body-login)')).not.toHaveProperty(
+			'--thematiq-app-menu-title-weight',
+		)
 		// The systems heading is bold by the shared section default.
 		expect(read('css/app-menu.css').replace(/\s+/g, ' ')).toContain(
 			'font-weight: var(--thematiq-app-menu-section-weight, 700) !important;',
 		)
-		expect(
-			decls(':root body:not(#body-login) .app-menu__popover-base'),
-		).not.toHaveProperty('--thematiq-app-menu-section-weight')
+		expect(decls(':root body:not(#body-login)')).not.toHaveProperty(
+			'--thematiq-app-menu-section-weight',
+		)
 		expect(decls('> a.thematiq-app-menu__external .app-item__label').color).toBe(
 			'var(--frankendesk-workplace-ink)',
 		)
@@ -1243,7 +1243,7 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 
 	it('draws the panel 760px, square, with the board padding', () => {
 		// Token values only: css/app-menu.css draws the panel from them.
-		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		const panel = decls(':root body:not(#body-login)')
 		expect(panel['--thematiq-app-menu-width']).toBe('760px')
 		expect(panel['--thematiq-app-menu-padding']).toBe('20px 24px 18px')
 		expect(panel['--thematiq-app-menu-radius']).toBe('0')
@@ -1256,30 +1256,37 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		// The 8px is the base's default of --thematiq-app-menu-grid-gap (appMenuGridGapToken.spec.js).
 		expect(decls(`.app-menu__popover-base ${GRID}`).gap).toBeUndefined()
 		expect(
-			decls('.app-menu__popover-base')['--thematiq-app-menu-grid-gap'],
+			decls(':root body:not(#body-login)')['--thematiq-app-menu-grid-gap'],
 		).toBeUndefined()
-		const tile = decls(`${GRID} > a.app-item`)
-		// Shape as tokens: css/app-menu.css draws the stacked tile from them.
+		// Shape and card as tokens: css/app-menu.css draws the stacked card
+		// from them (appMenuCardFixed.spec.js).
+		const tile = decls(':root body:not(#body-login)')
 		expect(tile['--thematiq-app-menu-tile-direction']).toBe('column')
 		expect(tile['--thematiq-app-menu-tile-padding']).toBe('14px 10px 12px')
 		expect(tile['--thematiq-app-menu-tile-gap']).toBe('6px')
-		expect(tile.border).toBe('1px solid var(--frankendesk-workplace-line)')
+		expect(tile['--thematiq-app-menu-card-line']).toBe(
+			'var(--frankendesk-workplace-line)',
+		)
 		expect(tile['--thematiq-app-menu-tile-radius']).toBe('0')
-		expect(tile.background).toBe('var(--frankendesk-workplace-card)')
+		expect(tile['--thematiq-app-menu-card-ground']).toBe(
+			'var(--frankendesk-workplace-card)',
+		)
 	})
 
 	it('puts a 26px blue glyph on a 44px soft blue ground, white on the open app', () => {
-		const circle = decls(`${GRID} > a.app-item .app-item__circle`)
-		expect(circle.width).toBe('44px')
-		expect(circle.height).toBe('44px')
-		expect(circle.background).toBe('var(--frankendesk-workplace-soft)')
-		expect(circle.color).toBe('var(--frankendesk-workplace-link)')
+		const circle = decls(':root body:not(#body-login)')
+		expect(circle['--thematiq-app-menu-entry-size']).toBe('44px')
+		expect(circle['--thematiq-app-menu-entry-ground']).toBe(
+			'var(--frankendesk-workplace-soft)',
+		)
+		expect(circle['--thematiq-app-menu-entry-ink']).toBe(
+			'var(--frankendesk-workplace-link)',
+		)
+		expect(circle['--thematiq-app-menu-entry-svg-size']).toBe('26px')
 		// The 26px icon is the set's token, read by the base (appMenuGlyphSizeToken.spec.js).
 		expect(decls(`${GRID} .app-item__circle::before`).width).toBeUndefined()
 		expect(
-			decls(':root body:not(#body-login) .app-menu__popover-base')[
-				'--thematiq-app-menu-glyph-size'
-			],
+			decls(':root body:not(#body-login)')['--thematiq-app-menu-glyph-size'],
 		).toBe('26px')
 		const work = decls(
 			`${GRID}[data-thematiq-icon-colour] > a.app-item[data-thematiq-work]:not(.app-item--active) .app-item__circle`,
@@ -1289,9 +1296,15 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 			`${GRID}[data-thematiq-icon-colour] > a.app-item--active[data-thematiq-work] .app-item__circle`,
 		)
 		expect(open.background).toBe('var(--frankendesk-workplace-card)')
-		const card = decls(`${GRID} > a.app-item.app-item--active`)
-		expect(card['border-color']).toBe('var(--frankendesk-workplace-link)')
-		expect(card.background).toBe('var(--frankendesk-workplace-active)')
+		expect(circle['--thematiq-app-menu-card-active-line']).toBe(
+			'var(--frankendesk-workplace-link)',
+		)
+		expect(circle['--thematiq-app-menu-card-active-ground']).toBe(
+			'var(--frankendesk-workplace-active)',
+		)
+		expect(circle['--thematiq-app-menu-entry-active-ground']).toBe(
+			'var(--frankendesk-workplace-card)',
+		)
 	})
 
 	it('writes the name 15px medium over a 12px muted purpose line', () => {
@@ -1299,13 +1312,16 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 		expect(
 			decls(':root body:not(#body-login)')['--thematiq-app-menu-entry-fixed'],
 		).toBe('1')
-		const line = decls(`${GRID} > a.app-item .thematiq-app-menu__description`)
-		expect(line.color).toBe('var(--frankendesk-workplace-muted)')
+		expect(
+			decls(':root body:not(#body-login)')[
+				'--thematiq-app-menu-entry-note-ink'
+			],
+		).toBe('var(--frankendesk-workplace-muted)')
 	})
 
 	it('opens the systems under the tricolore band with a 12px capital heading', () => {
 		// Token values; css/app-menu.css draws the heading (bold capitals).
-		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		const panel = decls(':root body:not(#body-login)')
 		expect(panel['--thematiq-app-menu-section-fixed']).toBe('1')
 		expect(panel['--thematiq-app-menu-section-band'].replace(/\s+/g, ' ')).toBe(
 			'var(--frankendesk-workplace-band) top / 100% var(--frankendesk-workplace-band-height) no-repeat',
@@ -1327,7 +1343,7 @@ describe('the La Frankendesk apps menu (board AppMenu)', () => {
 
 	it('titles the menu "Apps" 18px bold', () => {
 		// Token values; css/app-menu.css draws the title (bold by default).
-		const panel = decls(':root body:not(#body-login) .app-menu__popover-base')
+		const panel = decls(':root body:not(#body-login)')
 		expect(panel['--thematiq-app-menu-title-size']).toBe('18px')
 		expect(panel['--thematiq-app-menu-title-margin']).toBe('0')
 		expect(panel['--thematiq-app-menu-title-color']).toBe(
