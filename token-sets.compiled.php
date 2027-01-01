@@ -6,7 +6,7 @@
 // GENERATED from token-sets.json by `composer compile:manifest`; do not edit.
 // Used only while its hash matches the JSON; see lib/Service/CompiledJsonFile.php.
 
-return ['hash'=>'64c6c1ee8c39c0f4','data'=>[0=>['id'=>'nextcloud',
+return ['hash'=>'e0745839c356cd35','data'=>[0=>['id'=>'nextcloud',
 'name'=>'Nextcloud (Base)',
 'description'=>'Stock Nextcloud appearance — system fonts, rounded corners, Nextcloud blue (#00679e)',
 'design_system'=>'none',
@@ -888,8 +888,10 @@ return ['hash'=>'64c6c1ee8c39c0f4','data'=>[0=>['id'=>'nextcloud',
 4=>'calendar'],
 'hidden'=>[0=>'dashboard'],
 'topBarTitles'=>true],
-'app_menu'=>['app_titles'=>['launchpad'=>['nl'=>'Vandaag',
-'en'=>'Today']]]],
+'app_menu'=>['app_titles'=>['dossiq'=>['nl'=>'Zaken',
+'en'=>'Cases'],
+'integration_openproject'=>['nl'=>'Projecten',
+'en'=>'Projects']]]],
 48=>['id'=>'northwind',
 'name'=>'Northwind',
 'description'=>'The Northwind demo company: Conduction 2026 with a white workplace bar and navy ink on Nextcloud and OpenProject. Extends conduction-new and overrides only the workplace header tokens.',
