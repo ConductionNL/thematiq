@@ -459,6 +459,9 @@
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;
 	--thematiq-widget-card-square: 1;
+	/* The create menu keeps the boards' 8px, like a dialog; the container
+	   radius the shared sheet falls back to is square in this set. */
+	--thematiq-quick-add-menu-radius: 8px;
 	/* The boards pad a card body 22px; the library's list rows indent 2px
 	   more, so the set pads 20px (compdiff on kvk/Dashboard). */
 	--thematiq-widget-body-padded: 1;
@@ -1336,9 +1339,6 @@ html {
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
 	inset-block-start: calc(50% + 32px);
-	/* A dropped menu keeps the boards' 8px, like a dialog; the container
-	   radius it reads in the shared sheet is square in this set. */
-	border-radius: 8px;
 }
 
 /* Nextcloud draws the collapsed search as `.unified-search-input__button`

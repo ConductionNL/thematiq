@@ -107,6 +107,7 @@ html {
 	--thematiq-quick-add-written-ink: 1;
 	--thematiq-quick-add-size: 40px;
 	--thematiq-quick-add-radius: 6px;
+	--thematiq-quick-add-menu-radius: 8px;
 	--thematiq-quick-add-fill: var(--nldesign-color-primary);
 	--thematiq-quick-add-ink: var(--nldesign-color-primary-text);
 	--thematiq-quick-add-hover-fill: var(--nldesign-color-primary-hover);
@@ -179,11 +180,10 @@ html {
 }
 
 /* The open menu (board zuidwaard/Header): at least 272px wide, 8px corners
- * like a dialog, entries with 6px corners (live 11 Dec 2026: 260px, 16px
+ * like a dialog (--thematiq-quick-add-menu-radius), entries with 6px corners (live 11 Dec 2026: 260px, 16px
  * and 8px from the shared sheet). */
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {
 	min-width: 272px;
-	border-radius: 8px;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__item {
