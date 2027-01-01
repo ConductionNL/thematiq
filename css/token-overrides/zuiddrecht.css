@@ -62,6 +62,12 @@
  * this sheet). A literal here would only overrule an administrator who picks
  * another width or the plain entry. */
 :root {
+	/* The greeting on the page ground (DqDashboard: 32px, an h2 the heading token
+	   would hold at 30), its letters pulled in. A heading with the greeting on a
+	   line under it keeps its own 26px (LpToday), and a header on its own band
+	   keeps the library's size (LpDemoKcc, 22px). */
+	--thematiq-header-title-ground: 1;
+	--thematiq-header-title-tight: 1;
 	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-count-badge: 1;
 	--thematiq-nav-workspace-grey: 1;
@@ -149,17 +155,6 @@ body {
 
 #content #app-navigation-vue .cn-app-nav__card-link:hover {
 	color: var(--nldesign-color-link-hover) !important;
-}
-
-/* The greeting on the page ground (DqDashboard: 32px, an h2 the heading token
-   would hold at 30). A heading with the greeting on a line under it keeps its
-   own 26px (LpToday), and a header on its own band keeps the library's size
-   (LpDemoKcc "Klantcontactcentrum", 22px). */
-#app-content-vue
-	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
-	.cn-header-widget__title {
-	font-size: 32px !important;
-	letter-spacing: -0.01em;
 }
 
 /* The attention card: a 20px title (an h3, 18 by the token) under a 13px

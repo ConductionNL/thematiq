@@ -400,7 +400,6 @@
 	.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
 	.cn-header-widget__title {
 	font-family: var(--kvk-basis-heading-font-family) !important;
-	font-size: 40px !important;
 	color: var(--kvk-basis-heading-color) !important;
 }
 
@@ -437,6 +436,9 @@
 	--thematiq-app-menu-entry-fixed: 1;
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-search-fixed: 1;
+	/* The greeting on the page ground is 40px (--thematiq-header-title-ground). */
+	--thematiq-header-title-ground: 1;
+	--thematiq-header-title-size: 40px;
 	--thematiq-widget-header-flat: 1;
 	--thematiq-widget-header-ruleless: 1;
 	--thematiq-widget-card-flat: 1;

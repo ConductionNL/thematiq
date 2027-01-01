@@ -1541,6 +1541,28 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* `--thematiq-header-title-ground: 1` (1 Jan 2027, from kvk and zuiddrecht):
+ * the greeting a header widget draws on the page ground (not a greeting with a
+ * line under it) takes its size from --thematiq-header-title-size (32px by
+ * default); a set that also sets `--thematiq-header-title-tight: 1` pulls its
+ * letters in by 0.01em. The set keeps its own font and colour. A set without
+ * the flags keeps the library's title. */
+@container style(--thematiq-header-title-ground: 1) {
+	#app-content-vue
+		.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+		.cn-header-widget__title {
+		font-size: var(--thematiq-header-title-size, 32px) !important;
+	}
+}
+
+@container style(--thematiq-header-title-tight: 1) {
+	#app-content-vue
+		.cn-header-widget--ground:not(.cn-header-widget--greeting-line)
+		.cn-header-widget__title {
+		letter-spacing: -0.01em;
+	}
+}
+
 /* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
  * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
  * entries, with no margin or padding of its own, a 10px side padding on its button
