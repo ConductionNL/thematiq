@@ -1501,24 +1501,8 @@
 		return mounted
 	}
 
-	/**
-	 * Draw the stage: two fields, the dark switch, the frame, the removal report, saving.
-	 *
-	 * @param {Object} state The instrument state.
-	 * @param {?Object} saved The saved component, or null for an empty stage.
-	 * @return {void}
-	 */
-	function buildOwnStage(state, saved) {
-		var sanitizer = window.NldesignMarkupSanitizer
-		var frames = window.NldesignOwnComponentFrame
-		if (!sanitizer || !frames) {
-			throw new Error('the sanitiser or the frame module is not loaded')
-		}
-
-		var stage = state.stage
-		// A saved component opens the way a shipped one does: its name, its
-		// drawing and, under the stage, its rows. "Edit" brings the code back;
-		// a new component has nothing to show yet, so it starts there.
+	// The heading of the own-component stage: the component's name, or "New".
+	function ownHead(saved) {
 		var head = el('div', 'nldesign-own-head')
 		var title = el(
 			'div',
@@ -1529,8 +1513,11 @@
 			el('span', 'nldesign-pg-dim', '· ' + t('thematiq', 'Your component')),
 		)
 		head.appendChild(title)
-		stage.appendChild(head)
+		return head
+	}
 
+	// The HTML and CSS text areas, each under its label.
+	function ownFields(saved) {
 		var fields = el('div', 'nldesign-own-fields')
 		fields.id = 'nldesign-own-fields'
 		var html = el('textarea', 'nldesign-own-html')
@@ -1547,52 +1534,11 @@
 		fields.appendChild(html)
 		fields.appendChild(ownLabel('nldesign-own-css', t('thematiq', 'CSS')))
 		fields.appendChild(css)
-		stage.appendChild(fields)
-		var codeEditors = mountCodeEditors(html, css)
+		return { fields: fields, html: html, css: css }
+	}
 
-		var dark = el(
-			'button',
-			'nldesign-btn nldesign-btn--small nldesign-own-dark',
-			t('thematiq', 'Dark theme'),
-		)
-		dark.type = 'button'
-		dark.setAttribute('aria-pressed', 'false')
-		var darkNote = el(
-			'p',
-			'nldesign-own-dark-note',
-			t('thematiq', "Nextcloud's own variables show your current theme."),
-		)
-		darkNote.hidden = true
-		stage.appendChild(dark)
-		stage.appendChild(darkNote)
-
-		var frame = frames.createFrame(
-			document,
-			t('thematiq', 'Your component: {name}', {
-				name: saved !== null ? saved.name : t('thematiq', 'not saved'),
-			}),
-		)
-		stage.appendChild(frame)
-
-		var note = el(
-			'p',
-			'nldesign-own-note',
-			t(
-				'thematiq',
-				'Scripts do not run here, and nothing loads from outside this server.',
-			),
-		)
-		stage.appendChild(note)
-		var report = el('p', 'nldesign-own-report')
-		report.setAttribute('role', 'status')
-		stage.appendChild(report)
-		var contrast = el('ul', 'nldesign-own-contrast')
-		contrast.setAttribute(
-			'aria-label',
-			t('thematiq', 'Contrast of your component'),
-		)
-		stage.appendChild(contrast)
-
+	// The name box with Save, and Remove for a component that is already saved.
+	function ownSaveBar(state, saved) {
 		var save = el('div', 'nldesign-own-save')
 		save.id = 'nldesign-own-save'
 		var name = el('input', 'nldesign-own-name')
@@ -1622,7 +1568,98 @@
 			})
 			save.appendChild(remove)
 		}
-		stage.appendChild(save)
+		return { save: save, name: name, saveButton: saveButton }
+	}
+
+	// The dark theme switch and the note that goes with it.
+	function ownDarkToggle() {
+		var dark = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-own-dark',
+			t('thematiq', 'Dark theme'),
+		)
+		dark.type = 'button'
+		dark.setAttribute('aria-pressed', 'false')
+		var note = el(
+			'p',
+			'nldesign-own-dark-note',
+			t('thematiq', "Nextcloud's own variables show your current theme."),
+		)
+		note.hidden = true
+		return { dark: dark, note: note }
+	}
+
+	// The sandbox note, the removal report and the contrast list, added to the stage.
+	function ownReadouts(stage) {
+		var sandbox = el(
+			'p',
+			'nldesign-own-note',
+			t(
+				'thematiq',
+				'Scripts do not run here, and nothing loads from outside this server.',
+			),
+		)
+		stage.appendChild(sandbox)
+		var report = el('p', 'nldesign-own-report')
+		report.setAttribute('role', 'status')
+		stage.appendChild(report)
+		var contrast = el('ul', 'nldesign-own-contrast')
+		contrast.setAttribute(
+			'aria-label',
+			t('thematiq', 'Contrast of your component'),
+		)
+		stage.appendChild(contrast)
+		return { report: report, contrast: contrast }
+	}
+
+	/**
+	 * Draw the stage: two fields, the dark switch, the frame, the removal report, saving.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {?Object} saved The saved component, or null for an empty stage.
+	 * @return {void}
+	 */
+	function buildOwnStage(state, saved) {
+		var sanitizer = window.NldesignMarkupSanitizer
+		var frames = window.NldesignOwnComponentFrame
+		if (!sanitizer || !frames) {
+			throw new Error('the sanitiser or the frame module is not loaded')
+		}
+
+		var stage = state.stage
+		// A saved component opens the way a shipped one does: its name, its
+		// drawing and, under the stage, its rows. "Edit" brings the code back;
+		// a new component has nothing to show yet, so it starts there.
+		stage.appendChild(ownHead(saved))
+
+		var built = ownFields(saved)
+		var html = built.html
+		var css = built.css
+		stage.appendChild(built.fields)
+		var codeEditors = mountCodeEditors(html, css)
+
+		var toggle = ownDarkToggle()
+		var dark = toggle.dark
+		var darkNote = toggle.note
+		stage.appendChild(dark)
+		stage.appendChild(darkNote)
+
+		var frame = frames.createFrame(
+			document,
+			t('thematiq', 'Your component: {name}', {
+				name: saved !== null ? saved.name : t('thematiq', 'not saved'),
+			}),
+		)
+		stage.appendChild(frame)
+
+		var readouts = ownReadouts(stage)
+		var report = readouts.report
+		var contrast = readouts.contrast
+
+		var bar = ownSaveBar(state, saved)
+		var name = bar.name
+		var saveButton = bar.saveButton
+		stage.appendChild(bar.save)
 
 		var names = []
 		var fonts = fontFaces()
