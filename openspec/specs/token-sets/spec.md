@@ -243,6 +243,7 @@ Each token set CSS file MUST define organization-specific `--nldesign-*` variabl
 - AND the logo MUST be sized and positioned using `--nldesign-logo-width` and related variables
 
 #### Scenario: Token set with lint/ribbon
+@e2e exclude a stylesheet rule read through the token cascade, no page of its own; covered by tests/vitest/headerLintTokens.spec.js::takes the colour and size a set defines and ::is drawn by the ribbon rule from the three lint tokens (vitest)
 - GIVEN a token set defines `--nldesign-color-logo-background`, `--nldesign-size-lint`, and `--nldesign-size-lint-height`
 - WHEN the header renders
 - THEN a colored ribbon MUST appear behind the logo area
