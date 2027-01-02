@@ -20,6 +20,8 @@ namespace OCA\Thematiq\Tests\Unit\Service;
 
 use OCA\Thematiq\Service\AppMenuKeys;
 use OCA\Thematiq\Service\AppMenuPins;
+use OCA\Thematiq\Service\AppMenuPolicy;
+use OCA\Thematiq\Service\AppMenuSettings;
 use OCA\Thematiq\Service\AppMenuSharedPins;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -77,6 +79,27 @@ final class AppMenuSharedPinsTest extends TestCase {
 	private int $now = 1000;
 
 	/**
+	 * Whether this OpenProject has a place for the fleet apps (an older plugin has none).
+	 *
+	 * @var bool
+	 */
+	private bool $takesOffered = false;
+
+	/**
+	 * The fleet apps Anna can open here.
+	 *
+	 * @var array<int, array{app: string, name: string, path: string}>
+	 */
+	private array $offeredHere = [];
+
+	/**
+	 * The offered lists OpenProject received.
+	 *
+	 * @var array<int, array<int, array<string, string>>>
+	 */
+	private array $received = [];
+
+	/**
 	 * The service of the integration.
 	 *
 	 * @param string $method The method.
@@ -90,8 +113,17 @@ final class AppMenuSharedPinsTest extends TestCase {
 			return ['error' => 'down', 'statusCode' => 404];
 		}
 
+		$body = [];
 		if ($method === 'POST') {
-			$this->change(bar: json_decode($params['body'], true)['apps']);
+			$body = json_decode($params['body'], true);
+		}
+
+		if (array_key_exists('offered', $body) === true) {
+			$this->received[] = $body['offered'];
+		}
+
+		if (array_key_exists('apps', $body) === true) {
+			$this->change(bar: $body['apps']);
 		}
 
 		$changedAt = null;
@@ -99,11 +131,16 @@ final class AppMenuSharedPinsTest extends TestCase {
 			$changedAt = 'v'.$this->version;
 		}
 
-		return [
+		$answer = [
 			'apps' => $this->bar,
 			'known' => ['files', 'mail', 'calendar', 'deck', 'talk', 'notes', 'photos'],
 			'changedAt' => $changedAt,
 		];
+		if ($this->takesOffered === true) {
+			$answer['offered'] = null;
+		}
+
+		return $answer;
 	}//end answer()
 
 	/**
@@ -125,10 +162,11 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 * The pins and the service.
 	 *
 	 * @param bool $enabled Whether the integration is enabled.
+	 * @param bool $fixedPins Whether the administrator fixes the pins.
 	 *
 	 * @return array{AppMenuPins, AppMenuSharedPins}
 	 */
-	private function services(bool $enabled = true): array {
+	private function services(bool $enabled = true, bool $fixedPins = false): array {
 		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default = '') => ($this->values[$key] ?? $default)
@@ -167,11 +205,30 @@ final class AppMenuSharedPinsTest extends TestCase {
 		);
 		$keys = $this->createMock(type: AppMenuKeys::class);
 		$keys->method('known')->willReturn(['files', 'mail', 'calendar', 'deck', 'talk', 'notes', 'dashboard']);
+		$keys->method('offered')->willReturnCallback(fn (): array => $this->offeredHere);
 		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 		$pins = new AppMenuPins(config: $config);
 
-		return [$pins, new AppMenuSharedPins(config: $config, apps: $apps, container: $container, pins: $pins, keys: $keys, time: $time)];
+		$settings = null;
+		if ($fixedPins === true) {
+			$policyConfig = $this->createMock(type: IConfig::class);
+			$policyConfig->method('getAppValue')->willReturn('{"pinned":"fixed"}');
+			$settings = $this->createMock(type: AppMenuSettings::class);
+			$settings->method('policy')->willReturn(new AppMenuPolicy(config: $policyConfig));
+		}
+
+		$shared = new AppMenuSharedPins(
+			config: $config,
+			apps: $apps,
+			container: $container,
+			pins: $pins,
+			keys: $keys,
+			time: $time,
+			settings: $settings
+		);
+
+		return [$pins, $shared];
 	}//end services()
 
 	/**
@@ -287,4 +344,106 @@ final class AppMenuSharedPinsTest extends TestCase {
 		$this->assertNull(actual: $this->services()[1]->syncNow(userId: 'anna'));
 		$this->assertSame(expected: [], actual: $this->asked);
 	}//end testNobodyIsAskedWithoutAConnectedAccount()
+
+	/**
+	 * Scenario: Pipelinq for a person who has it. The list goes out with the apps and their names.
+	 *
+	 * @return void
+	 */
+	public function testTheFleetAppsAPersonCanOpenAreSent(): void {
+		[, $shared] = $this->services();
+		$this->takesOffered = true;
+		$this->offeredHere = [
+			['app' => 'pipelinq', 'name' => 'Pipelinq', 'path' => '/apps/pipelinq/'],
+			['app' => 'dossiq', 'name' => 'Dossiq', 'path' => '/apps/dossiq/'],
+		];
+
+		$shared->sync(userId: 'anna');
+
+		$this->assertSame(expected: [$this->offeredHere], actual: $this->received);
+		$this->assertSame(expected: ['GET', 'POST'], actual: $this->asked);
+	}//end testTheFleetAppsAPersonCanOpenAreSent()
+
+	/**
+	 * Scenario: An app restricted to another group. The list Bob sends holds only what he can open.
+	 *
+	 * @return void
+	 */
+	public function testAnAppThePersonCannotOpenIsNotInTheList(): void {
+		[, $shared] = $this->services();
+		$this->takesOffered = true;
+		$this->offeredHere = [['app' => 'dossiq', 'name' => 'Dossiq', 'path' => '/apps/dossiq/']];
+
+		$shared->sync(userId: 'bob');
+
+		$this->assertSame(expected: [['dossiq']], actual: array_map(static fn (array $list): array => array_column($list, 'app'), $this->received));
+	}//end testAnAppThePersonCannotOpenIsNotInTheList()
+
+	/**
+	 * Scenario: Nothing changed. The same list is not sent again, a changed one is.
+	 *
+	 * @return void
+	 */
+	public function testTheSameListIsNotSentTwice(): void {
+		[, $shared] = $this->services();
+		$this->takesOffered = true;
+		$this->offeredHere = [['app' => 'pipelinq', 'name' => 'Pipelinq', 'path' => '/apps/pipelinq/']];
+
+		$shared->sync(userId: 'anna');
+		$shared->sync(userId: 'anna');
+		$this->assertCount(expectedCount: 1, haystack: $this->received);
+
+		$this->offeredHere = [];
+		$shared->sync(userId: 'anna');
+		$this->assertSame(expected: [[]], actual: array_slice($this->received, 1));
+	}//end testTheSameListIsNotSentTwice()
+
+	/**
+	 * An OpenProject whose answer has no `offered` is sent nothing.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsSentToAnOpenProjectWithoutAPlaceForIt(): void {
+		[, $shared] = $this->services();
+		$this->offeredHere = [['app' => 'pipelinq', 'name' => 'Pipelinq', 'path' => '/apps/pipelinq/']];
+
+		$shared->sync(userId: 'anna');
+
+		$this->assertSame(expected: [], actual: $this->received);
+		$this->assertSame(expected: ['GET'], actual: $this->asked);
+	}//end testNothingIsSentToAnOpenProjectWithoutAPlaceForIt()
+
+	/**
+	 * The fleet apps go out also when the administrator fixes the pins, and the pins stay out of it.
+	 *
+	 * @return void
+	 */
+	public function testTheFleetAppsAreSentUnderAFixedPinPolicy(): void {
+		[, $shared] = $this->services(fixedPins: true);
+		$this->takesOffered = true;
+		$this->offeredHere = [['app' => 'pipelinq', 'name' => 'Pipelinq', 'path' => '/apps/pipelinq/']];
+
+		$this->assertNull(actual: $shared->sync(userId: 'anna'));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->received);
+		$this->assertNull(actual: $this->bar);
+	}//end testTheFleetAppsAreSentUnderAFixedPinPolicy()
+
+	/**
+	 * A failed send is tried again on the next page, and the pins sent in between keep the list's mark.
+	 *
+	 * @return void
+	 */
+	public function testTheListMarkSurvivesAPinSync(): void {
+		[$pins, $shared] = $this->services();
+		$this->takesOffered = true;
+		$this->offeredHere = [['app' => 'pipelinq', 'name' => 'Pipelinq', 'path' => '/apps/pipelinq/']];
+		$shared->sync(userId: 'anna');
+
+		$pins->save(userId: 'anna', keys: ['files'], known: self::KNOWN);
+		$shared->syncNow(userId: 'anna');
+		$shared->sync(userId: 'anna');
+
+		$this->assertCount(expectedCount: 1, haystack: $this->received);
+	}//end testTheListMarkSurvivesAPinSync()
 }//end class

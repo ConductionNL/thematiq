@@ -29,7 +29,11 @@ function rules(css) {
 				? `${decl.value} !important`
 				: decl.value
 		})
-		found.push({ selector: rule.selector.replace(/\s+/g, ' ').trim(), decls })
+		found.push({
+			selector: rule.selector.replace(/\s+/g, ' ').trim(),
+			decls,
+			topLevel: rule.parent.type === 'root',
+		})
 	})
 	return found
 }
@@ -37,7 +41,7 @@ function rules(css) {
 describe('the flat entry label weight is shared', () => {
 	it('the flat sheet gives the label its link weight once', () => {
 		const shared = rules(read('css/navigation-entry-flat.css')).filter(
-			(rule) => rule.selector === NAME,
+			(rule) => rule.selector === NAME && rule.topLevel,
 		)
 		expect(shared).toHaveLength(1)
 		expect(shared[0].decls['font-weight']).toBe('inherit')
