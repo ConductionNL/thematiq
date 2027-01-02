@@ -117,40 +117,76 @@
 	function buildReplayEntry(model, label) {
 		var entry = model.cloneNode(true)
 		entry.setAttribute('data-thematiq-replay', '')
+		var link = replayLink(entry)
+		link.id = REPLAY_ID
+		link.setAttribute('href', '#')
+		link.removeAttribute('target')
+		removeIfPresent(link.querySelector('img'))
+		labelReplayLink(link, label)
+		link.addEventListener('click', onReplayClick)
+		return entry
+	}
+
+	/**
+	 * The link of a copied entry, made when the copy has none.
+	 *
+	 * @param {Element} entry The copied entry.
+	 * @return {Element} The link.
+	 */
+	function replayLink(entry) {
 		var link = entry.querySelector('a')
 		if (link === null) {
 			link = document.createElement('a')
 			entry.textContent = ''
 			entry.appendChild(link)
 		}
-		link.id = REPLAY_ID
-		link.setAttribute('href', '#')
-		link.removeAttribute('target')
-		var icon = link.querySelector('img')
-		if (icon !== null) {
-			icon.remove()
+		return link
+	}
+
+	/**
+	 * Remove an element when there is one.
+	 *
+	 * @param {Element|null} element The element, or null.
+	 * @return {void}
+	 */
+	function removeIfPresent(element) {
+		if (element !== null) {
+			element.remove()
 		}
+	}
+
+	/**
+	 * Write the entry's text into the link, as the neighbours do.
+	 *
+	 * @param {Element} link The link.
+	 * @param {string} label The entry's text.
+	 * @return {void}
+	 */
+	function labelReplayLink(link, label) {
 		var name = link.querySelector('.list-item-content__name')
-		if (name !== null) {
-			name.textContent = label
-			var sub = link.querySelector('.list-item-content__subname')
-			if (sub !== null) {
-				sub.remove()
-			}
-		} else {
+		if (name === null) {
 			link.textContent = label
+			return
 		}
-		link.addEventListener('click', function (event) {
-			event.preventDefault()
-			var trigger = document.querySelector('#user-menu [aria-expanded="true"]')
-			if (trigger !== null) {
-				trigger.click()
-			}
-			if (typeof window.thematiqAppMenuReplay === 'function') {
-				window.thematiqAppMenuReplay()
-			}
-		})
-		return entry
+		name.textContent = label
+		removeIfPresent(link.querySelector('.list-item-content__subname'))
+	}
+
+	/**
+	 * Close the account menu and replay the walkthrough.
+	 *
+	 * @param {Event} event The click.
+	 * @return {void}
+	 */
+	function onReplayClick(event) {
+		event.preventDefault()
+		var trigger = document.querySelector('#user-menu [aria-expanded="true"]')
+		if (trigger !== null) {
+			trigger.click()
+		}
+		if (typeof window.thematiqAppMenuReplay === 'function') {
+			window.thematiqAppMenuReplay()
+		}
 	}
 
 	/**
@@ -171,11 +207,19 @@
 		} catch (e) {
 			return null
 		}
-		return tour
-			&& typeof tour.replayLabel === 'string'
-			&& tour.replayLabel !== ''
-			? tour
-			: null
+		return hasReplayLabel(tour) ? tour : null
+	}
+
+	/**
+	 * Whether a tour state carries a replay label.
+	 *
+	 * @param {object|undefined} tour The `walkthrough` part of the app menu state.
+	 * @return {boolean} True with a non-empty label.
+	 */
+	function hasReplayLabel(tour) {
+		return Boolean(
+			tour && typeof tour.replayLabel === 'string' && tour.replayLabel !== '',
+		)
 	}
 
 	/**
@@ -297,7 +341,8 @@
 		// Pinned to the avatar's box on all four sides, not centred by the
 		// flex row: a centred picture lands on a half pixel when the chip
 		// does, and drew 1px off the hexagon's edge.
-		img.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover'
+		img.style.cssText =
+			'position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover'
 		img.addEventListener('error', function () {
 			avatar.classList.remove(CHIP_CLASS + '__avatar--photo')
 			avatar.style.overflow = ''

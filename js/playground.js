@@ -776,25 +776,8 @@
 	/* The instrument                                                    */
 	/* ---------------------------------------------------------------- */
 
-	/**
-	 * Build the selector, the stage and the filtered token panel into the
-	 * editor that admin.js has just rendered.
-	 *
-	 * @return {void}
-	 */
-	function build() {
-		var editor = document.querySelector('.nldesign-token-editor')
-		var preview = document.getElementById('nldesign-preview')
-		var tabs = editor !== null ? editor.querySelector('.nldesign-tabs') : null
-		if (editor === null || preview === null || tabs === null) {
-			return
-		}
-
-		// Everything a previous run put OUTSIDE the editor, which a re-render
-		// cannot clear on its own: the selector holding the moved strip and
-		// heading, and the stage appended to the preview. The actions block
-		// needs no cleanup — it is moved into the save bar, which lives inside
-		// the editor and goes with it.
+	// What a previous run left OUTSIDE the editor, which a re-render cannot clear.
+	function removeStaleInstrument(preview) {
 		var stale = preview.parentNode.querySelector('.nldesign-pg-selector')
 		if (stale !== null) {
 			stale.parentNode.removeChild(stale)
@@ -803,16 +786,10 @@
 		if (staleStage !== null) {
 			staleStage.parentNode.removeChild(staleStage)
 		}
+	}
 
-		var inventory = loadState('playgroundInventory', {
-			tabs: [],
-			components: [],
-		})
-		if ((inventory.components || []).length === 0) {
-			return
-		}
-
-		var state = {
+	function initialState(inventory, editor, preview, tabs) {
+		return {
 			inventory: inventory,
 			reasons: loadState('playgroundReasons', {}),
 			tokens: loadState('playgroundTokens', {}),
@@ -845,15 +822,10 @@
 			// The administrator's own --nldesign-org-* tokens by name, once loaded.
 			orgTokens: null,
 		}
+	}
 
-		// The selector: the editor's own tab strip, moved above the preview, with
-		// the component chips under it. Moving rather than copying is what keeps
-		// one set of tabs on the page — two strips that could disagree about
-		// which tab is open would be worse than none.
-		var selector = el('div', 'nldesign-pg-selector')
-		selector.appendChild(tabs)
-		// "Your components": a tab of their own after the shipped ones, so what
-		// a builder makes never sits among the components Nextcloud ships.
+	// "Your components": a tab of their own after the shipped ones.
+	function addOwnTab(tabs) {
 		if (tabs.querySelector('[data-tab="' + OWN_TAB + '"]') === null) {
 			var ownTab = el(
 				'button',
@@ -864,6 +836,107 @@
 			ownTab.setAttribute('data-tab', OWN_TAB)
 			tabs.appendChild(ownTab)
 		}
+	}
+
+	// Bound once, because build() runs again on every re-render.
+	function bindPreviewLinks(preview) {
+		// The app mock's typography link is a real `<a href>` as well, for its
+		// hover and focus; following it would rewrite the hash the selection
+		// lives in.
+		if (preview.hasAttribute('data-pg-links') === false) {
+			preview.setAttribute('data-pg-links', '')
+			preview.addEventListener('click', function (event) {
+				if (
+					typeof event.target.closest === 'function'
+					&& event.target.closest('.nl-mini a[href]') !== null
+				) {
+					event.preventDefault()
+				}
+			})
+		}
+	}
+
+	// The breadcrumb that names the open component, next to the preview's title.
+	function addCrumb(state, preview) {
+		var head = preview.querySelector('.nldesign-preview-head')
+		var title = head !== null ? head.querySelector('h3') : null
+		state.crumb = el('span', 'nldesign-pg-crumb')
+		if (title !== null) {
+			title.appendChild(state.crumb)
+		}
+	}
+
+	// Download, Upload and the export belong with Save.
+	function moveActions(state, editor) {
+		var actions = editor.querySelector('.nldesign-token-editor-actions')
+		var saveBar = editor.querySelector('.nldesign-save-bar')
+		var saveBtn = document.getElementById('nldesign-save-btn')
+		if (actions !== null && saveBar !== null && saveBtn !== null) {
+			actions.appendChild(exportButton(state))
+			saveBar.insertBefore(actions, saveBtn)
+		}
+		state.saveBar = saveBar
+	}
+
+	// Open the tab and component the hash names.
+	function openWantedView(state, tabs, inventory) {
+		var wanted = parseHash(window.location.hash, inventory) || {
+			tab: 'content',
+			component: FULL_VIEW,
+		}
+		var wantedBtn = tabs.querySelector(
+			'.nldesign-tab-btn[data-tab="' + wanted.tab + '"]',
+		)
+		if (wantedBtn !== null) {
+			wantedBtn.click()
+		} else {
+			setTab(state, state.tab)
+		}
+		if (wanted.component !== FULL_VIEW) {
+			select(state, wanted.component)
+		}
+	}
+
+	/**
+	 * Build the selector, the stage and the filtered token panel into the
+	 * editor that admin.js has just rendered.
+	 *
+	 * @return {void}
+	 */
+	function build() {
+		var editor = document.querySelector('.nldesign-token-editor')
+		var preview = document.getElementById('nldesign-preview')
+		var tabs = editor !== null ? editor.querySelector('.nldesign-tabs') : null
+		if (editor === null || preview === null || tabs === null) {
+			return
+		}
+
+		// Everything a previous run put OUTSIDE the editor, which a re-render
+		// cannot clear on its own: the selector holding the moved strip and
+		// heading, and the stage appended to the preview. The actions block
+		// needs no cleanup — it is moved into the save bar, which lives inside
+		// the editor and goes with it.
+		removeStaleInstrument(preview)
+
+		var inventory = loadState('playgroundInventory', {
+			tabs: [],
+			components: [],
+		})
+		if ((inventory.components || []).length === 0) {
+			return
+		}
+
+		var state = initialState(inventory, editor, preview, tabs)
+
+		// The selector: the editor's own tab strip, moved above the preview, with
+		// the component chips under it. Moving rather than copying is what keeps
+		// one set of tabs on the page — two strips that could disagree about
+		// which tab is open would be worse than none.
+		var selector = el('div', 'nldesign-pg-selector')
+		selector.appendChild(tabs)
+		// "Your components": a tab of their own after the shipped ones, so what
+		// a builder makes never sits among the components Nextcloud ships.
+		addOwnTab(tabs)
 		makeTablist(tabs)
 		state.chips = el('div', 'nldesign-pg-chips')
 		// A plain group of toggle buttons, NOT a radiogroup. The semantics of a
@@ -886,27 +959,9 @@
 		// css/playground.css: `.nldesign-preview-switch` carries
 		// `display: inline-flex`, which beats the `hidden` attribute outright.
 
-		var head = preview.querySelector('.nldesign-preview-head')
-		var title = head !== null ? head.querySelector('h3') : null
-		state.crumb = el('span', 'nldesign-pg-crumb')
-		if (title !== null) {
-			title.appendChild(state.crumb)
-		}
+		addCrumb(state, preview)
 
-		// The app mock's typography link is a real `<a href>` as well, for its
-		// hover and focus; following it would rewrite the hash the selection
-		// lives in. Bound once, because build() runs again on every re-render.
-		if (preview.hasAttribute('data-pg-links') === false) {
-			preview.setAttribute('data-pg-links', '')
-			preview.addEventListener('click', function (event) {
-				if (
-					typeof event.target.closest === 'function'
-					&& event.target.closest('.nl-mini a[href]') !== null
-				) {
-					event.preventDefault()
-				}
-			})
-		}
+		bindPreviewLinks(preview)
 
 		// The third stage, next to the app and login views.
 		state.stage = el('div', 'nldesign-preview-stage nldesign-pg-stage')
@@ -918,14 +973,7 @@
 		// Download and Upload act on the overrides file, so they belong with
 		// Save rather than in a header of their own; the token-set export joins
 		// them, because it is the third thing an admin leaves this panel with.
-		var actions = editor.querySelector('.nldesign-token-editor-actions')
-		var saveBar = editor.querySelector('.nldesign-save-bar')
-		var saveBtn = document.getElementById('nldesign-save-btn')
-		if (actions !== null && saveBar !== null && saveBtn !== null) {
-			actions.appendChild(exportButton(state))
-			saveBar.insertBefore(actions, saveBtn)
-		}
-		state.saveBar = saveBar
+		moveActions(state, editor)
 
 		// The editor's OWN heading goes to the top of the selector, so the
 		// section has one. Lifting the tab strip out and leaving the heading
@@ -955,21 +1003,7 @@
 		// Read before the selection below rewrites it: an own component's hash is
 		// resolved once the saved components have loaded.
 		var bootHash = window.location.hash
-		var wanted = parseHash(window.location.hash, inventory) || {
-			tab: 'content',
-			component: FULL_VIEW,
-		}
-		var wantedBtn = tabs.querySelector(
-			'.nldesign-tab-btn[data-tab="' + wanted.tab + '"]',
-		)
-		if (wantedBtn !== null) {
-			wantedBtn.click()
-		} else {
-			setTab(state, state.tab)
-		}
-		if (wanted.component !== FULL_VIEW) {
-			select(state, wanted.component)
-		}
+		openWantedView(state, tabs, inventory)
 
 		loadOwnComponents(state, bootHash)
 		loadOrgTokens(state)
@@ -1501,24 +1535,8 @@
 		return mounted
 	}
 
-	/**
-	 * Draw the stage: two fields, the dark switch, the frame, the removal report, saving.
-	 *
-	 * @param {Object} state The instrument state.
-	 * @param {?Object} saved The saved component, or null for an empty stage.
-	 * @return {void}
-	 */
-	function buildOwnStage(state, saved) {
-		var sanitizer = window.NldesignMarkupSanitizer
-		var frames = window.NldesignOwnComponentFrame
-		if (!sanitizer || !frames) {
-			throw new Error('the sanitiser or the frame module is not loaded')
-		}
-
-		var stage = state.stage
-		// A saved component opens the way a shipped one does: its name, its
-		// drawing and, under the stage, its rows. "Edit" brings the code back;
-		// a new component has nothing to show yet, so it starts there.
+	// The heading of the own-component stage: the component's name, or "New".
+	function ownHead(saved) {
 		var head = el('div', 'nldesign-own-head')
 		var title = el(
 			'div',
@@ -1529,8 +1547,11 @@
 			el('span', 'nldesign-pg-dim', '· ' + t('thematiq', 'Your component')),
 		)
 		head.appendChild(title)
-		stage.appendChild(head)
+		return head
+	}
 
+	// The HTML and CSS text areas, each under its label.
+	function ownFields(saved) {
 		var fields = el('div', 'nldesign-own-fields')
 		fields.id = 'nldesign-own-fields'
 		var html = el('textarea', 'nldesign-own-html')
@@ -1547,52 +1568,11 @@
 		fields.appendChild(html)
 		fields.appendChild(ownLabel('nldesign-own-css', t('thematiq', 'CSS')))
 		fields.appendChild(css)
-		stage.appendChild(fields)
-		var codeEditors = mountCodeEditors(html, css)
+		return { fields: fields, html: html, css: css }
+	}
 
-		var dark = el(
-			'button',
-			'nldesign-btn nldesign-btn--small nldesign-own-dark',
-			t('thematiq', 'Dark theme'),
-		)
-		dark.type = 'button'
-		dark.setAttribute('aria-pressed', 'false')
-		var darkNote = el(
-			'p',
-			'nldesign-own-dark-note',
-			t('thematiq', "Nextcloud's own variables show your current theme."),
-		)
-		darkNote.hidden = true
-		stage.appendChild(dark)
-		stage.appendChild(darkNote)
-
-		var frame = frames.createFrame(
-			document,
-			t('thematiq', 'Your component: {name}', {
-				name: saved !== null ? saved.name : t('thematiq', 'not saved'),
-			}),
-		)
-		stage.appendChild(frame)
-
-		var note = el(
-			'p',
-			'nldesign-own-note',
-			t(
-				'thematiq',
-				'Scripts do not run here, and nothing loads from outside this server.',
-			),
-		)
-		stage.appendChild(note)
-		var report = el('p', 'nldesign-own-report')
-		report.setAttribute('role', 'status')
-		stage.appendChild(report)
-		var contrast = el('ul', 'nldesign-own-contrast')
-		contrast.setAttribute(
-			'aria-label',
-			t('thematiq', 'Contrast of your component'),
-		)
-		stage.appendChild(contrast)
-
+	// The name box with Save, and Remove for a component that is already saved.
+	function ownSaveBar(state, saved) {
 		var save = el('div', 'nldesign-own-save')
 		save.id = 'nldesign-own-save'
 		var name = el('input', 'nldesign-own-name')
@@ -1622,7 +1602,98 @@
 			})
 			save.appendChild(remove)
 		}
-		stage.appendChild(save)
+		return { save: save, name: name, saveButton: saveButton }
+	}
+
+	// The dark theme switch and the note that goes with it.
+	function ownDarkToggle() {
+		var dark = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-own-dark',
+			t('thematiq', 'Dark theme'),
+		)
+		dark.type = 'button'
+		dark.setAttribute('aria-pressed', 'false')
+		var note = el(
+			'p',
+			'nldesign-own-dark-note',
+			t('thematiq', "Nextcloud's own variables show your current theme."),
+		)
+		note.hidden = true
+		return { dark: dark, note: note }
+	}
+
+	// The sandbox note, the removal report and the contrast list, added to the stage.
+	function ownReadouts(stage) {
+		var sandbox = el(
+			'p',
+			'nldesign-own-note',
+			t(
+				'thematiq',
+				'Scripts do not run here, and nothing loads from outside this server.',
+			),
+		)
+		stage.appendChild(sandbox)
+		var report = el('p', 'nldesign-own-report')
+		report.setAttribute('role', 'status')
+		stage.appendChild(report)
+		var contrast = el('ul', 'nldesign-own-contrast')
+		contrast.setAttribute(
+			'aria-label',
+			t('thematiq', 'Contrast of your component'),
+		)
+		stage.appendChild(contrast)
+		return { report: report, contrast: contrast }
+	}
+
+	/**
+	 * Draw the stage: two fields, the dark switch, the frame, the removal report, saving.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {?Object} saved The saved component, or null for an empty stage.
+	 * @return {void}
+	 */
+	function buildOwnStage(state, saved) {
+		var sanitizer = window.NldesignMarkupSanitizer
+		var frames = window.NldesignOwnComponentFrame
+		if (!sanitizer || !frames) {
+			throw new Error('the sanitiser or the frame module is not loaded')
+		}
+
+		var stage = state.stage
+		// A saved component opens the way a shipped one does: its name, its
+		// drawing and, under the stage, its rows. "Edit" brings the code back;
+		// a new component has nothing to show yet, so it starts there.
+		stage.appendChild(ownHead(saved))
+
+		var built = ownFields(saved)
+		var html = built.html
+		var css = built.css
+		stage.appendChild(built.fields)
+		var codeEditors = mountCodeEditors(html, css)
+
+		var toggle = ownDarkToggle()
+		var dark = toggle.dark
+		var darkNote = toggle.note
+		stage.appendChild(dark)
+		stage.appendChild(darkNote)
+
+		var frame = frames.createFrame(
+			document,
+			t('thematiq', 'Your component: {name}', {
+				name: saved !== null ? saved.name : t('thematiq', 'not saved'),
+			}),
+		)
+		stage.appendChild(frame)
+
+		var readouts = ownReadouts(stage)
+		var report = readouts.report
+		var contrast = readouts.contrast
+
+		var bar = ownSaveBar(state, saved)
+		var name = bar.name
+		var saveButton = bar.saveButton
+		stage.appendChild(bar.save)
 
 		var names = []
 		var fonts = fontFaces()
@@ -2146,6 +2217,55 @@
 		return { wrap: wrap, range: range, number: number }
 	}
 
+	// A colour value split into its hex and alpha, or null for anything else.
+	function orgSplit(colour, value) {
+		var transforms = window.NldesignTokenTransforms || {}
+		if (colour && typeof transforms.splitAlpha === 'function') {
+			return transforms.splitAlpha(value)
+		}
+		return null
+	}
+
+	// The colour swatch of an organisation token: the fill and the picker in it.
+	function orgSwatch(token, parts) {
+		var swatch = el('span', 'nldesign-color-swatch')
+		var fill = el('span', 'nldesign-color-swatch-fill')
+		fill.style.background = token.value
+		var picker = el('input', 'nldesign-color-picker')
+		picker.type = 'color'
+		picker.setAttribute(
+			'aria-label',
+			t('thematiq', 'Color picker for {label}', { label: token.label }),
+		)
+		picker.value = parts !== null ? parts.hex : '#000000'
+		swatch.appendChild(fill)
+		swatch.appendChild(picker)
+		return { swatch: swatch, fill: fill, picker: picker }
+	}
+
+	// The reset button of an organisation token row.
+	function orgResetButton(token, fallbackValue) {
+		var reset = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
+		)
+		var resetIcon = el('span', 'nldesign-reset-icon')
+		resetIcon.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetIcon)
+		var resetGlyph = el('span', 'nldesign-reset-glyph', '↺')
+		resetGlyph.setAttribute('aria-hidden', 'true')
+		reset.appendChild(resetGlyph)
+		reset.type = 'button'
+		// Without a fallback in the code there is no value to go back to.
+		reset.disabled = fallbackValue === ''
+		reset.title = t('thematiq', 'Reset to default')
+		reset.setAttribute(
+			'aria-label',
+			t('thematiq', 'Reset {label} to default', { label: token.label }),
+		)
+		return reset
+	}
+
 	/**
 	 * The controls of an own token's row, the same as an editor row's: for a
 	 * colour the swatch that is its picker, the text field and the opacity; for
@@ -2174,25 +2294,13 @@
 		var fill = null
 		var picker = null
 		var opacity = null
-		var parts =
-			colour && typeof transforms.splitAlpha === 'function'
-				? transforms.splitAlpha(token.value)
-				: null
+		var parts = orgSplit(colour, token.value)
 
 		if (colour) {
-			var swatch = el('span', 'nldesign-color-swatch')
-			fill = el('span', 'nldesign-color-swatch-fill')
-			fill.style.background = token.value
-			picker = el('input', 'nldesign-color-picker')
-			picker.type = 'color'
-			picker.setAttribute(
-				'aria-label',
-				t('thematiq', 'Color picker for {label}', { label: token.label }),
-			)
-			picker.value = parts !== null ? parts.hex : '#000000'
-			swatch.appendChild(fill)
-			swatch.appendChild(picker)
-			controls.appendChild(swatch)
+			var drawn = orgSwatch(token, parts)
+			fill = drawn.fill
+			picker = drawn.picker
+			controls.appendChild(drawn.swatch)
 		}
 		controls.appendChild(text)
 		if (colour && typeof transforms.joinAlpha === 'function') {
@@ -2201,24 +2309,7 @@
 		}
 		row.appendChild(controls)
 
-		var reset = el(
-			'button',
-			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
-		)
-		var resetIcon = el('span', 'nldesign-reset-icon')
-		resetIcon.setAttribute('aria-hidden', 'true')
-		reset.appendChild(resetIcon)
-		var resetGlyph = el('span', 'nldesign-reset-glyph', '↺')
-		resetGlyph.setAttribute('aria-hidden', 'true')
-		reset.appendChild(resetGlyph)
-		reset.type = 'button'
-		// Without a fallback in the code there is no value to go back to.
-		reset.disabled = fallbackValue === ''
-		reset.title = t('thematiq', 'Reset to default')
-		reset.setAttribute(
-			'aria-label',
-			t('thematiq', 'Reset {label} to default', { label: token.label }),
-		)
+		var reset = orgResetButton(token, fallbackValue)
 		row.appendChild(reset)
 
 		var show = function (value) {
@@ -2232,10 +2323,7 @@
 		}
 		// The picker and the opacity follow a typed value they can show.
 		var follow = function (value) {
-			var split =
-				colour && typeof transforms.splitAlpha === 'function'
-					? transforms.splitAlpha(value)
-					: null
+			var split = orgSplit(colour, value)
 			if (split === null) {
 				return
 			}
@@ -2727,47 +2815,13 @@
 
 		row.querySelectorAll('input[data-token]').forEach(function (input) {
 			input.addEventListener('input', function () {
-				var twin = original.querySelector(
-					'input.' + input.className.split(' ')[0] + '[data-token]',
-				)
-				if (twin !== null && twin.value !== input.value) {
-					twin.value = input.value
-					twin.dispatchEvent(new Event('input', { bubbles: true }))
-				}
+				copyToTwin(original, input)
 				// Both directions, the way admin.js does it on the originals.
 				// Mirroring only picker → text left the swatch beside a
 				// hand-typed hex showing the previous colour, which is the one
 				// thing in the row that is not a number an admin can check.
-				// On an `rgb` row the picker reports #RRGGBB but the token holds
-				// the bare `r, g, b` triplet, so the value is converted once here
-				// and everything below writes the converted one.
-				var value = input.value
-				var transforms = window.NldesignTokenTransforms || {}
-				if (
-					input.type === 'color'
-					&& input.dataset.format === 'rgb'
-					&& typeof transforms.hexToRgbTriplet === 'function'
-				) {
-					value = transforms.hexToRgbTriplet(input.value) || input.value
-				}
-
-				var text = row.querySelector('.nldesign-color-text')
-				if (input.type === 'color' && text !== null) {
-					text.value = value
-				}
-				var swatch = row.querySelector('.nldesign-color-picker')
-				if (input.type === 'text' && swatch !== null) {
-					var typed = input.value.trim()
-					if (/^#[0-9a-fA-F]{6}$/.test(typed) === true) {
-						swatch.value = typed
-					} else if (
-						swatch.dataset.format === 'rgb'
-						&& typeof transforms.normaliseColorForPicker === 'function'
-						&& transforms.normaliseColorForPicker(typed) !== null
-					) {
-						swatch.value = transforms.normaliseColorForPicker(typed)
-					}
-				}
+				var value = tokenValueOf(input)
+				syncColourPair(row, input, value)
 
 				state.preview.style.setProperty(spec.name, value)
 
@@ -2784,6 +2838,56 @@
 		wireReset(state, row, original, spec)
 
 		return row
+	}
+
+	// The editor's own input that matches a clone's input takes its value, so
+	// the save still reads the original.
+	function copyToTwin(original, input) {
+		var twin = original.querySelector(
+			'input.' + input.className.split(' ')[0] + '[data-token]',
+		)
+		if (twin !== null && twin.value !== input.value) {
+			twin.value = input.value
+			twin.dispatchEvent(new Event('input', { bubbles: true }))
+		}
+	}
+
+	// On an `rgb` row the picker reports #RRGGBB but the token holds the bare
+	// `r, g, b` triplet, so the value is converted once and everything that
+	// writes afterwards writes the converted one.
+	function tokenValueOf(input) {
+		var transforms = window.NldesignTokenTransforms || {}
+		if (
+			input.type === 'color'
+			&& input.dataset.format === 'rgb'
+			&& typeof transforms.hexToRgbTriplet === 'function'
+		) {
+			return transforms.hexToRgbTriplet(input.value) || input.value
+		}
+		return input.value
+	}
+
+	// The picker and the text box of one colour row follow each other.
+	function syncColourPair(row, input, value) {
+		var transforms = window.NldesignTokenTransforms || {}
+		var text = row.querySelector('.nldesign-color-text')
+		if (input.type === 'color' && text !== null) {
+			text.value = value
+		}
+		var swatch = row.querySelector('.nldesign-color-picker')
+		if (input.type !== 'text' || swatch === null) {
+			return
+		}
+		var typed = input.value.trim()
+		if (/^#[0-9a-fA-F]{6}$/.test(typed) === true) {
+			swatch.value = typed
+		} else if (
+			swatch.dataset.format === 'rgb'
+			&& typeof transforms.normaliseColorForPicker === 'function'
+			&& transforms.normaliseColorForPicker(typed) !== null
+		) {
+			swatch.value = transforms.normaliseColorForPicker(typed)
+		}
 	}
 
 	/**
@@ -2962,11 +3066,7 @@
 			// it — and every specimen then renders unstamped, which reads as a
 			// theme that has stopped working rather than as a bug in here.
 			if (rule.styleSheet) {
-				try {
-					collectScopes(rule.styleSheet.cssRules, found)
-				} catch (error) {
-					// Same as above: another origin, nothing we wanted.
-				}
+				collectImported(rule, found)
 				continue
 			}
 
@@ -2993,17 +3093,32 @@
 			if (!rule.selectorText) {
 				continue
 			}
-			var pattern = /\.([A-Za-z0-9_-]+)\[(data-v-[0-9a-f]+)\]/g
-			var match = pattern.exec(rule.selectorText)
-			while (match !== null) {
-				if (found[match[1]] === undefined) {
-					found[match[1]] = []
-				}
-				if (found[match[1]].indexOf(match[2]) === -1) {
-					found[match[1]].push(match[2])
-				}
-				match = pattern.exec(rule.selectorText)
+			recordScopes(rule.selectorText, found)
+		}
+	}
+
+	// An @import's stylesheet can belong to another origin, and reading its
+	// rules then throws: nothing we wanted.
+	function collectImported(rule, found) {
+		try {
+			collectScopes(rule.styleSheet.cssRules, found)
+		} catch (error) {
+			// Another origin.
+		}
+	}
+
+	// Every `.class[data-v-hash]` in a selector, noted once per class.
+	function recordScopes(selectorText, found) {
+		var pattern = /\.([A-Za-z0-9_-]+)\[(data-v-[0-9a-f]+)\]/g
+		var match = pattern.exec(selectorText)
+		while (match !== null) {
+			if (found[match[1]] === undefined) {
+				found[match[1]] = []
 			}
+			if (found[match[1]].indexOf(match[2]) === -1) {
+				found[match[1]].push(match[2])
+			}
+			match = pattern.exec(selectorText)
 		}
 	}
 
@@ -3085,6 +3200,122 @@
 	/* The stage                                                         */
 	/* ---------------------------------------------------------------- */
 
+	// The specimens of a stage: one wide drawing, or one cell per drawn state.
+	function drawSpecimens(state, component, build, ground) {
+		if (component.layout === 'wide') {
+			// One specimen, full width. A table,
+			// a list, a dialog or a navigation column cannot be judged from a
+			// thumbnail of one state: what an admin is deciding about is the
+			// rhythm of the whole thing — the rules between rows, the zebra
+			// against the hover, the spacing of the crumbs.
+			var wide = el('div', 'nldesign-pg-wide')
+			renderMarkup(
+				wide,
+				typeof build === 'function'
+					? build(null, component, versionOf(state, component))
+					: fallbackSample(),
+			)
+			scopeSpecimen(wide)
+			ground.appendChild(wide)
+		} else {
+			var cells = el('div', 'nldesign-pg-states')
+			drawnStates(component).forEach(function (stateDef) {
+				var cell = el('div', 'nldesign-pg-st')
+				var sample = el('div', 'nldesign-pg-sample')
+				renderMarkup(
+					sample,
+					typeof build === 'function'
+						? build(stateDef.id, component)
+						: fallbackSample(),
+				)
+				scopeSpecimen(sample)
+				cell.appendChild(sample)
+				// The STATE under the specimen ("hover"), not the label — the
+				// label says what the state's tokens paint and is the legend's
+				// job. Saying it twice leaves the cells unnamed and the legend
+				// redundant.
+				cell.appendChild(el('span', '', stateDef.id))
+				cells.appendChild(cell)
+			})
+			ground.appendChild(cells)
+		}
+
+		// What is left of the legend: the corner radius, which is the one fact
+		// about a specimen that no row below states in the same words. The
+		// numbered list that used to sit here, and the markers that replaced
+		// it, both said what the cell captions and the rows already say — the
+		// state's name above each specimen, and what each token paints beside
+		// its own row.
+	}
+
+	// The corner radius the component is drawn with, when it names a token.
+	function appendLegend(state, component) {
+		var legend = el('div', 'nldesign-pg-callouts')
+		if (component.radiusToken) {
+			legend.appendChild(
+				el(
+					'span',
+					'nldesign-pg-dim',
+					t('thematiq', 'corner radius {value}', {
+						value: readVar(state.preview, component.radiusToken, '8px'),
+					})
+						+ ' ← '
+						+ component.radiusToken,
+				),
+			)
+		}
+		if (legend.childNodes.length > 0) {
+			state.stage.appendChild(legend)
+		}
+
+		// Where the stage reports what a specimen just did. Always present and
+		// always the same height, so saying something never moves anything.
+		// The states an admin makes for themselves get a line saying so, rather
+		// than a frozen copy pretending to be one.
+	}
+
+	// What hover and focus show, and what the header glyphs do on old releases.
+	function appendPointerNotes(state, component) {
+		var pointable = component.states.filter(isPointable)
+		if (pointable.length > 0) {
+			state.stage.appendChild(
+				el(
+					'div',
+					'nldesign-pg-pointable',
+					t(
+						'thematiq',
+						'Hover the component, or give it focus, for {states}.',
+						{
+							states: pointable
+								.map(function (stateDef) {
+									return stateDef.id
+								})
+								.join(t('thematiq', ' and ')),
+						},
+					),
+				),
+			)
+		}
+
+		// Nextcloud 32 and 33 draw the app menu from white icon IMAGES, and a
+		// colour cannot reach an image — only a filter can, and Nextcloud picks
+		// that filter from its own background colour, not from the header's.
+		// Said on the stage, because the specimen is right and still looks like
+		// the glyph token is broken.
+		if (component.id === 'header-bar' && versionOf(state, component) < 34) {
+			state.stage.appendChild(
+				el(
+					'div',
+					'nldesign-pg-pointable',
+					t(
+						'thematiq',
+						'On Nextcloud 32 and 33 the app icons are images, so "Header glyphs" does not recolor them: they stay white. The other header glyphs do follow it. From Nextcloud 34 the app menu follows it too.',
+					),
+				),
+			)
+		}
+	}
+
 	/**
 	 * Draw one component on the stage: its title, one cell per state under its
 	 * own name, and the legend.
@@ -3162,110 +3393,11 @@
 		)
 		state.stage.appendChild(ground)
 
-		if (component.layout === 'wide') {
-			// One specimen, full width. A table,
-			// a list, a dialog or a navigation column cannot be judged from a
-			// thumbnail of one state: what an admin is deciding about is the
-			// rhythm of the whole thing — the rules between rows, the zebra
-			// against the hover, the spacing of the crumbs.
-			var wide = el('div', 'nldesign-pg-wide')
-			renderMarkup(
-				wide,
-				typeof build === 'function'
-					? build(null, component, versionOf(state, component))
-					: fallbackSample(),
-			)
-			scopeSpecimen(wide)
-			ground.appendChild(wide)
-		} else {
-			var cells = el('div', 'nldesign-pg-states')
-			drawnStates(component).forEach(function (stateDef) {
-				var cell = el('div', 'nldesign-pg-st')
-				var sample = el('div', 'nldesign-pg-sample')
-				renderMarkup(
-					sample,
-					typeof build === 'function'
-						? build(stateDef.id, component)
-						: fallbackSample(),
-				)
-				scopeSpecimen(sample)
-				cell.appendChild(sample)
-				// The STATE under the specimen ("hover"), not the label — the
-				// label says what the state's tokens paint and is the legend's
-				// job. Saying it twice leaves the cells unnamed and the legend
-				// redundant.
-				cell.appendChild(el('span', '', stateDef.id))
-				cells.appendChild(cell)
-			})
-			ground.appendChild(cells)
-		}
+		drawSpecimens(state, component, build, ground)
 
-		// What is left of the legend: the corner radius, which is the one fact
-		// about a specimen that no row below states in the same words. The
-		// numbered list that used to sit here, and the markers that replaced
-		// it, both said what the cell captions and the rows already say — the
-		// state's name above each specimen, and what each token paints beside
-		// its own row.
-		var legend = el('div', 'nldesign-pg-callouts')
-		if (component.radiusToken) {
-			legend.appendChild(
-				el(
-					'span',
-					'nldesign-pg-dim',
-					t('thematiq', 'corner radius {value}', {
-						value: readVar(state.preview, component.radiusToken, '8px'),
-					})
-						+ ' ← '
-						+ component.radiusToken,
-				),
-			)
-		}
-		if (legend.childNodes.length > 0) {
-			state.stage.appendChild(legend)
-		}
+		appendLegend(state, component)
 
-		// Where the stage reports what a specimen just did. Always present and
-		// always the same height, so saying something never moves anything.
-		// The states an admin makes for themselves get a line saying so, rather
-		// than a frozen copy pretending to be one.
-		var pointable = component.states.filter(isPointable)
-		if (pointable.length > 0) {
-			state.stage.appendChild(
-				el(
-					'div',
-					'nldesign-pg-pointable',
-					t(
-						'thematiq',
-						'Hover the component, or give it focus, for {states}.',
-						{
-							states: pointable
-								.map(function (stateDef) {
-									return stateDef.id
-								})
-								.join(t('thematiq', ' and ')),
-						},
-					),
-				),
-			)
-		}
-
-		// Nextcloud 32 and 33 draw the app menu from white icon IMAGES, and a
-		// colour cannot reach an image — only a filter can, and Nextcloud picks
-		// that filter from its own background colour, not from the header's.
-		// Said on the stage, because the specimen is right and still looks like
-		// the glyph token is broken.
-		if (component.id === 'header-bar' && versionOf(state, component) < 34) {
-			state.stage.appendChild(
-				el(
-					'div',
-					'nldesign-pg-pointable',
-					t(
-						'thematiq',
-						'On Nextcloud 32 and 33 the app icons are images, so "Header glyphs" does not recolor them: they stay white. The other header glyphs do follow it. From Nextcloud 34 the app menu follows it too.',
-					),
-				),
-			)
-		}
+		appendPointerNotes(state, component)
 
 		versionNotes(state, component).forEach(function (line) {
 			state.stage.appendChild(el('div', 'nldesign-pg-pointable', line))
@@ -3840,6 +3972,33 @@
 		return null
 	}
 
+	// A space on a specimen button must not scroll the page.
+	function holdSpaceOnButton(target, event) {
+		if (
+			event.key === ' '
+			&& typeof target.closest === 'function'
+			&& target.closest('.nldesign-pg-btn') !== null
+		) {
+			event.preventDefault()
+		}
+	}
+
+	// The row an arrow, Home or End key moves to, or -1 when it moves nowhere.
+	function rowToFocus(key, arrows, index, count) {
+		var back = arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
+		var next = arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+		if (key === next) {
+			return (index + 1) % count
+		}
+		if (key === back) {
+			return (index - 1 + count) % count
+		}
+		if (key === 'Home') {
+			return 0
+		}
+		return key === 'End' ? count - 1 : -1
+	}
+
 	/**
 	 * Answer a key on a stage the way the widget it draws would.
 	 *
@@ -3857,13 +4016,7 @@
 		var set = rowSetOf(target)
 
 		if (set === null) {
-			if (
-				event.key === ' '
-				&& typeof target.closest === 'function'
-				&& target.closest('.nldesign-pg-btn') !== null
-			) {
-				event.preventDefault()
-			}
+			holdSpaceOnButton(target, event)
 			return
 		}
 
@@ -3877,20 +4030,8 @@
 			return
 		}
 
-		var back = set.arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
-		var next = set.arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
 		var rows = rowsOf(target.closest(set.group), set)
-		var index = rows.indexOf(target)
-		var to = -1
-		if (event.key === next) {
-			to = (index + 1) % rows.length
-		} else if (event.key === back) {
-			to = (index - 1 + rows.length) % rows.length
-		} else if (event.key === 'Home') {
-			to = 0
-		} else if (event.key === 'End') {
-			to = rows.length - 1
-		}
+		var to = rowToFocus(event.key, set.arrows, rows.indexOf(target), rows.length)
 		if (to === -1) {
 			return
 		}
@@ -4097,6 +4238,37 @@
 		return '<span class="nldesign-pg-swatch"></span>'
 	}
 
+	// The login form's fields, as `Login.vue` renders them.
+	function loginFieldset() {
+		return (
+			'<fieldset class="login-form__fieldset nldesign-pg-loginfields">'
+			+ '<h2 class="login-form__headline">'
+			+ t('thematiq', 'Log in to Nextcloud')
+			+ '</h2>'
+			+ field(t('thematiq', 'Account name or email'), 'default', {
+				inside: true,
+			})
+			+ field(t('thematiq', 'Password'), 'default', {
+				inside: true,
+				type: 'password',
+				trailing: revealEye(),
+			})
+			+ choice('checkbox', true, t('thematiq', 'Remember me'))
+			// Named as the login button, because on the real page it IS one:
+			// `#body-login .button-vue--primary` puts it in the login button's
+			// scope. This stage is named `login-card`, so without the hook the
+			// submit resolved the PRIMARY button's token, and a login colour —
+			// saved or still being edited — never reached the card.
+			+ button('primary', 'default', t('thematiq', 'Log in'), {
+				icon: submitArrow(),
+				wide: true,
+				done: t('thematiq', 'Signing in …'),
+				attrs: ' data-thematiq-component="login-button"',
+			})
+			+ '</fieldset>'
+		)
+	}
+
 	/**
 	 * The stage markup per component, keyed by the inventory's component id.
 	 *
@@ -4179,31 +4351,7 @@
 				+ '<div class="guest-box login-box nldesign-pg-logincard">'
 				+ '<div class="login-box__wrapper nldesign-pg-loginwrap">'
 				+ '<form method="post" name="login" class="login-form">'
-				+ '<fieldset class="login-form__fieldset nldesign-pg-loginfields">'
-				+ '<h2 class="login-form__headline">'
-				+ t('thematiq', 'Log in to Nextcloud')
-				+ '</h2>'
-				+ field(t('thematiq', 'Account name or email'), 'default', {
-					inside: true,
-				})
-				+ field(t('thematiq', 'Password'), 'default', {
-					inside: true,
-					type: 'password',
-					trailing: revealEye(),
-				})
-				+ choice('checkbox', true, t('thematiq', 'Remember me'))
-				// Named as the login button, because on the real page it IS one:
-				// `#body-login .button-vue--primary` puts it in the login button's
-				// scope. This stage is named `login-card`, so without the hook the
-				// submit resolved the PRIMARY button's token, and a login colour —
-				// saved or still being edited — never reached the card.
-				+ button('primary', 'default', t('thematiq', 'Log in'), {
-					icon: submitArrow(),
-					wide: true,
-					done: t('thematiq', 'Signing in …'),
-					attrs: ' data-thematiq-component="login-button"',
-				})
-				+ '</fieldset>'
+				+ loginFieldset()
 				+ '</form>'
 				// Both of these are NcButtons on the real card, not links: wide,
 				// tertiary, stacked under the form, and siblings of it rather
@@ -5482,34 +5630,7 @@
 		})
 	}
 
-	/**
-	 * One input, in NcInputField's own DOM.
-	 *
-	 * A real `<input>` inside a real `input-field__main-wrapper`, because that
-	 * is the structure the component's stylesheet is written against: the label
-	 * is placed over the input and floats onto its top edge on
-	 * `:not(:placeholder-shown)`, the border is a box-shadow on the input
-	 * itself, and the trailing button is positioned against the wrapper. None
-	 * of that can reach a stack of spans.
-	 *
-	 * Two label placements, both real. Without `label-outside` — the default,
-	 * and what the login form uses — the label sits inside the box. With it the
-	 * consumer renders its own caption above, which is what the remaining
-	 * specimens show. The input stays typeable on purpose: the float is
-	 * behaviour worth seeing, and it is a pseudo-class, not a picture.
-	 *
-	 * @param {string} label The field label.
-	 * @param {string} state default, focus or invalid.
-	 * @param {Object} [options] `inside` places the label over the input,
-	 *   `trailing` is markup for a trailing button, `type` is the input type,
-	 *   `placeholder` is the hint an empty field shows.
-	 * @return {string} The markup.
-	 */
-	function field(label, state, options) {
-		var settings = options || {}
-		var inside = settings.inside === true
-		var filled = state === 'focus' || state === 'invalid'
-		var id = specimenId()
+	function fieldClasses(inside, state, settings) {
 		var classes = ['input-field', 'nldesign-pg-field']
 		if (inside === false) {
 			classes.push('input-field--label-outside')
@@ -5520,10 +5641,15 @@
 		if (state === 'invalid') {
 			classes.push('input-field--error')
 		}
+		return classes
+	}
 
-		var box =
+	function fieldBox(label, state, settings, id) {
+		var inside = settings.inside === true
+		var filled = state === 'focus' || state === 'invalid'
+		return (
 			'<div class="'
-			+ classes.join(' ')
+			+ fieldClasses(inside, state, settings).join(' ')
 			+ '">'
 			+ '<div class="input-field__main-wrapper">'
 			+ '<input id="'
@@ -5555,6 +5681,37 @@
 					+ '</p>'
 				: '')
 			+ '</div>'
+		)
+	}
+
+	/**
+	 * One input, in NcInputField's own DOM.
+	 *
+	 * A real `<input>` inside a real `input-field__main-wrapper`, because that
+	 * is the structure the component's stylesheet is written against: the label
+	 * is placed over the input and floats onto its top edge on
+	 * `:not(:placeholder-shown)`, the border is a box-shadow on the input
+	 * itself, and the trailing button is positioned against the wrapper. None
+	 * of that can reach a stack of spans.
+	 *
+	 * Two label placements, both real. Without `label-outside` — the default,
+	 * and what the login form uses — the label sits inside the box. With it the
+	 * consumer renders its own caption above, which is what the remaining
+	 * specimens show. The input stays typeable on purpose: the float is
+	 * behaviour worth seeing, and it is a pseudo-class, not a picture.
+	 *
+	 * @param {string} label The field label.
+	 * @param {string} state default, focus or invalid.
+	 * @param {Object} [options] `inside` places the label over the input,
+	 *   `trailing` is markup for a trailing button, `type` is the input type,
+	 *   `placeholder` is the hint an empty field shows.
+	 * @return {string} The markup.
+	 */
+	function field(label, state, options) {
+		var settings = options || {}
+		var inside = settings.inside === true
+		var id = specimenId()
+		var box = fieldBox(label, state, settings, id)
 
 		if (inside === true) {
 			return box
@@ -5707,40 +5864,10 @@
 	}
 
 	/**
-	 * One button, in NcButton's own DOM.
-	 *
-	 * A real `<button>`: hover, focus, the press and disabled are pseudo-classes
-	 * and an attribute on exactly that element, so drawing it as a span means
-	 * imitating every one of them.
-	 *
-	 * The variant class keeps its `vue-` infix, which is what this Nextcloud's
-	 * login page actually emits and what Thematiq's element-overrides.css is
-	 * written against. Which spans are rendered follows the shape: a button with
-	 * no text renders no text span at all, because the component's own `:empty`
-	 * and `:has()` rules are what turn an icon-only button square.
-	 *
-	 * @param {string} kind The NcButton variant: primary, secondary, tertiary,
-	 *   tertiary-no-background, error or success.
-	 * @param {string} state The state to draw.
-	 * @param {string} label Its label.
-	 * @param {Object} [options] `icon` is markup for the icon slot; `wide` fills
-	 *   the container, as NcButton's `wide` prop does; `done` replaces the line
-	 *   the press writes below the stage; `extra` is a class the consuming
-	 *   component adds, the way NcInputField marks its trailing button; `label`
-	 *   is an aria-label, for an icon-only button that has no text to read.
-	 * @return {string} The markup.
+	 * The class list of one button specimen: its shape, both spellings of the
+	 * variant, the width and extra classes, and the pressed state.
 	 */
-	function button(kind, state, label, options) {
-		var settings = options || {}
-		var hasIcon = Boolean(settings.icon)
-		var hasText = Boolean(label)
-		var shape =
-			hasIcon && hasText
-				? 'icon-and-text'
-				: hasIcon
-					? 'icon-only'
-					: 'text-only'
-
+	function buttonClasses(kind, state, shape, settings) {
 		// Both spellings of the variant, because NcButton renamed it between the
 		// releases this app supports: @nextcloud/vue 8 (NC 32) emits
 		// `button-vue--vue-${variant}`, vue 9 (NC 34) emits
@@ -5779,6 +5906,50 @@
 		if (state === 'active') {
 			classes.push('is-active')
 		}
+		return classes
+	}
+
+	function buttonShape(hasIcon, hasText) {
+		if (hasIcon && hasText) {
+			return 'icon-and-text'
+		}
+		return hasIcon ? 'icon-only' : 'text-only'
+	}
+
+	/**
+	 * One button, in NcButton's own DOM.
+	 *
+	 * A real `<button>`: hover, focus, the press and disabled are pseudo-classes
+	 * and an attribute on exactly that element, so drawing it as a span means
+	 * imitating every one of them.
+	 *
+	 * The variant class keeps its `vue-` infix, which is what this Nextcloud's
+	 * login page actually emits and what Thematiq's element-overrides.css is
+	 * written against. Which spans are rendered follows the shape: a button with
+	 * no text renders no text span at all, because the component's own `:empty`
+	 * and `:has()` rules are what turn an icon-only button square.
+	 *
+	 * @param {string} kind The NcButton variant: primary, secondary, tertiary,
+	 *   tertiary-no-background, error or success.
+	 * @param {string} state The state to draw.
+	 * @param {string} label Its label.
+	 * @param {Object} [options] `icon` is markup for the icon slot; `wide` fills
+	 *   the container, as NcButton's `wide` prop does; `done` replaces the line
+	 *   the press writes below the stage; `extra` is a class the consuming
+	 *   component adds, the way NcInputField marks its trailing button; `label`
+	 *   is an aria-label, for an icon-only button that has no text to read.
+	 * @return {string} The markup.
+	 */
+	function button(kind, state, label, options) {
+		var settings = options || {}
+		var hasIcon = Boolean(settings.icon)
+		var hasText = Boolean(label)
+		var classes = buttonClasses(
+			kind,
+			state,
+			buttonShape(hasIcon, hasText),
+			settings,
+		)
 
 		var element =
 			'<button type="button" class="'
