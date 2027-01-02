@@ -26,8 +26,10 @@ login views. The panel MUST keep working when the playground does not build.
 
 ### Requirement: A Component Names The Tokens It Reads
 Choosing a component MUST replace the tab's full token list with the tokens that component
-reads, each row carrying what it paints and a number tying it to the state on the stage that
-it paints. The full list MUST remain one click away. While a component is open the editor's
+reads, each row saying what it paints, grouped under the state of the stage that it paints.
+The state is named by its caption on the stage, not by a number: the numbered markers were
+removed because the caption and the "paints" text already say the same thing. The full list
+MUST remain one click away. While a component is open the editor's
 component-variable groups MUST be hidden; the component variables declared on an element its
 stage draws MUST be offered instead, in a collapsed "Advanced" group under its own rows.
 
@@ -41,7 +43,8 @@ scrolling.
 - GIVEN the theming panel with a tab open
 - WHEN the admin picks a component chip
 - THEN the editor MUST list only that component's tokens
-- AND each row MUST name what it paints and carry its state's number
+- AND each row MUST name what it paints
+- AND the rows of one state MUST stay together, in the order the stage draws its states
 - AND a control MUST return the full list of the tab's tokens
 
 #### Scenario: The inventory cannot name a token that does not exist

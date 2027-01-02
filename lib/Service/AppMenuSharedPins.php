@@ -103,12 +103,12 @@ class AppMenuSharedPins {
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
 	 */
 	public function available(string $userId): bool {
-		return $this->connected(userId: $userId)
+		return $this->connected(userId: $userId) === true
 			&& ($this->settings?->policy()->policyOf(key: 'pinned') ?? AppMenuPolicy::FREE) === AppMenuPolicy::FREE;
 	}//end available()
 
 	/**
-	 * Whether the integration is on and this person connected their account, whatever the pin policy says.
+	 * Whether the integration is on and the person connected their OpenProject account.
 	 *
 	 * @param string $userId The person.
 	 *
@@ -165,31 +165,46 @@ class AppMenuSharedPins {
 			return null;
 		}
 
-		return $this->nameThenSettle(ctx: ['user' => $userId, 'bar' => $bar, 'agreed' => $agreed]);
+		$settled = $this->settleWhenFree(ctx: ['user' => $userId, 'bar' => $bar, 'agreed' => $agreed]);
+		$this->announce(userId: $userId, bar: $bar);
+
+		return $settled;
 	}//end run()
 
 	/**
-	 * Send the name, which goes whatever the pin policy is, then settle the pins when the policy leaves them free.
+	 * Settle the pins with the bar unless the administrator fixes the pins.
 	 *
-	 * @param array<string, mixed> $ctx The person (`user`), the bar just read (`bar`) and what was agreed (`agreed`).
+	 * @param array<string, mixed> $ctx The person (`user`), the bar read (`bar`) and what was agreed (`agreed`).
 	 *
 	 * @return array<int, string>|null The new pins, or null when they are as they were.
 	 */
-	private function nameThenSettle(array $ctx): ?array {
-		$this->name(userId: $ctx['user'], bar: $ctx['bar']);
+	private function settleWhenFree(array $ctx): ?array {
 		if ($this->available(userId: $ctx['user']) === false) {
 			return null;
 		}
 
 		return $this->settle(ctx: $ctx + ['pins' => $this->pins->get(userId: $ctx['user'])]);
-	}//end nameThenSettle()
+	}//end settleWhenFree()
+
+	/**
+	 * Tell OpenProject what does not depend on the pin policy: the person's name and the fleet apps.
+	 *
+	 * @param string $userId The person.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null} $bar The bar read.
+	 *
+	 * @return void
+	 */
+	private function announce(string $userId, array $bar): void {
+		$this->name(userId: $userId, bar: $bar);
+		$this->offer(userId: $userId, bar: $bar);
+	}//end announce()
 
 	/**
 	 * Send the person's display name to the bar in OpenProject when the bar shows another one. Only a bar
 	 * that has a `name` key gets it, an empty name is not sent, and nothing changes in Nextcloud.
 	 *
 	 * @param string $userId The person.
-	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, name: string|null} $bar The bar just read.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null} $bar The bar read.
 	 *
 	 * @return void
 	 *
@@ -201,7 +216,7 @@ class AppMenuSharedPins {
 			return;
 		}
 
-		$this->ask(userId: $userId, change: ['name' => $name]);
+		$this->ask(userId: $userId, body: ['name' => $name]);
 	}//end name()
 
 	/**
@@ -221,6 +236,32 @@ class AppMenuSharedPins {
 	}//end displayName()
 
 	/**
+	 * Tell OpenProject which fleet apps the person can open, when its answer has a place for them and the list
+	 * differs from the one last sent. This runs whatever the pin policy is, because it fills the app menu, not the bar.
+	 *
+	 * @param string $userId The person.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null} $bar The bar read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/design.md#6-the-fleet-apps-in-openprojects-app-menu
+	 */
+	private function offer(string $userId, array $bar): void {
+		if ($bar['offered'] === false) {
+			return;
+		}
+
+		$list   = $this->keys->offered();
+		$hash   = hash('sha256', (string)json_encode($list));
+		$agreed = $this->agreed(userId: $userId);
+		if (($agreed['offered'] ?? '') === $hash || $this->ask(userId: $userId, body: ['offered' => $list]) === null) {
+			return;
+		}
+
+		$this->remember(userId: $userId, agreed: array_merge($this->agreed(userId: $userId), ['offered' => $hash]));
+	}//end offer()
+
+	/**
 	 * Bring the pins to what both sides want, and send them when the person changed them here.
 	 *
 	 * @param array<string, mixed> $ctx The person (`user`), the pins here (`pins`), the bar read (`bar`) and what was agreed (`agreed`).
@@ -236,7 +277,8 @@ class AppMenuSharedPins {
 		$ctx['stored'] = $this->store(ctx: $ctx, wanted: $wanted);
 		$sent = $this->send(ctx: $ctx);
 		if ($sent !== null) {
-			$this->remember(userId: $ctx['user'], agreed: ['pins' => $ctx['stored'], 'version' => $sent['version']]);
+			$kept = array_intersect_key($ctx['agreed'], ['offered' => true]);
+			$this->remember(userId: $ctx['user'], agreed: array_merge($kept, ['pins' => $ctx['stored'], 'version' => $sent['version']]));
 		}
 
 		return $this->plan->changedOrNull(stored: $ctx['stored'], pins: $ctx['pins']);
@@ -263,29 +305,27 @@ class AppMenuSharedPins {
 	 *
 	 * @param array<string, mixed> $ctx The sync context with the pins now (`stored`).
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, name: string|null}|null The bar to agree on, or null.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null The bar to agree on, or null.
 	 */
 	private function send(array $ctx): ?array {
 		if ($this->plan->changedHere(ctx: $ctx) === false) {
 			return $ctx['bar'];
 		}
 
-		$apps = array_values(array_intersect($ctx['stored'], $ctx['bar']['known']));
-
-		return $this->ask(userId: $ctx['user'], change: ['apps' => $apps]);
+		return $this->ask(userId: $ctx['user'], body: ['apps' => array_values(array_intersect($ctx['stored'], $ctx['bar']['known']))]);
 	}//end send()
 
 	/**
-	 * Read the bar in OpenProject, or change it.
+	 * Read the bar in OpenProject, or replace it.
 	 *
 	 * @param string $userId The person.
-	 * @param array<string, mixed>|null $change The body to send (`apps` and/or `name`), or null to read.
+	 * @param array<string, mixed>|null $body What to send (`apps`, `offered` or `name`), or null to read.
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, name: string|null}|null Null without a usable answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null Or null.
 	 */
-	private function ask(string $userId, ?array $change = null): ?array {
+	private function ask(string $userId, ?array $body = null): ?array {
 		try {
-			$answer = $this->request(userId: $userId, change: $change);
+			$answer = $this->request(userId: $userId, body: $body);
 		} catch (Throwable) {
 			return null;
 		}
@@ -294,20 +334,20 @@ class AppMenuSharedPins {
 	}//end ask()
 
 	/**
-	 * Call the integration: read the bar, or send it a change.
+	 * Call the integration: read the bar, or replace it with the given apps.
 	 *
 	 * @param string $userId The person.
-	 * @param array<string, mixed>|null $change The body to send, or null to read.
+	 * @param array<string, mixed>|null $body What to replace, or null to read.
 	 *
 	 * @return mixed The integration's answer.
 	 */
-	private function request(string $userId, ?array $change): mixed {
+	private function request(string $userId, ?array $body): mixed {
 		$api = $this->container->get(self::API);
-		if ($change === null) {
+		if ($body === null) {
 			return $api->request($userId, 'thematiq_bar', [], 'GET');
 		}
 
-		return $api->request($userId, 'thematiq_bar', ['body' => (string)json_encode($change)], 'POST');
+		return $api->request($userId, 'thematiq_bar', ['body' => (string)json_encode($body)], 'POST');
 	}//end request()
 
 	/**
@@ -315,7 +355,7 @@ class AppMenuSharedPins {
 	 *
 	 * @param mixed $answer The answer.
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, name: string|null}|null Null without a usable answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null Or null.
 	 */
 	private function barOf(mixed $answer): ?array {
 		if (is_array($answer) === false || is_array($answer['known'] ?? null) === false) {
@@ -326,6 +366,7 @@ class AppMenuSharedPins {
 			'apps' => $this->listOrNull(value: $answer['apps'] ?? null),
 			'known' => $this->strings(value: $answer['known']),
 			'version' => (string)($answer['changedAt'] ?? ''),
+			'offered' => array_key_exists('offered', $answer),
 			'name' => $this->nameOf(answer: $answer),
 		];
 	}//end barOf()

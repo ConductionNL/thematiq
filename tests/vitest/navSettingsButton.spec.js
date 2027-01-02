@@ -134,6 +134,8 @@ describe('settings foldout button by tokens', () => {
 			})
 			expect(rules).toHaveLength(1)
 			expect(decls(rules[0])).toEqual({
+				margin: ['0', true],
+				padding: ['0', true],
 				color: ['var(--thematiq-nav-settings-button-color, inherit)', true],
 				'font-size': ['var(--thematiq-nav-settings-button-font-size)', true],
 				'font-weight': ['400', true],
@@ -142,7 +144,7 @@ describe('settings foldout button by tokens', () => {
 	}
 
 	for (const [id] of Object.entries(OPTED_IN)) {
-		it(`${id} no longer sizes the button's label and icon itself`, () => {
+		it(`${id} no longer sizes or spaces the button's label and icon itself`, () => {
 			parse(`css/token-overrides/${id}.css`).walkRules((rule) => {
 				const sel = rule.selector.replace(/\s+/g, ' ')
 				if (
@@ -153,6 +155,8 @@ describe('settings foldout button by tokens', () => {
 					const d = decls(rule)
 					expect(d['font-size']).toBeUndefined()
 					expect(d['font-weight']).toBeUndefined()
+					expect(d.margin).toBeUndefined()
+					expect(d.padding).toBeUndefined()
 				}
 			})
 		})

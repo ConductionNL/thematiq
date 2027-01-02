@@ -34,6 +34,34 @@ use OCP\INavigationManager;
 class AppMenuKeys {
 
 	/**
+	 * The ids of the fleet apps OpenProject's app menu may list, when the person can open them here.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FLEET = [
+		'openregister',
+		'opencatalogi',
+		'dossiq',
+		'pipelinq',
+		'shillinq',
+		'learniq',
+		'portaliq',
+		'decidiq',
+		'buildiq',
+		'keepiq',
+		'hermiq',
+		'humaniq',
+		'versioniq',
+		'planninq',
+		'integriq',
+		'filinq',
+		'thematiq',
+		'launchpad',
+		'stackiq',
+		'larpinq',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param INavigationManager $navigation The person's navigation entries.
@@ -69,4 +97,50 @@ class AppMenuKeys {
 
 		return array_values(array_unique(array_filter($keys, static fn (string $key): bool => $key !== '')));
 	}//end known()
+
+	/**
+	 * The fleet apps the person can open, in the order of their apps menu, for OpenProject's app menu.
+	 * Paths start at `/apps/<id>`, never hold a host, and an app the person cannot open is not listed.
+	 *
+	 * @return array<int, array{app: string, name: string, path: string}> The apps.
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/design.md#6-the-fleet-apps-in-openprojects-app-menu
+	 */
+	public function offered(): array {
+		$offered = [];
+		foreach ($this->navigation->getAll(INavigationManager::TYPE_APPS) as $entry) {
+			$app   = (string)($entry['id'] ?? '');
+			$path  = $this->pathOf(href: (string)($entry['href'] ?? ''), app: $app);
+			$name  = trim((string)($entry['name'] ?? ''));
+			$known = in_array($app, self::FLEET, true) === true;
+			if ($known === true && $path !== '' && $name !== '') {
+				$offered[] = ['app' => $app, 'name' => $name, 'path' => $path];
+			}
+		}
+
+		return $offered;
+	}//end offered()
+
+	/**
+	 * An entry's address from `/apps/<id>` on, without the host, or an empty string for another address.
+	 *
+	 * @param string $href The entry's address.
+	 * @param string $app The app id of the entry.
+	 *
+	 * @return string The path.
+	 */
+	private function pathOf(string $href, string $app): string {
+		$path  = (string)parse_url($href, PHP_URL_PATH);
+		$query = (string)parse_url($href, PHP_URL_QUERY);
+		$start = strpos($path, '/apps/'.$app);
+		if ($start === false) {
+			return '';
+		}
+
+		if ($query === '') {
+			return substr($path, $start);
+		}
+
+		return substr($path, $start).'?'.$query;
+	}//end pathOf()
 }//end class
