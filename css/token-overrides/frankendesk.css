@@ -170,6 +170,9 @@
 	--thematiq-nav-entry-fixed: 1;
 	/* Regular links, square row wrappers, rows 2px apart (board Sidebar). */
 	--thematiq-nav-entry-plain: 1;
+	--thematiq-nav-entry-name-type: 1;
+	--thematiq-nav-entry-name-font-size: 15px;
+	--thematiq-nav-entry-name-line-height: 40px;
 	--thematiq-nav-entry-height: 40px;
 	--thematiq-nav-inset: 12px;
 	--thematiq-nav-font-size: 15px;
@@ -834,12 +837,8 @@
  * (workplace-layout.css); `:root` and !important make the board's 40px and
  * 15px win for this set. */
 /* The board's 12px in, 12px gap (words 44px in) are the nav tokens above;
- * the regular weight is --thematiq-nav-entry-plain. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
-	font-size: 15px !important;
-	line-height: 40px !important;
-}
+ * the regular weight is --thematiq-nav-entry-plain, the name's 15px on 40px
+ * the shared --thematiq-nav-entry-name-type rule. */
 
 :is(#content, #content-vue)
 	#app-navigation-vue
