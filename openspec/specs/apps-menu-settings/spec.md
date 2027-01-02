@@ -37,7 +37,7 @@ keys and take no user id; a theming or configuration key MUST be refused with 40
 `POST /apps/thematiq/app-menu/defaults` MUST be for administrators only. Before anything is stored, every
 value MUST be checked: `style` workplace or classic, `shape` round or square, `iconSize` small or large,
 `iconColour` brand or neutral, `columns` 2 to 5, `rows` and `rowsAboveFold` 1 to 12, the switches true
-or false, `order`, `pinned` and `hidden` lists of keys of entries the person can see, at most 5 pinned.
+or false, `order`, `pinned` and `hidden` lists of keys of entries the person can see, at most 6 pinned.
 An unknown key or a value outside its rule MUST refuse the whole save with 400 naming the setting, and
 nothing MUST be stored. A key sent as null MUST follow the default again.
 
@@ -686,11 +686,11 @@ MUST answer 403 when `order` is fixed; nothing MUST be stored.
 
 ### Requirement: An additive list keeps the administrator's entries (REQ-TQPP-003)
 With `pinned` additive, a person's pins MUST be the administrator's pins in their order, then the person's own that
-the administrator did not pin, at most 5 in total. With `hidden` additive, the hidden apps MUST be the administrator's
+the administrator did not pin, at most 6 in total. With `hidden` additive, the hidden apps MUST be the administrator's
 and the person's together; a person MUST NOT be able to show an app the administrator hid. With `externalApps`
 additive (and free, as before), the administrator's apps MUST come first, then the person's own. A save of an additive
 list MUST store only the person's own entries: the administrator's entries in it MUST be dropped, not refused, and
-for `pinned` the person's own MUST be cut so the total stays at most 5. The pins endpoint MUST follow the same rule
+for `pinned` the person's own MUST be cut so the total stays at most 6. The pins endpoint MUST follow the same rule
 and answer with the effective pins.
 
 #### Scenario: The administrator's pins stay
@@ -700,11 +700,11 @@ and answer with the effective pins.
 - THEN Anna's stored pins MUST be Deck
 - AND her menu MUST pin Intranet, Mail, Calendar, Deck
 
-#### Scenario: Five pins in total
-@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testFivePinsInTotal (phpunit)
+#### Scenario: Six pins in total
+@e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testSixPinsInTotal (phpunit)
 - GIVEN an administrator pinned four apps and made `pinned` additive
-- WHEN Anna pins Deck and Talk
-- THEN her menu MUST pin the four and Deck only
+- WHEN Anna pins Deck, Talk and Photos
+- THEN her menu MUST pin the four, Deck and Talk only
 
 #### Scenario: An app the administrator hid stays hidden
 @e2e exclude covered by tests/Unit/Service/AppMenuPolicyTest.php::testAnAppTheAdministratorHidStaysHidden (phpunit)
