@@ -46,7 +46,10 @@ class AppIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAppIdIsTheOneInInfoXml(): void {
-		$info = simplexml_load_file(filename: dirname(path: __DIR__, levels: 4) . '/appinfo/info.xml');
+		// Read the file first: Nextcloud's bootstrap disables libxml's external entity
+		// loader, so simplexml_load_file() returns false under the server (CI).
+		$contents = (string)file_get_contents(filename: dirname(path: __DIR__, levels: 4) . '/appinfo/info.xml');
+		$info     = simplexml_load_string(data: $contents);
 		$this->assertNotFalse(condition: $info);
 		$this->assertSame(expected: AppIdentity::APP_ID, actual: (string)$info->id);
 	}
