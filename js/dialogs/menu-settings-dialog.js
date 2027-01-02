@@ -613,6 +613,92 @@
 			return true
 		}
 
+		// One app row's Alt+ArrowUp and Alt+ArrowDown move it, keeping focus on the same control.
+		var rowKeydown = function (move) {
+			return function (event) {
+				if (
+					!event.altKey
+					|| (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')
+				) {
+					return
+				}
+				event.preventDefault()
+				var cls = event.target.getAttribute('data-part')
+				move(
+					event.key === 'ArrowUp' ? -1 : 1,
+					cls ? '[data-part="' + cls + '"]' : '[data-part="up"]',
+				)
+			}
+		}
+
+		// The app's icon in its row.
+		var rowAppIcon = function (entry) {
+			return h('span', {
+				class:
+					BLOCK
+					+ '__app-icon'
+					+ (entry.work ? ' ' + BLOCK + '__app-icon--work' : ''),
+				'aria-hidden': 'true',
+				style: entry.icon
+					? '--thematiq-app-icon: url("'
+						+ entry.icon.replace(/["\\]/g, '')
+						+ '")'
+					: null,
+			})
+		}
+
+		// The pin toggle of one app row.
+		var pinButton = function (entry, pinned, pinnedCount) {
+			return iconButton(
+				t('pin', { app: entry.name }),
+				pinned ? ICONS.pinOn : ICONS.pinOff,
+				function () {
+					touched.pinned = true
+					if (pinned) {
+						form.pinned = form.pinned.filter(function (key) {
+							return key !== entry.key
+						})
+					} else if (form.pinned.length < MAX_PINNED) {
+						form.pinned = form.pinned.concat([entry.key])
+					}
+					render('[data-key="' + entry.key + '"] [data-part="pin"]')
+				},
+				{
+					'data-part': 'pin',
+					'aria-pressed': pinned ? 'true' : 'false',
+					class: BLOCK + '__icon-button ' + BLOCK + '__pin',
+					disabled:
+						!editable('pinned')
+						|| adminsEntry('pinned', entry.key)
+						|| (!pinned && pinnedCount >= MAX_PINNED),
+					title: adminsEntry('pinned', entry.key)
+						? t('policySetByAdmin')
+						: null,
+				},
+			)
+		}
+
+		// The show or hide switch of one app row.
+		var showSwitch = function (entry, shown) {
+			return h('span', { class: BLOCK + '__switch-wrap' }, [
+				swatch(
+					shown,
+					null,
+					null,
+					function () {
+						touched.hidden = true
+						form.hidden = shown
+							? form.hidden.concat([entry.key])
+							: form.hidden.filter(function (key) {
+									return key !== entry.key
+								})
+						render('[data-key="' + entry.key + '"] [data-part="show"]')
+					},
+					!editable('hidden') || adminsEntry('hidden', entry.key),
+				),
+			])
+		}
+
 		var itemsPanel = function (panel) {
 			var ordered = inOrder(apps, form.order)
 			var keys = ordered.map(function (entry) {
@@ -648,25 +734,7 @@
 							+ '__row'
 							+ (shown ? '' : ' ' + BLOCK + '__row--off'),
 						'data-key': entry.key,
-						on: {
-							keydown: function (event) {
-								if (
-									!event.altKey
-									|| (event.key !== 'ArrowUp'
-										&& event.key !== 'ArrowDown')
-								) {
-									return
-								}
-								event.preventDefault()
-								var cls = event.target.getAttribute('data-part')
-								move(
-									event.key === 'ArrowUp' ? -1 : 1,
-									cls
-										? '[data-part="' + cls + '"]'
-										: '[data-part="up"]',
-								)
-							},
-						},
+						on: { keydown: rowKeydown(move) },
 					},
 					[
 						h(
@@ -678,20 +746,7 @@
 							},
 							[svg(ICONS.handle, 18)],
 						),
-						h('span', {
-							class:
-								BLOCK
-								+ '__app-icon'
-								+ (entry.work
-									? ' ' + BLOCK + '__app-icon--work'
-									: ''),
-							'aria-hidden': 'true',
-							style: entry.icon
-								? '--thematiq-app-icon: url("'
-									+ entry.icon.replace(/["\\]/g, '')
-									+ '")'
-								: null,
-						}),
+						rowAppIcon(entry),
 						h('span', { class: BLOCK + '__name', text: entry.name }),
 						iconButton(
 							t('moveUp', { app: entry.name }),
@@ -709,59 +764,8 @@
 							},
 							{ 'data-part': 'down', disabled: !editable('order') },
 						),
-						iconButton(
-							t('pin', { app: entry.name }),
-							pinned ? ICONS.pinOn : ICONS.pinOff,
-							function () {
-								touched.pinned = true
-								if (pinned) {
-									form.pinned = form.pinned.filter(function (key) {
-										return key !== entry.key
-									})
-								} else if (form.pinned.length < MAX_PINNED) {
-									form.pinned = form.pinned.concat([entry.key])
-								}
-								render(
-									'[data-key="'
-										+ entry.key
-										+ '"] [data-part="pin"]',
-								)
-							},
-							{
-								'data-part': 'pin',
-								'aria-pressed': pinned ? 'true' : 'false',
-								class: BLOCK + '__icon-button ' + BLOCK + '__pin',
-								disabled:
-									!editable('pinned')
-									|| adminsEntry('pinned', entry.key)
-									|| (!pinned && pinnedCount >= MAX_PINNED),
-								title: adminsEntry('pinned', entry.key)
-									? t('policySetByAdmin')
-									: null,
-							},
-						),
-						h('span', { class: BLOCK + '__switch-wrap' }, [
-							swatch(
-								shown,
-								null,
-								null,
-								function () {
-									touched.hidden = true
-									form.hidden = shown
-										? form.hidden.concat([entry.key])
-										: form.hidden.filter(function (key) {
-												return key !== entry.key
-											})
-									render(
-										'[data-key="'
-											+ entry.key
-											+ '"] [data-part="show"]',
-									)
-								},
-								!editable('hidden')
-									|| adminsEntry('hidden', entry.key),
-							),
-						]),
+						pinButton(entry, pinned, pinnedCount),
+						showSwitch(entry, shown),
 					],
 				)
 				var sw = row.querySelector('[role="switch"]')
