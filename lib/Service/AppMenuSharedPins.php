@@ -165,25 +165,23 @@ class AppMenuSharedPins {
 			return null;
 		}
 
-		return $this->nameThenSettle(userId: $userId, bar: $bar, agreed: $agreed);
+		return $this->nameThenSettle(ctx: ['user' => $userId, 'bar' => $bar, 'agreed' => $agreed]);
 	}//end run()
 
 	/**
 	 * Send the name, which goes whatever the pin policy is, then settle the pins when the policy leaves them free.
 	 *
-	 * @param string $userId The person.
-	 * @param array<string, mixed> $bar The bar just read.
-	 * @param array<string, mixed> $agreed What both sides last agreed on.
+	 * @param array<string, mixed> $ctx The person (`user`), the bar just read (`bar`) and what was agreed (`agreed`).
 	 *
 	 * @return array<int, string>|null The new pins, or null when they are as they were.
 	 */
-	private function nameThenSettle(string $userId, array $bar, array $agreed): ?array {
-		$this->name(userId: $userId, bar: $bar);
-		if ($this->available(userId: $userId) === false) {
+	private function nameThenSettle(array $ctx): ?array {
+		$this->name(userId: $ctx['user'], bar: $ctx['bar']);
+		if ($this->available(userId: $ctx['user']) === false) {
 			return null;
 		}
 
-		return $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
+		return $this->settle(ctx: $ctx + ['pins' => $this->pins->get(userId: $ctx['user'])]);
 	}//end nameThenSettle()
 
 	/**
