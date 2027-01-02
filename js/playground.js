@@ -879,11 +879,17 @@
 	}
 
 	// Open the tab and component the hash names.
+	function wantedView(inventory) {
+		return (
+			parseHash(window.location.hash, inventory) || {
+				tab: 'content',
+				component: FULL_VIEW,
+			}
+		)
+	}
+
 	function openWantedView(state, tabs, inventory) {
-		var wanted = parseHash(window.location.hash, inventory) || {
-			tab: 'content',
-			component: FULL_VIEW,
-		}
+		var wanted = wantedView(inventory)
 		var wantedBtn = tabs.querySelector(
 			'.nldesign-tab-btn[data-tab="' + wanted.tab + '"]',
 		)
@@ -1201,15 +1207,26 @@
 		if (hash === null) {
 			return
 		}
-		// The first tab's full view is where the preview starts: it leaves the page's tab in the URL.
-		var resting =
+		if (window.location.hash !== hash && isRestingView(state, panel) === false) {
+			window.history.replaceState(null, '', hash)
+		}
+	}
+
+	/**
+	 * Whether the instrument is where the preview starts: the first tab's full
+	 * view, which leaves the page's tab in the URL.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {?Object} panel The open panel, or null.
+	 * @return {boolean} True at the starting view.
+	 */
+	function isRestingView(state, panel) {
+		return (
 			panel === null
 			&& state.tab === 'content'
 			&& state.component === FULL_VIEW
 			&& window.location.hash.indexOf('#preview=') !== 0
-		if (window.location.hash !== hash && resting === false) {
-			window.history.replaceState(null, '', hash)
-		}
+		)
 	}
 
 	/**
@@ -1851,7 +1868,22 @@
 	 * @return {string}
 	 */
 	function removalText(removed) {
-		var labels = {
+		var labels = removalLabels()
+		var parts = Object.keys(removed).map(function (kind) {
+			return removed[kind] + ' ' + (labels[kind] || kind)
+		})
+		return parts.length === 0
+			? ''
+			: t('thematiq', 'Removed: {list}', { list: parts.join(', ') })
+	}
+
+	/**
+	 * What the sanitiser calls each kind of thing it removed, in the user's language.
+	 *
+	 * @return {Object<string, string>} The label of each removal kind.
+	 */
+	function removalLabels() {
+		return {
 			script: t('thematiq', 'script'),
 			'event handler': t('thematiq', 'event handler'),
 			'external address': t('thematiq', 'external address'),
@@ -1862,12 +1894,6 @@
 			import: t('thematiq', 'import'),
 			'style tag': t('thematiq', 'style tag'),
 		}
-		var parts = Object.keys(removed).map(function (kind) {
-			return removed[kind] + ' ' + (labels[kind] || kind)
-		})
-		return parts.length === 0
-			? ''
-			: t('thematiq', 'Removed: {list}', { list: parts.join(', ') })
 	}
 
 	/** The prefix of an administrator's own tokens (openspec/specs/own-tokens). */
