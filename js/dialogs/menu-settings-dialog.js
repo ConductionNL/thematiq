@@ -880,16 +880,93 @@
 			})
 		}
 
+		// The host of an external app's address, or '' when it is not a URL.
+		var hostOf = function (url) {
+			try {
+				return new URL(url).host
+			} catch (e) {
+				return ''
+			}
+		}
+
+		// An external app row's Alt+ArrowUp and Alt+ArrowDown move it, keeping focus on the same control.
+		var externalRowKeydown = function (move) {
+			return function (event) {
+				if (
+					event.altKey
+					&& (event.key === 'ArrowUp' || event.key === 'ArrowDown')
+				) {
+					event.preventDefault()
+					move(
+						event.key === 'ArrowUp' ? -1 : 1,
+						event.target.getAttribute('data-part') || 'up',
+					)
+				}
+			}
+		}
+
+		// The title and the payoff with host of an external app row.
+		var externalName = function (app, host) {
+			return h('span', { class: BLOCK + '__name ' + BLOCK + '__name--two' }, [
+				h('span', { text: words(app.title) }),
+				h('span', {
+					class: BLOCK + '__sub',
+					text: [words(app.payoff), host].filter(Boolean).join(' · '),
+				}),
+			])
+		}
+
+		// The show or hide switch of an external app row.
+		var externalSwitch = function (app) {
+			return h('span', { class: BLOCK + '__switch-wrap' }, [
+				(function () {
+					var sw = swatch(
+						app.visible,
+						null,
+						null,
+						function () {
+							touched.externalApps = true
+							app.visible = !app.visible
+							render(
+								'[data-external="'
+									+ app.id
+									+ '"] [data-part="show"]',
+							)
+						},
+						false,
+					)
+					sw.removeAttribute('id')
+					sw.setAttribute(
+						'aria-label',
+						t('show', { app: words(app.title) }),
+					)
+					sw.setAttribute('data-part', 'show')
+					return sw
+				})(),
+			])
+		}
+
+		// The delete button of an external app row.
+		var externalDelete = function (app, own) {
+			return iconButton(
+				t('delete', { app: words(app.title) }),
+				ICONS.trash,
+				function () {
+					touched.externalApps = true
+					form.externalApps = own.filter(function (other) {
+						return other !== app
+					})
+					render('[data-part="add-external"]')
+				},
+				{ 'data-part': 'delete' },
+			)
+		}
+
 		var externalSection = function () {
 			var list = h('ul', { class: BLOCK + '__list' })
 			var own = form.externalApps
 			own.forEach(function (app, i) {
-				var host = ''
-				try {
-					host = new URL(app.url).host
-				} catch (e) {
-					host = ''
-				}
+				var host = hostOf(app.url)
 				var move = function (by, part) {
 					var to = i + by
 					if (to < 0 || to >= own.length) {
@@ -925,22 +1002,7 @@
 								+ '__row'
 								+ (app.visible ? '' : ' ' + BLOCK + '__row--off'),
 							'data-external': app.id,
-							on: {
-								keydown: function (event) {
-									if (
-										event.altKey
-										&& (event.key === 'ArrowUp'
-											|| event.key === 'ArrowDown')
-									) {
-										event.preventDefault()
-										move(
-											event.key === 'ArrowUp' ? -1 : 1,
-											event.target.getAttribute('data-part')
-												|| 'up',
-										)
-									}
-								},
-							},
+							on: { keydown: externalRowKeydown(move) },
 						},
 						[
 							h(
@@ -949,19 +1011,7 @@
 								[svg(ICONS.handle, 18)],
 							),
 							appIcon(app, 18),
-							h(
-								'span',
-								{ class: BLOCK + '__name ' + BLOCK + '__name--two' },
-								[
-									h('span', { text: words(app.title) }),
-									h('span', {
-										class: BLOCK + '__sub',
-										text: [words(app.payoff), host]
-											.filter(Boolean)
-											.join(' · '),
-									}),
-								],
-							),
+							externalName(app, host),
 							iconButton(
 								t('moveUp', { app: words(app.title) }),
 								ICONS.up,
@@ -978,32 +1028,7 @@
 								},
 								{ 'data-part': 'down' },
 							),
-							h('span', { class: BLOCK + '__switch-wrap' }, [
-								(function () {
-									var sw = swatch(
-										app.visible,
-										null,
-										null,
-										function () {
-											touched.externalApps = true
-											app.visible = !app.visible
-											render(
-												'[data-external="'
-													+ app.id
-													+ '"] [data-part="show"]',
-											)
-										},
-										false,
-									)
-									sw.removeAttribute('id')
-									sw.setAttribute(
-										'aria-label',
-										t('show', { app: words(app.title) }),
-									)
-									sw.setAttribute('data-part', 'show')
-									return sw
-								})(),
-							]),
+							externalSwitch(app),
 							iconButton(
 								t('edit', { app: words(app.title) }),
 								ICONS.edit,
@@ -1012,18 +1037,7 @@
 								},
 								{ 'aria-haspopup': 'dialog', 'data-part': 'edit' },
 							),
-							iconButton(
-								t('delete', { app: words(app.title) }),
-								ICONS.trash,
-								function () {
-									touched.externalApps = true
-									form.externalApps = own.filter(function (other) {
-										return other !== app
-									})
-									render('[data-part="add-external"]')
-								},
-								{ 'data-part': 'delete' },
-							),
+							externalDelete(app, own),
 						],
 					),
 				)
