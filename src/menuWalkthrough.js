@@ -563,15 +563,13 @@ function overlayClasses(ctx) {
  * The overlay over one run's engine, with the page's labels and handlers.
  *
  * @param {object} ctx The walkthrough's state.
- * @param {object} handlers The engine's event handlers.
- * @param {string} engineId The engine's id.
- * @param {object} manifest The manifest the engine runs.
+ * @param {object} engine `{ id, manifest }`: the engine's id and the manifest it runs.
  * @return {object} The vnode.
  */
-function overlayVnode(ctx, handlers, engineId, manifest) {
+function overlayVnode(ctx, engine) {
 	return h(CnWalkthrough, {
-		appId: engineId,
-		manifest,
+		appId: engine.id,
+		manifest: engine.manifest,
 		seenVersion: versionCore(ctx.state.seen),
 		autoStart: false,
 		look: 'board',
@@ -579,7 +577,7 @@ function overlayVnode(ctx, handlers, engineId, manifest) {
 		translate,
 		class: overlayClasses(ctx),
 		...labels(),
-		...handlers,
+		...ctx.handlers,
 	})
 }
 
@@ -590,11 +588,10 @@ function overlayVnode(ctx, handlers, engineId, manifest) {
  * the page, so every run takes its own.
  *
  * @param {object} ctx The walkthrough's state.
- * @param {object} handlers The engine's event handlers.
  * @return {void}
  * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
  */
-function mountEngine(ctx, handlers) {
+function mountEngine(ctx) {
 	const engineId = nextEngineId(ctx)
 	const manifest = manifestFor(ctx.state.appVersion, ctx.present)
 	ctx.wt = useWalkthrough(engineId, manifest, {
@@ -603,7 +600,7 @@ function mountEngine(ctx, handlers) {
 	})
 	ensureHostStyle()
 	ctx.host = ctx.host || createHost()
-	ctx.app = createApp({ render: () => overlayVnode(ctx, handlers, engineId, manifest) })
+	ctx.app = createApp({ render: () => overlayVnode(ctx, { id: engineId, manifest }) })
 	ctx.app.mount(ctx.host)
 }
 
@@ -624,17 +621,16 @@ function takeRequest(ctx, request) {
  * Put the overlay in its container and keep it over the window.
  *
  * @param {object} ctx The walkthrough's state.
- * @param {Function} follow Keeps the overlay over the window.
  * @param {Element|undefined} container Where the overlay goes.
  * @return {void}
  */
-function placeOverlay(ctx, follow, container) {
+function placeOverlay(ctx, container) {
 	const target = container && container.appendChild ? container : document.body
 	if (ctx.host.parentElement !== target) {
 		target.appendChild(ctx.host)
 	}
 	if (ctx.frame === null) {
-		follow()
+		ctx.follow()
 	}
 }
 
@@ -670,12 +666,11 @@ function isRunning(ctx) {
  * Mount the overlay and run the tour: from the start on a replay, else the due steps.
  *
  * @param {object} ctx The walkthrough's state.
- * @param {object} handlers The engine's event handlers.
  * @param {boolean} replay Whether this is a replay.
  * @return {void}
  */
-function runTour(ctx, handlers, replay) {
-	mountEngine(ctx, handlers)
+function runTour(ctx, replay) {
+	mountEngine(ctx)
 	if (replay) {
 		ctx.wt.restart(TOUR_ID)
 	} else {
@@ -687,15 +682,13 @@ function runTour(ctx, handlers, replay) {
  * Start the tour.
  *
  * @param {object} ctx The walkthrough's state.
- * @param {object} handlers The engine's event handlers.
- * @param {Function} follow Keeps the overlay over the window.
  * @param {object} request `{ mode: 'auto'|'replay', state, container, parts, onEnd }`:
  *                         `container` is where the overlay goes, the menu's popover;
  *                         `parts` says for a part's ref whether it is drawn, where the page
  *                         cannot tell yet.
  * @return {boolean} Whether a tour runs.
  */
-function startTour(ctx, handlers, follow, request) {
+function startTour(ctx, request) {
 	if (isRunning(ctx)) {
 		return true
 	}
@@ -704,8 +697,8 @@ function startTour(ctx, handlers, follow, request) {
 	if (!replay && !isDue(ctx.state)) {
 		return false
 	}
-	runTour(ctx, handlers, replay)
-	placeOverlay(ctx, follow, request.container)
+	runTour(ctx, replay)
+	placeOverlay(ctx, request.container)
 	return true
 }
 
@@ -746,11 +739,11 @@ function currentStepId(ctx) {
  */
 export function createMenuWalkthrough(options = {}) {
 	const ctx = walkthroughState(options)
-	const follow = () => followWindow(ctx, follow)
-	const handlers = walkthroughHandlers(ctx)
+	ctx.follow = () => followWindow(ctx, ctx.follow)
+	ctx.handlers = walkthroughHandlers(ctx)
 	return {
-		start: (request = {}) => startTour(ctx, handlers, follow, request),
-		close: () => closeTour(ctx, handlers),
+		start: (request = {}) => startTour(ctx, request),
+		close: () => closeTour(ctx, ctx.handlers),
 		isRunning: () => isRunning(ctx),
 		currentStepId: () => currentStepId(ctx),
 	}
