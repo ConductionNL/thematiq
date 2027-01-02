@@ -1171,20 +1171,27 @@
 	 * @return {void}
 	 */
 	function updateCrumb(state) {
-		var component = componentById(state.inventory, state.component)
+		state.crumb.textContent =
+			' · ' + tabLabel(state, state.tab) + ' · ' + crumbTitle(state)
+	}
+
+	/**
+	 * The last part of the crumb: the own component's title, the shipped
+	 * component's title, or the full view.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @return {string} The title.
+	 */
+	function crumbTitle(state) {
 		var own =
 			isOwnId(state.component) === true
 				? ownTitle(state, state.component)
 				: null
-		state.crumb.textContent =
-			' · '
-			+ tabLabel(state, state.tab)
-			+ ' · '
-			+ (own !== null
-				? own
-				: component !== null
-					? component.title
-					: t('thematiq', 'Full view'))
+		if (own !== null) {
+			return own
+		}
+		var component = componentById(state.inventory, state.component)
+		return component !== null ? component.title : t('thematiq', 'Full view')
 	}
 
 	/**
@@ -1614,13 +1621,18 @@
 		)
 		dark.type = 'button'
 		dark.setAttribute('aria-pressed', 'false')
+		return { dark: dark, note: ownDarkNote() }
+	}
+
+	// The note under the dark theme switch, hidden until the switch is on.
+	function ownDarkNote() {
 		var note = el(
 			'p',
 			'nldesign-own-dark-note',
 			t('thematiq', "Nextcloud's own variables show your current theme."),
 		)
 		note.hidden = true
-		return { dark: dark, note: note }
+		return note
 	}
 
 	// The sandbox note, the removal report and the contrast list, added to the stage.
@@ -3796,15 +3808,25 @@
 			var row = target.closest(group.row)
 			var within = row === null ? null : row.closest(group.group)
 			if (within !== null) {
-				pick(within, row, group.row, group.on)
-				say(
-					stage,
-					t('thematiq', '{name} selected', { name: firstLine(row) }),
-				)
+				pickAndSay(stage, within, row, group)
 				return true
 			}
 		}
 		return false
+	}
+
+	/**
+	 * Select a row of a set and tell assistive technology which one.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} within The set the row is in.
+	 * @param {Element} row The clicked row.
+	 * @param {Object} group The pickable group that matched.
+	 * @return {void}
+	 */
+	function pickAndSay(stage, within, row, group) {
+		pick(within, row, group.row, group.on)
+		say(stage, t('thematiq', '{name} selected', { name: firstLine(row) }))
 	}
 
 	/**
