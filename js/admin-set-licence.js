@@ -113,12 +113,27 @@
 			})
 		}
 
-		function confirmControls(set, feedback) {
-			var wrap = el('div', 'nldesign-set-licence-confirm')
-			var id = 'nldesign-set-licence-check-' + set.id
-			var check = el('input')
-			check.type = 'checkbox'
-			check.id = id
+		// POST records the confirmation, DELETE withdraws it.
+		function sendConfirmation(set, options) {
+			return request(
+				base + '/' + encodeURIComponent(set.id) + '/licence/confirmation',
+				options,
+			)
+		}
+
+		// A saved change reloads the list with the set's row open; a refusal says why.
+		function afterConfirmation(set, feedback, refusal) {
+			return function (res) {
+				var text = refusal(res)
+				if (text) {
+					feedback.textContent = text
+					return undefined
+				}
+				return load(set.id)
+			}
+		}
+
+		function confirmStatement(check, id) {
 			var label = el(
 				'label',
 				'',
@@ -128,6 +143,19 @@
 				),
 			)
 			label.htmlFor = id
+			var statement = el('p', 'nldesign-set-licence-statement')
+			statement.appendChild(check)
+			statement.appendChild(label)
+			return statement
+		}
+
+		function confirmRefusal(res) {
+			return res.ok
+				? ''
+				: t('thematiq', 'The confirmation was not saved. Try again.')
+		}
+
+		function confirmButton(set, check, feedback) {
 			var button = el('button', 'button primary', t('thematiq', 'Confirm'))
 			button.type = 'button'
 			button.disabled = true
@@ -135,43 +163,52 @@
 				button.disabled = !check.checked
 			})
 			button.addEventListener('click', function () {
-				request(
-					base
-						+ '/'
-						+ encodeURIComponent(set.id)
-						+ '/licence/confirmation',
-					{
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({ confirmed: check.checked }),
-					},
-				).then(function (res) {
-					if (!res.ok) {
-						feedback.textContent = t(
-							'thematiq',
-							'The confirmation was not saved. Try again.',
-						)
-						return undefined
-					}
-					return load(set.id)
-				})
+				sendConfirmation(set, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ confirmed: check.checked }),
+				}).then(afterConfirmation(set, feedback, confirmRefusal))
 			})
-			var row = el('p', 'nldesign-set-licence-statement')
-			row.appendChild(check)
-			row.appendChild(label)
-			wrap.appendChild(row)
-			wrap.appendChild(
-				el(
-					'p',
-					'settings-hint',
-					t(
-						'thematiq',
-						'Your name and the time are recorded in the audit log.',
-					),
+			return button
+		}
+
+		function confirmControls(set, feedback) {
+			var wrap = el('div', 'nldesign-set-licence-confirm')
+			var id = 'nldesign-set-licence-check-' + set.id
+			var check = el('input')
+			check.type = 'checkbox'
+			check.id = id
+			wrap.appendChild(confirmStatement(check, id))
+			wrap.appendChild(auditHint())
+			wrap.appendChild(confirmButton(set, check, feedback))
+			return wrap
+		}
+
+		function auditHint() {
+			return el(
+				'p',
+				'settings-hint',
+				t(
+					'thematiq',
+					'Your name and the time are recorded in the audit log.',
 				),
 			)
-			wrap.appendChild(button)
-			return wrap
+		}
+
+		// 409: the set is still applied somewhere, named in `appliedIn`.
+		function withdrawRefusal(res) {
+			if (res.status === 409) {
+				return fill(
+					t(
+						'thematiq',
+						'This house style is still in use. Choose another one there first: {places}.',
+					),
+					{ places: (res.body.appliedIn || []).map(placeName).join(', ') },
+				)
+			}
+			return res.ok
+				? ''
+				: t('thematiq', 'The confirmation was not withdrawn. Try again.')
 		}
 
 		function withdrawControls(set, feedback) {
@@ -182,91 +219,78 @@
 			)
 			button.type = 'button'
 			button.addEventListener('click', function () {
-				request(
-					base
-						+ '/'
-						+ encodeURIComponent(set.id)
-						+ '/licence/confirmation',
-					{ method: 'DELETE' },
-				).then(function (res) {
-					if (res.status === 409) {
-						feedback.textContent = fill(
-							t(
-								'thematiq',
-								'This house style is still in use. Choose another one there first: {places}.',
-							),
-							{
-								places: (res.body.appliedIn || [])
-									.map(placeName)
-									.join(', '),
-							},
-						)
-						return undefined
-					}
-					if (!res.ok) {
-						feedback.textContent = t(
-							'thematiq',
-							'The confirmation was not withdrawn. Try again.',
-						)
-						return undefined
-					}
-					return load(set.id)
-				})
+				sendConfirmation(set, { method: 'DELETE' }).then(
+					afterConfirmation(set, feedback, withdrawRefusal),
+				)
 			})
 			return button
 		}
 
-		function row(set, openId) {
-			var holder = set.licence.holder || set.name
-			var details = el('details', 'nldesign-set-licence')
-			details.id = 'nldesign-set-licence-' + set.id
-			details.open = set.id === openId
+		// The status in the pills of the Token sets table.
+		function rowSummary(set) {
 			var summary = el('summary', 'nldesign-set-licence-summary')
 			summary.appendChild(el('strong', 'nldesign-set-licence-name', set.name))
-			// The status in the pills of the Token sets table.
-			summary.appendChild(
-				el(
-					'span',
-					'nldesign-set-licence-status thematiq-token-sets__pill '
-						+ (set.confirmation
-							? 'thematiq-token-sets__pill--active'
-							: 'thematiq-token-sets__pill--licence'),
-					set.confirmation
-						? t('thematiq', 'Confirmed')
-						: t('thematiq', 'Not confirmed'),
-				),
-			)
-			details.appendChild(summary)
-			var body = el('div', 'nldesign-set-licence-body')
-			details.appendChild(body)
+			summary.appendChild(statusPill(set))
+			return summary
+		}
 
+		function statusPill(set) {
+			return el(
+				'span',
+				'nldesign-set-licence-status thematiq-token-sets__pill '
+					+ (set.confirmation
+						? 'thematiq-token-sets__pill--active'
+						: 'thematiq-token-sets__pill--licence'),
+				set.confirmation
+					? t('thematiq', 'Confirmed')
+					: t('thematiq', 'Not confirmed'),
+			)
+		}
+
+		// `fill` replaces the first {holder}, the `replace` the second.
+		function warningText(holder) {
+			return fill(
+				t(
+					'thematiq',
+					'This house style belongs to {holder}. Its licence allows use only by {holder}, or with its permission.',
+				),
+				{ holder: holder },
+			).replace('{holder}', holder)
+		}
+
+		function licenceWarning(set) {
 			var warning = el(
 				'p',
 				'nldesign-set-licence-warning',
-				fill(
-					t(
-						'thematiq',
-						'This house style belongs to {holder}. Its licence allows use only by {holder}, or with its permission.',
-					),
-					{ holder: holder },
-				).replace('{holder}', holder),
+				warningText(set.licence.holder || set.name),
 			)
 			warning.setAttribute('role', 'note')
-			body.appendChild(warning)
-			body.appendChild(
-				el(
-					'p',
-					'settings-hint',
-					fill(t('thematiq', 'Source: {package} {version}'), {
-						package: set.licence.package,
-						version: set.licence.version,
-					}),
-				),
+			return warning
+		}
+
+		function licenceSource(set) {
+			return el(
+				'p',
+				'settings-hint',
+				fill(t('thematiq', 'Source: {package} {version}'), {
+					package: set.licence.package,
+					version: set.licence.version,
+				}),
 			)
+		}
+
+		// The warning, the source and the (empty) licence text; the text element.
+		function appendLicence(body, set) {
+			body.appendChild(licenceWarning(set))
+			body.appendChild(licenceSource(set))
 			body.appendChild(el('h4', '', t('thematiq', 'Licence text')))
 			var text = el('pre', 'nldesign-set-licence-text')
 			body.appendChild(text)
+			return text
+		}
 
+		// The confirmation, or the controls to give or withdraw it, and their feedback line.
+		function appendConfirmation(body, set) {
 			var feedback = el('p', 'nldesign-set-licence-feedback')
 			feedback.setAttribute('role', 'status')
 			if (set.confirmation) {
@@ -278,7 +302,10 @@
 					: confirmControls(set, feedback),
 			)
 			body.appendChild(feedback)
+		}
 
+		// Opening a row fetches its licence text once and brings it into view.
+		function watchToggle(details, set, text) {
 			details.addEventListener('toggle', function () {
 				fitOpen()
 				if (!details.open) {
@@ -289,10 +316,57 @@
 					details.scrollIntoView({ block: 'nearest' })
 				}
 			})
+		}
+
+		function row(set, openId) {
+			var details = el('details', 'nldesign-set-licence')
+			details.id = 'nldesign-set-licence-' + set.id
+			details.open = set.id === openId
+			details.appendChild(rowSummary(set))
+			var body = el('div', 'nldesign-set-licence-body')
+			details.appendChild(body)
+			var text = appendLicence(body, set)
+			appendConfirmation(body, set)
+			watchToggle(details, set, text)
 			if (details.open) {
 				loadText(set, text)
 			}
 			return details
+		}
+
+		// A link to a set's row that opens it.
+		function rowLink(setId, label) {
+			var link = el('a', '', label)
+			link.href = '#nldesign-set-licence-' + setId
+			link.addEventListener('click', function () {
+				open(setId)
+			})
+			return link
+		}
+
+		function findSet(setId) {
+			return state.sets.find(function (s) {
+				return s.id === setId
+			})
+		}
+
+		function awaitingText(entry) {
+			var set = findSet(entry.tokenSet)
+			return fill(
+				t(
+					'thematiq',
+					'{name} is in use, and nobody has confirmed that your organisation may use it. It stays applied.',
+				),
+				{ name: set ? set.name : entry.tokenSet },
+			)
+		}
+
+		function awaitingLine(entry) {
+			var line = el('p', '', awaitingText(entry) + ' ')
+			line.appendChild(
+				rowLink(entry.tokenSet, t('thematiq', 'Confirm it now')),
+			)
+			return line
 		}
 
 		function renderAwaiting() {
@@ -302,27 +376,7 @@
 			awaiting.textContent = ''
 			awaiting.hidden = state.awaiting.length === 0
 			state.awaiting.forEach(function (entry) {
-				var set = state.sets.find(function (s) {
-					return s.id === entry.tokenSet
-				})
-				var line = el(
-					'p',
-					'',
-					fill(
-						t(
-							'thematiq',
-							'{name} is in use, and nobody has confirmed that your organisation may use it. It stays applied.',
-						),
-						{ name: set ? set.name : entry.tokenSet },
-					) + ' ',
-				)
-				var link = el('a', '', t('thematiq', 'Confirm it now'))
-				link.href = '#nldesign-set-licence-' + entry.tokenSet
-				link.addEventListener('click', function () {
-					open(entry.tokenSet)
-				})
-				line.appendChild(link)
-				awaiting.appendChild(line)
+				awaiting.appendChild(awaitingLine(entry))
 			})
 		}
 
@@ -330,14 +384,16 @@
 			if (!hint || !select) {
 				return
 			}
-			var set = state.sets.find(function (s) {
-				return s.id === select.value
-			})
+			var set = findSet(select.value)
 			hint.textContent = ''
 			hint.hidden = !set || !!set.confirmation
 			if (hint.hidden) {
 				return
 			}
+			appendHint(set)
+		}
+
+		function appendHint(set) {
 			hint.appendChild(
 				document.createTextNode(
 					t(
@@ -346,12 +402,9 @@
 					) + ' ',
 				),
 			)
-			var link = el('a', '', t('thematiq', 'Go to the confirmation'))
-			link.href = '#nldesign-set-licence-' + set.id
-			link.addEventListener('click', function () {
-				open(set.id)
-			})
-			hint.appendChild(link)
+			hint.appendChild(
+				rowLink(set.id, t('thematiq', 'Go to the confirmation')),
+			)
 		}
 
 		function open(setId) {
@@ -367,15 +420,36 @@
 			target.open = true
 		}
 
-		// Show the rows whose name holds the search, and say how many.
-		function filter() {
-			var query = search ? normalise(search.value) : ''
+		// Hide the rows whose name does not hold the query; the number shown.
+		function applyQuery(query) {
 			var shown = 0
 			state.rows.forEach(function (entry) {
 				var match = query === '' || entry.name.indexOf(query) !== -1
 				entry.node.hidden = !match
 				shown += match ? 1 : 0
 			})
+			return shown
+		}
+
+		function showCount(shown) {
+			var text = n(
+				'thematiq',
+				'{shown} of %n house style',
+				'{shown} of %n house styles',
+				state.rows.length,
+				{ shown: shown },
+			)
+			// Only a change is announced, not every key that leaves it the same.
+			if (count.textContent !== text) {
+				count.textContent = text
+			}
+			// Live only after the first fill, so loading the page announces nothing.
+			count.setAttribute('aria-live', 'polite')
+		}
+
+		// Show the rows whose name holds the search, and say how many.
+		function filter() {
+			var shown = applyQuery(search ? normalise(search.value) : '')
 			if (scroll) {
 				scroll.hidden = shown === 0
 			}
@@ -383,19 +457,7 @@
 				empty.hidden = shown !== 0
 			}
 			if (count) {
-				var text = n(
-					'thematiq',
-					'{shown} of %n house style',
-					'{shown} of %n house styles',
-					state.rows.length,
-					{ shown: shown },
-				)
-				// Only a change is announced, not every key that leaves it the same.
-				if (count.textContent !== text) {
-					count.textContent = text
-				}
-				// Live only after the first fill, so loading the page announces nothing.
-				count.setAttribute('aria-live', 'polite')
+				showCount(shown)
 			}
 			fitOpen()
 		}
@@ -415,6 +477,17 @@
 			scroll.style.setProperty('--thematiq-set-licences-open', extra + 'px')
 		}
 
+		// After a confirmation or a withdrawal: back where the administrator was.
+		function restoreOpen(openId, top) {
+			if (scroll) {
+				scroll.scrollTop = top
+			}
+			var opened = document.getElementById('nldesign-set-licence-' + openId)
+			if (opened) {
+				opened.firstElementChild.focus({ preventScroll: true })
+			}
+		}
+
 		function render(openId) {
 			var top = scroll ? scroll.scrollTop : 0
 			list.textContent = ''
@@ -427,17 +500,8 @@
 			filter()
 			renderAwaiting()
 			renderHint()
-			// After a confirmation or a withdrawal: back where the administrator was.
 			if (openId) {
-				if (scroll) {
-					scroll.scrollTop = top
-				}
-				var opened = document.getElementById(
-					'nldesign-set-licence-' + openId,
-				)
-				if (opened) {
-					opened.firstElementChild.focus({ preventScroll: true })
-				}
+				restoreOpen(openId, top)
 			}
 		}
 
