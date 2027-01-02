@@ -348,7 +348,10 @@ function partDrawn(parts, ref) {
  * @return {number} The step's index.
  */
 function stepIndex(steps, stepId) {
-	return Math.max(0, steps.findIndex((step) => step.id === stepId))
+	return Math.max(
+		0,
+		steps.findIndex((step) => step.id === stepId),
+	)
 }
 
 /**
@@ -359,8 +362,60 @@ function stepIndex(steps, stepId) {
  * @return {Array<object>} The steps.
  */
 function dueStepsOf(state, present) {
-	const steps = stepsFor(tourSteps(), { seen: state.seen, appVersion: state.appVersion })
+	const steps = stepsFor(tourSteps(), {
+		seen: state.seen,
+		appVersion: state.appVersion,
+	})
 	return steps.filter((step) => !step.optional || present(step.target.ref))
+}
+
+/**
+ * The manifest one run takes: the tour without the optional steps whose part is not drawn.
+ *
+ * @param {string} appVersion The app version.
+ * @param {Function} present Whether a part is drawn, by ref.
+ * @return {object} The manifest.
+ */
+function manifestFor(appVersion, present) {
+	const tours = data.walkthrough.tours.map((tour) => ({
+		...tour,
+		steps: tour.steps.filter(
+			(step) => !step.optional || present(step.target.ref),
+		),
+	}))
+	return {
+		version: versionCore(appVersion) || '0.0.0',
+		walkthrough: { ...data.walkthrough, tours },
+	}
+}
+
+/**
+ * Add the overlay host's stylesheet once.
+ *
+ * @return {void}
+ */
+function ensureHostStyle() {
+	if (
+		document.querySelector('style[data-thematiq-menu-walkthrough-host]') !== null
+	) {
+		return
+	}
+	const style = document.createElement('style')
+	style.setAttribute('data-thematiq-menu-walkthrough-host', '')
+	style.textContent = HOST_CSS
+	document.head.appendChild(style)
+}
+
+/**
+ * Create the overlay's host element in the page.
+ *
+ * @return {HTMLElement} The host.
+ */
+function createHost() {
+	const element = document.createElement('div')
+	element.className = HOST_CLASS + ' cn-look-board'
+	document.body.appendChild(element)
+	return element
 }
 
 /**
@@ -439,6 +494,41 @@ export function createMenuWalkthrough(options = {}) {
 			? options.present
 			: (ref) => partDrawn(parts, ref)
 	/**
+	 * Drop the previous run's overlay and name the next run's engine.
+	 *
+	 * @return {string} The engine id.
+	 */
+	const nextEngineId = () => {
+		if (app !== null) {
+			app.unmount()
+			app = null
+		}
+		runs++
+		return APP_ID + '-' + TOUR_ID + '-' + runs
+	}
+
+	/**
+	 * The overlay over one run's engine, with the page's labels and handlers.
+	 *
+	 * @param {string} engineId The engine's id.
+	 * @param {object} manifest The manifest the engine runs.
+	 * @return {object} The vnode.
+	 */
+	const overlay = (engineId, manifest) =>
+		h(CnWalkthrough, {
+			appId: engineId,
+			manifest,
+			seenVersion: versionCore(state.seen),
+			autoStart: false,
+			look: 'board',
+			zIndex: 100000,
+			translate,
+			class: overlayClasses(),
+			...labels(),
+			...handlers,
+		})
+
+	/**
 	 * Mount a fresh engine for one run, over the steps whose part is drawn
 	 * now: an optional step whose part is absent is left out, so the counter
 	 * counts only the steps shown. The engine keeps one machine per app id for
@@ -448,55 +538,15 @@ export function createMenuWalkthrough(options = {}) {
 	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
 	 */
 	const mount = () => {
-		if (app !== null) {
-			app.unmount()
-			app = null
-		}
-		runs++
-		const engineId = APP_ID + '-' + TOUR_ID + '-' + runs
-		const tours = data.walkthrough.tours.map((tour) => ({
-			...tour,
-			steps: tour.steps.filter(
-				(step) => !step.optional || present(step.target.ref),
-			),
-		}))
-		const manifest = {
-			version: versionCore(state.appVersion) || '0.0.0',
-			walkthrough: { ...data.walkthrough, tours },
-		}
+		const engineId = nextEngineId()
+		const manifest = manifestFor(state.appVersion, present)
 		wt = useWalkthrough(engineId, manifest, {
 			appVersion: manifest.version,
 			seenVersion: versionCore(state.seen),
 		})
-		if (
-			document.querySelector('style[data-thematiq-menu-walkthrough-host]')
-			=== null
-		) {
-			const style = document.createElement('style')
-			style.setAttribute('data-thematiq-menu-walkthrough-host', '')
-			style.textContent = HOST_CSS
-			document.head.appendChild(style)
-		}
-		if (host === null) {
-			host = document.createElement('div')
-			host.className = HOST_CLASS + ' cn-look-board'
-			document.body.appendChild(host)
-		}
-		app = createApp({
-			render: () =>
-				h(CnWalkthrough, {
-					appId: engineId,
-					manifest,
-					seenVersion: versionCore(state.seen),
-					autoStart: false,
-					look: 'board',
-					zIndex: 100000,
-					translate,
-					class: overlayClasses(),
-					...labels(),
-					...handlers,
-				}),
-		})
+		ensureHostStyle()
+		host = host || createHost()
+		app = createApp({ render: () => overlay(engineId, manifest) })
 		app.mount(host)
 	}
 
@@ -621,7 +671,8 @@ export function createMenuWalkthrough(options = {}) {
 		return true
 	}
 
-	const currentStepId = () => (wt && wt.currentStep.value ? wt.currentStep.value.id : '')
+	const currentStepId = () =>
+		wt && wt.currentStep.value ? wt.currentStep.value.id : ''
 
 	return { start, close, isRunning, currentStepId }
 }
