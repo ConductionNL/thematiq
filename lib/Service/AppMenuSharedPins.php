@@ -305,7 +305,7 @@ class AppMenuSharedPins {
 	 *
 	 * @param array<string, mixed> $ctx The sync context with the pins now (`stored`).
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null The bar to agree on, or null.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null The bar.
 	 */
 	private function send(array $ctx): ?array {
 		if ($this->plan->changedHere(ctx: $ctx) === false) {
