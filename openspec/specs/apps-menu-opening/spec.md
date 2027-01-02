@@ -58,6 +58,7 @@ The apps menu MUST open at Nextcloud's place unless the active set declares `--t
 - THEN it MUST open where Nextcloud places it
 
 #### Scenario: KVK opens the menu where board kvk/AppMenu draws it
+@e2e exclude covered by tests/vitest/appMenuShift.spec.js::is set by the kvk, rijkshuisstijl and baarn sets only (vitest: the kvk set declares --thematiq-app-menu-shift-x: -42px)
 - GIVEN the `kvk` set
 - WHEN the apps menu opens
-- THEN the panel MUST move 41px to the start and the brand block MUST end at its caption
+- THEN the panel MUST move 42px to the start and the brand block MUST end at its caption

@@ -1081,17 +1081,8 @@ html {
 }
 
 /* The button's 54px row, 12px 10px padding and 20px regular label are the
- * shared --thematiq-nav-settings-button rule (tokens in :root above); its
- * colour follows the scheme, so it stays here. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> div:first-child
-	> .button-vue {
-	color: var(--rijkshuisstijl-color-foreground-link) !important;
-}
-
+ * shared --thematiq-nav-settings-button rule (tokens in :root above), which
+ * also draws its colour from --thematiq-nav-settings-button-color, set on body. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -1099,11 +1090,8 @@ html {
 	> div:first-child
 	> .button-vue
 	:is(.button-vue__text, .button-vue__icon) {
-	--nldesign-color-on-surface: var(--rijkshuisstijl-color-foreground-link);
-
 	margin: 0;
 	padding: 0;
-	color: var(--rijkshuisstijl-color-foreground-link) !important;
 	line-height: 30px;
 }
 
@@ -1122,6 +1110,7 @@ html {
 }
 
 :root body {
+	--thematiq-nav-settings-button-color: var(--rijkshuisstijl-color-foreground-link);
 	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
 	--thematiq-nav-caption-size: 14px;
 	--thematiq-nav-caption-weight: 700;

@@ -209,7 +209,10 @@
 	}
 
 	/**
-	 * The app id a tile links to: the segment after `/apps/`.
+	 * The app id a tile links to: the segment after `/apps/`, else the id of
+	 * the navigation entry with the tile's address. An app may put another
+	 * program in the menu (integration_openproject links to OpenProject's own
+	 * address), and that address holds no app id.
 	 *
 	 * @param {HTMLAnchorElement} tile The tile.
 	 * @return {string} The id, or the empty string.
@@ -220,8 +223,22 @@
 		if (own) {
 			return own
 		}
-		var match = /\/apps\/([a-z0-9_]+)/.exec(tile.getAttribute('href') || '')
-		return match ? match[1] : ''
+		var href = tile.getAttribute('href') || ''
+		return appIdOfHref(href) || navigationIdOf(href)
+	}
+
+	/**
+	 * The id of the navigation entry with this address.
+	 *
+	 * @param {string} href The address.
+	 * @return {string} The id, or the empty string.
+	 * @spec openspec/specs/apps-menu-order/spec.md
+	 */
+	function navigationIdOf(href) {
+		var entry = navigationEntries().filter(function (candidate) {
+			return candidate && candidate.href === href
+		})[0]
+		return href !== '' && entry ? text(entry, 'id') : ''
 	}
 
 	/**
@@ -2446,53 +2463,52 @@
 				drag = { el: el, x: event.clientX, y: event.clientY, moved: false }
 			}
 		})
-		var onMove = function (event) {
-			if (drag === null) {
-				return
+		// Whether the pointer has moved far enough to be a drag; marks the drag
+		// as started the first time it has.
+		var dragging = function (event) {
+			if (drag.moved) {
+				return true
 			}
-			if (!drag.moved) {
-				if (
-					Math.abs(event.clientX - drag.x)
-						+ Math.abs(event.clientY - drag.y)
-					< DRAG_START
-				) {
-					return
-				}
-				drag.moved = true
-				drag.el.setAttribute('data-thematiq-dragging', '')
-				window.thematiqAppMenuDragging = true
-				hideTip()
+			if (
+				Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y)
+				< DRAG_START
+			) {
+				return false
 			}
-			var bar = menu.pinBar
-			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
-			if (bar) {
-				var dragKey = keyOf(drag.el, menu, grid)
-				var overFull = drag.overBar && !bar.has(dragKey) && bar.full()
-				var pinnable = drag.overBar && !bar.has(dragKey) && !overFull
-				bar.slot(pinnable)
-				bar.ghost(
-					pinnable || overFull ? resolvePin(menu, dragKey) : null,
-					event.clientX,
-					event.clientY,
-					overFull ? bar.fullText() : '',
-				)
-			}
-			if (drag.overBar) {
-				return
-			}
+			drag.moved = true
+			drag.el.setAttribute('data-thematiq-dragging', '')
+			window.thematiqAppMenuDragging = true
+			hideTip()
+			return true
+		}
+		// The pin bar's slot and ghost while the drag is over it.
+		var showPinTarget = function (bar, event) {
+			var dragKey = keyOf(drag.el, menu, grid)
+			var overFull = drag.overBar && !bar.has(dragKey) && bar.full()
+			var pinnable = drag.overBar && !bar.has(dragKey) && !overFull
+			bar.slot(pinnable)
+			bar.ghost(
+				pinnable || overFull ? resolvePin(menu, dragKey) : null,
+				event.clientX,
+				event.clientY,
+				overFull ? bar.fullText() : '',
+			)
+		}
+		// The grid entry under the pointer, other than the one being dragged.
+		var entryUnder = function (event) {
 			var under = document.elementsFromPoint
 				? document.elementsFromPoint(event.clientX, event.clientY)
 				: []
-			var over = under
+			return under
 				.map(function (node) {
 					return entryAt(grid, node)
 				})
 				.filter(function (node) {
 					return node !== null && node !== drag.el
 				})[0]
-			if (!over) {
-				return
-			}
+		}
+		// Put the dragged entry before or after the one under the pointer.
+		var moveBeside = function (over, event) {
 			var keys = sorted(collect(grid, menu).entries, menu.order).map(
 				function (entry) {
 					return entry.key
@@ -2507,6 +2523,23 @@
 			keys.splice(at, 0, key)
 			menu.order = keys
 			arrange(grid, menu, save)
+		}
+		var onMove = function (event) {
+			if (drag === null || !dragging(event)) {
+				return
+			}
+			var bar = menu.pinBar
+			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
+			if (bar) {
+				showPinTarget(bar, event)
+			}
+			if (drag.overBar) {
+				return
+			}
+			var over = entryUnder(event)
+			if (over) {
+				moveBeside(over, event)
+			}
 		}
 		var onEnd = function () {
 			if (drag === null) {
@@ -2740,56 +2773,105 @@
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-pins-apps-to-the-top-bar
 	 */
 	function resolvePin(menu, key) {
-		var list = navigationEntries()
-		var app = list.filter(function (entry) {
+		return (
+			navigationPin(menu, key)
+			|| externalPin(menu, key)
+			|| linkTilePin(menu, key)
+		)
+	}
+
+	/**
+	 * A pinned entry for one of Nextcloud's own apps, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin, or null when no linkable app has that key.
+	 */
+	function navigationPin(menu, key) {
+		var app = navigationEntries().filter(function (entry) {
 			return entry.id === key || appIdOfHref(entry.href) === key
 		})[0]
-		if (app && linkable(app.href) && text(app, 'name') !== '') {
-			return {
-				key: key,
-				name: configuredTitle(menu, key) || text(app, 'name'),
-				href: app.href,
-				iconUrl: typeof app.icon === 'string' ? app.icon : '',
-				mask: configuredIcon(menu, key),
-				external: false,
-				active: app.active === true,
-			}
+		if (!app || !linkable(app.href) || text(app, 'name') === '') {
+			return null
 		}
-		var external =
-			menu.external && Array.isArray(menu.external.apps)
-				? menu.external.apps.filter(function (entry) {
-						return entry && entry.key === key
-					})[0]
-				: null
+		return {
+			key: key,
+			name: configuredTitle(menu, key) || text(app, 'name'),
+			href: app.href,
+			iconUrl: typeof app.icon === 'string' ? app.icon : '',
+			mask: configuredIcon(menu, key),
+			external: false,
+			active: app.active === true,
+		}
+	}
+
+	/**
+	 * The menu's external app with a key, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The external app.
+	 */
+	function externalApp(menu, key) {
+		if (!menu.external || !Array.isArray(menu.external.apps)) {
+			return null
+		}
+		return (
+			menu.external.apps.filter(function (entry) {
+				return entry && entry.key === key
+			})[0] || null
+		)
+	}
+
+	/**
+	 * A pinned entry for an external app of the menu, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin, or null when no usable external app has that key.
+	 */
+	function externalPin(menu, key) {
+		var external = externalApp(menu, key)
 		if (
-			external
-			&& /^https?:\/\//i.test(external.url || '')
-			&& text(external, 'label') !== ''
+			!external
+			|| !/^https?:\/\//i.test(external.url || '')
+			|| text(external, 'label') === ''
 		) {
-			return {
-				key: key,
-				name: text(external, 'label'),
-				href: external.url,
-				mask: configuredIcon(menu, key),
-				path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
-					? external.icon
-					: '',
-				external: true,
-				active: false,
-			}
+			return null
 		}
+		return {
+			key: key,
+			name: text(external, 'label'),
+			href: external.url,
+			mask: configuredIcon(menu, key),
+			path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
+				? external.icon
+				: '',
+			external: true,
+			active: false,
+		}
+	}
+
+	/**
+	 * A pinned entry for a grouped app drawn as a link tile, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin.
+	 */
+	function linkTilePin(menu, key) {
 		var link = linkTileApp(menu, key)
-		if (link !== null) {
-			return {
-				key: key,
-				name: text(link, 'title') || key,
-				href: ((window.OC && window.OC.webroot) || '') + link.href,
-				mask: configuredIcon(menu, key),
-				external: false,
-				active: false,
-			}
+		if (link === null) {
+			return null
 		}
-		return null
+		return {
+			key: key,
+			name: text(link, 'title') || key,
+			href: ((window.OC && window.OC.webroot) || '') + link.href,
+			mask: configuredIcon(menu, key),
+			external: false,
+			active: false,
+		}
 	}
 
 	/**
@@ -2859,6 +2941,7 @@
 	function pinBar(menu) {
 		var labels = menu.labels || {}
 		var timer = null
+		var changes = 0
 		var ghost = null
 		var drop = null
 		var dropHint = null
@@ -2896,7 +2979,10 @@
 				return
 			}
 			clearTimeout(timer)
+			changes++
 			timer = setTimeout(function () {
+				timer = null
+				var now = changes
 				var failed = function () {
 					announce(text(labels, 'pinSaveFailed'))
 				}
@@ -2911,10 +2997,57 @@
 					.then(function (res) {
 						if (!res.ok) {
 							failed()
+						} else if (menu.pinsShared === true) {
+							return res.json().then(function (answer) {
+								adopt(answer, now)
+							})
 						}
 					})
 					.catch(failed)
 			}, SAVE_DELAY)
+		}
+		// Pins that came from the person's bar in OpenProject, unless the
+		// person changed the pins here meanwhile.
+		var adopt = function (answer, now) {
+			var pins = answer ? answer.pins : null
+			if (
+				!Array.isArray(pins)
+				|| now !== changes
+				|| pins.join() === menu.pins.join()
+			) {
+				return
+			}
+			menu.pins = pins.slice(0, PINS_MAX)
+			bar.render()
+		}
+		var fetchShared = function () {
+			if (
+				menu.pinsShared !== true
+				|| timer !== null
+				|| document.visibilityState === 'hidden'
+				|| typeof OC === 'undefined'
+				|| typeof fetch !== 'function'
+			) {
+				return
+			}
+			var now = changes
+			fetch(OC.generateUrl('/apps/thematiq/app-menu/pins/sync'), {
+				method: 'POST',
+				headers: {
+					requesttoken: OC.requestToken,
+					'Content-Type': 'application/json',
+				},
+				body: '{}',
+			})
+				.then(function (res) {
+					return res.ok ? res.json() : null
+				})
+				.then(function (answer) {
+					adopt(answer, now)
+				})
+				.catch(function () {
+					// The pins stay as they are; the next page asks again.
+				})
 		}
 		var anchor = function () {
 			return document.querySelector(
@@ -2945,6 +3078,7 @@
 			has: function (key) {
 				return menu.pins.indexOf(key) !== -1
 			},
+			fetchShared: fetchShared,
 			nav: nav,
 			announce: announce,
 			ensure: function () {
@@ -3146,18 +3280,77 @@
 					&& y <= box.bottom
 				)
 			},
-			inBar: function (x, y) {
+			/**
+			 * Put a dragged pin before the first other drawn pin whose middle lies
+			 * right of the pointer, or last.
+			 *
+			 * @param {Element} dragged The pin being dragged.
+			 * @param {number} x The pointer's horizontal position.
+			 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-a-person-puts-the-pins-in-order
+			 */
+			place: function (dragged, x) {
 				var el = nav()
-				if (el === null || el.hidden) {
+				if (el === null || dragged.parentNode !== el) {
+					return
+				}
+				var before = Array.prototype.filter.call(
+					el.querySelectorAll(':scope > a[data-thematiq-pin]'),
+					function (a) {
+						if (a === dragged || a.inert) {
+							return false
+						}
+						var box = a.getBoundingClientRect()
+						return box.left + box.width / 2 > x
+					},
+				)[0]
+				var target = before || (drop && drop.parentNode === el ? drop : null)
+				if (dragged.nextSibling !== target) {
+					el.insertBefore(dragged, target)
+				}
+			},
+			/**
+			 * Store the order the pins are drawn in. A pin that is not drawn (an
+			 * app the person cannot see now) keeps its own place.
+			 *
+			 * @param {string} key The pin that was dragged.
+			 * @return {boolean} Whether the order changed.
+			 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-a-person-puts-the-pins-in-order
+			 */
+			reorder: function (key) {
+				var el = nav()
+				if (el === null) {
 					return false
 				}
-				var box = el.getBoundingClientRect()
-				return (
-					x >= box.left
-					&& x <= box.right
-					&& y >= box.top
-					&& y <= box.bottom
+				var drawn = Array.prototype.map.call(
+					el.querySelectorAll(':scope > a[data-thematiq-pin]'),
+					function (a) {
+						return a.getAttribute('data-thematiq-pin')
+					},
 				)
+				var next = menu.pins.slice()
+				var at = 0
+				menu.pins.forEach(function (stored, index) {
+					if (drawn.indexOf(stored) !== -1) {
+						next[index] = drawn[at++]
+					}
+				})
+				var changed = next.join('\n') !== menu.pins.join('\n')
+				if (changed) {
+					menu.pins = next
+					persist()
+					var info = resolvePin(menu, key)
+					announce(
+						fill(text(labels, 'moved'), {
+							app: info ? info.name : key,
+							place: next.indexOf(key) + 1,
+							total: next.length,
+						}),
+					)
+				}
+				if (changed) {
+					bar.render()
+				}
+				return changed
 			},
 			slot: function (on) {
 				var el = nav()
@@ -3222,7 +3415,8 @@
 
 	/**
 	 * The pointer and the keyboard on the pinned apps: drag a pin off the bar
-	 * to unpin it, Alt+P unpins the focused pin, Alt with an arrow key moves it.
+	 * to unpin it or along the bar to move it, Alt+P unpins the focused pin, Alt
+	 * with an arrow key moves it.
 	 *
 	 * @param {object} menu The menu.
 	 * @param {object} bar The pin bar.
@@ -3307,7 +3501,10 @@
 				)
 				drag.el.setAttribute('data-thematiq-dragging', '')
 			}
-			var off = !bar.inBar(event.clientX, event.clientY)
+			var off = !bar.over(event.clientX, event.clientY)
+			if (!off) {
+				bar.place(drag.el, event.clientX)
+			}
 			bar.ghost(
 				drag.info,
 				event.clientX,
@@ -3327,14 +3524,13 @@
 			done.el.removeAttribute('data-thematiq-dragging')
 			bar.ghost(null)
 			swallowUntil = Date.now() + 300
-			if (
-				event.type === 'pointerup'
-				&& !bar.inBar(event.clientX, event.clientY)
-			) {
-				bar.toggle(
-					done.el.getAttribute('data-thematiq-pin'),
-					done.el.getAttribute('aria-label'),
-				)
+			var key = done.el.getAttribute('data-thematiq-pin')
+			if (event.type !== 'pointerup') {
+				bar.render()
+			} else if (!bar.over(event.clientX, event.clientY)) {
+				bar.toggle(key, done.el.getAttribute('aria-label'))
+			} else {
+				bar.reorder(key)
 			}
 		}
 		document.addEventListener('pointerup', end)
@@ -4157,6 +4353,14 @@
 		// After opening(): the walkthrough's Escape runs before the tooltip's.
 		wireTips()
 		menu.pinBar = pinBar(menu)
+		// Now, and when the person comes back to this page.
+		menu.pinBar.fetchShared()
+		document.addEventListener('visibilitychange', menu.pinBar.fetchShared)
+		window.addEventListener('pageshow', function (event) {
+			if (event.persisted) {
+				menu.pinBar.fetchShared()
+			}
+		})
 		shareCreateActions(menu)
 		prepareWalkthrough(menu)
 
