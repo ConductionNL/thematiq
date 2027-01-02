@@ -89,10 +89,15 @@ describe('css/hide-slogan.css', () => {
 		}
 	})
 
-	it('selects only footer.guest-box elements, so no other footer or guest box is touched', () => {
+	it('selects only footer.guest-box elements, or the aside login footer, so no other footer or guest box is touched', () => {
 		for (const { selectors } of rules()) {
 			for (const selector of selectors) {
-				expect(selector.endsWith('footer.guest-box')).toBe(true)
+				expect(
+					selector.endsWith('footer.guest-box')
+						|| selector.startsWith(
+							'body#body-login[data-thematiq-login-aside] footer.guest-box',
+						),
+				).toBe(true)
 			}
 		}
 	})

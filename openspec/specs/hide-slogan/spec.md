@@ -123,6 +123,14 @@ The hide slogan CSS MUST only affect the login page footer and MUST NOT affect o
 - AND no empty space MUST remain where the slogan was
 - AND the login form vertical centering MUST remain correct
 
+#### Scenario: The slogan is hidden on the login page with an aside
+@e2e exclude the rules are applied to a jsdom page, not a rendered login page; vitest tests/vitest/hideSloganLoginAside.spec.js
+- GIVEN the hide slogan setting is on and the login page shows the aside (`data-thematiq-login-aside`)
+- WHEN the login page renders at 1024px or wider
+- THEN the slogan MUST take no space and show no border
+- AND a footer that holds nothing else MUST be removed from the layout
+- AND the device login link the workplace puts in the footer MUST stay visible
+
 ### Requirement: Boolean Conversion
 The controller MUST correctly convert the boolean API parameter to a string for IConfig storage, using strict type comparison.
 

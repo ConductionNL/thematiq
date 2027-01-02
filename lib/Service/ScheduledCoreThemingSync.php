@@ -267,6 +267,23 @@ class ScheduledCoreThemingSync {
 	}//end undoStaleImages()
 
 	/**
+	 * Whether the set declares a theming name that has not been written into Nextcloud yet.
+	 *
+	 * A set synced before sets could name Nextcloud keeps its colours and images, but never got its name.
+	 *
+	 * @param string $tokenSetId The set.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/zuiddrecht-set-names-and-language/specs/theming-sync/spec.md#requirement-a-synced-set-gets-the-name-it-declares
+	 */
+	public function nameBehind(string $tokenSetId): bool {
+		$name = trim((string)($this->themingParams(tokenSetId: $tokenSetId)['name'] ?? ''));
+
+		return $name !== '' && $this->config->getAppValue(AppIdentity::APP_ID, self::SYNCED_NAME_KEY, '') !== $name;
+	}//end nameBehind()
+
+	/**
 	 * The set's theming block, limited to what the dialog would offer.
 	 *
 	 * Public so `occ thematiq:theme:set --sync-core` can tell a set without

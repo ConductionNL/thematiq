@@ -180,6 +180,7 @@
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-list-padded: 1;
 	--thematiq-nav-list-padding: 8px 14px;
+	--thematiq-nav-footer-flush: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--thematiq-nav-settings-button: 1;
@@ -187,6 +188,7 @@
 	--thematiq-nav-settings-button-padding: 0 0 0 12px;
 	--thematiq-nav-settings-button-font-size: 15px;
 	--thematiq-nav-create-button-type: 1;
+	--thematiq-nav-create-button-ink: 1;
 	--thematiq-nav-create-button-font-size: 15px;
 	--thematiq-nav-create-button-font-weight: 500;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -872,6 +874,7 @@
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
 :root body {
+	--thematiq-nav-create-button-ink-color: var(--frankendesk-workplace-button-text);
 	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
@@ -879,7 +882,8 @@
 }
 
 /* The create button at the top: 40px, blue with white 15px medium words (the
- * 15px medium type is the shared --thematiq-nav-create-button-type rule),
+ * 15px medium type is the shared --thematiq-nav-create-button-type rule, the
+ * label and icon colour the shared --thematiq-nav-create-button-ink rule),
  * square corners (board Sidebar). The light workplace layout draws it 34px and
  * 14px. */
 :root
@@ -893,15 +897,6 @@
 	min-height: 40px !important;
 	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue
-	:is(.button-vue__text, .button-vue__icon) {
 	color: var(--frankendesk-workplace-button-text) !important;
 }
 
@@ -938,10 +933,8 @@
  * 8px 14px padding is the shared --thematiq-nav-list-padded rule (tokens in
  * :root above). */
 
-/* The foot opens with the seam's own 12px, not the list's 8px. */
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
-	padding-top: 0 !important;
-}
+/* The foot opens with the seam's own 12px, not the list's 8px: the shared
+ * --thematiq-nav-footer-flush rule (flag in :root above). */
 
 /* The settings foldout at the foot (Instellingen) as board Sidebar draws it:
  * an entry like the others, 14px in from the panel's sides, 40px, a 20px
@@ -963,17 +956,6 @@
 /* The button's 40px row, 12px padding and 15px regular label are the shared
  * --thematiq-nav-settings-button rule (tokens in :root above), which also
  * draws its colour from --thematiq-nav-settings-button-color, set on body. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	> .button-vue
-	:is(.button-vue__text, .button-vue__icon) {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
