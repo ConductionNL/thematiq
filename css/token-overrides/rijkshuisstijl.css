@@ -93,6 +93,9 @@
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-entry-plain: 1;
+	--thematiq-nav-entry-name-type: 1;
+	--thematiq-nav-entry-name-font-size: 20px;
+	--thematiq-nav-entry-name-line-height: 30px;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 0;
 	--thematiq-nav-settings-button: 1;
@@ -960,11 +963,8 @@ html {
 /* The lists' 22px 14px 8px padding is the shared --thematiq-nav-list-padded
  * rule (tokens in :root above). */
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
-	font-size: 20px !important;
-	line-height: 30px !important;
-}
+/* An entry's name: 20px on 30px, the shared --thematiq-nav-entry-name-type
+ * rule (tokens in :root above). */
 
 :root
 	:is(#content, #content-vue)

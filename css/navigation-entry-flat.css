@@ -67,6 +67,23 @@
 	font-weight: inherit;
 }
 
+/* `--thematiq-nav-entry-name-type: 1` (2 Jan 2027, from frankendesk and
+   rijkshuisstijl): an entry's name has no padding of its own and is drawn at
+   --thematiq-nav-entry-name-font-size on --thematiq-nav-entry-name-line-height;
+   a set that sets the flag sets both tokens. `:root` and !important keep the
+   strength the sets' own rules had. tests/vitest/navEntryNameType.spec.js
+   holds it. */
+@container style(--thematiq-nav-entry-name-type: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry__name {
+		padding: 0;
+		font-size: var(--thematiq-nav-entry-name-font-size) !important;
+		line-height: var(--thematiq-nav-entry-name-line-height) !important;
+	}
+}
+
 /* `--thematiq-nav-entry-plain: 1` (30 Dec 2026, from frankendesk and
    rijkshuisstijl): regular-weight links, square row wrappers so the current
    row's fill and the hover grey end square, and rows 2px apart instead of the

@@ -927,3 +927,19 @@
 		display: none !important;
 	}
 }
+
+/* `--thematiq-nav-active-entry: 1` (2 Jan 2027, from frankendesk and kvk): the
+ * selected navigation entry is filled with --thematiq-nav-active-entry-background
+ * and marked by the box shadow in --thematiq-nav-active-entry-stripe. A set
+ * that sets the flag declares both tokens on `body`, where it redefines its
+ * colours for the dark scheme. `:root` and !important keep the strength the
+ * sets' own rules had. */
+@container style(--thematiq-nav-active-entry: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+		background-color: var(--thematiq-nav-active-entry-background) !important;
+		box-shadow: var(--thematiq-nav-active-entry-stripe) !important;
+	}
+}
