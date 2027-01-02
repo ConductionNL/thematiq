@@ -598,8 +598,14 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(box.body).toContain(
 			'border-inline-end: 1px solid var(--rijkshuisstijl-color-cool-grey-300) !important',
 		)
-		const name = find(`${NAV} #app-navigation-vue .app-navigation-entry__name`)
-		expect(name.body).toContain('font-size: 20px !important')
+		// The name's 20px on 30px is the shared --thematiq-nav-entry-name-type
+		// rule (tests/vitest/navEntryNameType.spec.js), by tokens.
+		expect(
+			rules.find(
+				(rule) =>
+					rule.selector === `${NAV} #app-navigation-vue .app-navigation-entry__name`,
+			),
+		).toBeUndefined()
 		const idle = rules.find((rule) =>
 			rule.selector.startsWith(
 				`${NAV} #app-navigation-vue .app-navigation-entry:not(.active) :is(`,
