@@ -33,5 +33,5 @@ Each group is one story (one PR from fresh `main`). Order: 1, 2, 3, then 4 (wait
 - [ ] Manual check on a local Nextcloud with integration_openproject and an OpenProject with openproject-thematiq (the workspace demo), noted in the PR
 
 ## 5. The name in OpenProject
-- [ ] `AppMenuSharedPins::name()` before the policy check: only to a bar with a `name` key, only when it differs, first 255 characters
-- [ ] PHPUnit: once, not to an older plugin, not when empty, also with fixed pins
+- [x] `AppMenuSharedPins::name()` before the policy check: only to a bar with a `name` key, only when it differs, first 255 characters
+- [x] PHPUnit: once, not to an older plugin, not when empty, also with fixed pins

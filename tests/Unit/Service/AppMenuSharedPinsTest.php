@@ -26,6 +26,8 @@ use OCA\Thematiq\Service\AppMenuSharedPins;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
+use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -86,6 +88,20 @@ final class AppMenuSharedPinsTest extends TestCase {
 	private bool $takesOffered = false;
 
 	/**
+	 * The name the bar in OpenProject shows, null when it shows none.
+	 *
+	 * @var string|null
+	 */
+	private ?string $barName = null;
+
+	/**
+	 * Whether this OpenProject plugin knows names, so its answer has a `name` key.
+	 *
+	 * @var bool
+	 */
+	private bool $knowsNames = false;
+
+	/**
 	 * The fleet apps Anna can open here.
 	 *
 	 * @var array<int, array{app: string, name: string, path: string}>
@@ -126,6 +142,10 @@ final class AppMenuSharedPinsTest extends TestCase {
 			$this->change(bar: $body['apps']);
 		}
 
+		if (array_key_exists('name', $body) === true && $this->knowsNames === true) {
+			$this->barName = $body['name'];
+		}
+
 		$changedAt = null;
 		if ($this->bar !== null) {
 			$changedAt = 'v'.$this->version;
@@ -138,6 +158,10 @@ final class AppMenuSharedPinsTest extends TestCase {
 		];
 		if ($this->takesOffered === true) {
 			$answer['offered'] = null;
+		}
+
+		if ($this->knowsNames === true) {
+			$answer['name'] = $this->barName;
 		}
 
 		return $answer;
@@ -163,10 +187,11 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 *
 	 * @param bool $enabled Whether the integration is enabled.
 	 * @param bool $fixedPins Whether the administrator fixes the pins.
+	 * @param string|null $display The display name Nextcloud knows for Anna, null for no user manager.
 	 *
 	 * @return array{AppMenuPins, AppMenuSharedPins}
 	 */
-	private function services(bool $enabled = true, bool $fixedPins = false): array {
+	private function services(bool $enabled = true, bool $fixedPins = false, ?string $display = null): array {
 		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default = '') => ($this->values[$key] ?? $default)
@@ -218,6 +243,14 @@ final class AppMenuSharedPinsTest extends TestCase {
 			$settings->method('policy')->willReturn(new AppMenuPolicy(config: $policyConfig));
 		}
 
+		$users = null;
+		if ($display !== null) {
+			$user = $this->createMock(type: IUser::class);
+			$user->method('getDisplayName')->willReturn($display);
+			$users = $this->createMock(type: IUserManager::class);
+			$users->method('get')->willReturn($user);
+		}
+
 		$shared = new AppMenuSharedPins(
 			config: $config,
 			apps: $apps,
@@ -225,7 +258,8 @@ final class AppMenuSharedPinsTest extends TestCase {
 			pins: $pins,
 			keys: $keys,
 			time: $time,
-			settings: $settings
+			settings: $settings,
+			users: $users,
 		);
 
 		return [$pins, $shared];
@@ -446,4 +480,65 @@ final class AppMenuSharedPinsTest extends TestCase {
 
 		$this->assertCount(expectedCount: 1, haystack: $this->received);
 	}//end testTheListMarkSurvivesAPinSync()
+
+	/**
+	 * The name goes to a bar that shows another one, once: a later page finds the same name there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 */
+	public function testTheNameOfAPersonIsSentOnce(): void {
+		$this->knowsNames = true;
+		[, $shared] = $this->services(display: '  Anna de Vries ');
+		$this->change(bar: ['files']);
+		$this->asked = [];
+
+		$shared->sync(userId: 'anna');
+		$shared->sync(userId: 'anna');
+
+		$this->assertSame(expected: 'Anna de Vries', actual: $this->barName);
+		$this->assertSame(expected: ['GET', 'POST', 'GET'], actual: $this->asked);
+	}//end testTheNameOfAPersonIsSentOnce()
+
+	/**
+	 * An OpenProject whose answer has no `name` key, and a person without a display name, get no name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 */
+	public function testNoNameGoesToAnOlderPluginOrWhenEmpty(): void {
+		$this->change(bar: ['files']);
+		$this->asked = [];
+		$this->services(display: 'Anna de Vries')[1]->sync(userId: 'anna');
+		$this->assertSame(expected: ['GET'], actual: $this->asked);
+		$this->assertNull(actual: $this->barName);
+
+		$this->knowsNames = true;
+		$this->asked = [];
+		$this->services(display: '   ')[1]->sync(userId: 'anna');
+		$this->assertSame(expected: ['GET'], actual: $this->asked);
+		$this->assertNull(actual: $this->barName);
+	}//end testNoNameGoesToAnOlderPluginOrWhenEmpty()
+
+	/**
+	 * The name is cut to 255 characters, and goes also when the administrator fixed the pins.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 */
+	public function testTheNameIsCutAndGoesAlsoWithFixedPins(): void {
+		$this->knowsNames = true;
+		$this->change(bar: ['files']);
+		$this->asked = [];
+		[, $shared] = $this->services(fixedPins: true, display: str_repeat('a', 300));
+
+		$this->assertNull(actual: $shared->sync(userId: 'anna'));
+
+		$this->assertSame(expected: str_repeat('a', 255), actual: $this->barName);
+		$this->assertSame(expected: ['GET', 'POST'], actual: $this->asked);
+		$this->assertSame(expected: ['files'], actual: $this->bar);
+	}//end testTheNameIsCutAndGoesAlsoWithFixedPins()
 }//end class
