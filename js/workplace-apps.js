@@ -696,48 +696,7 @@
 	function drawMiniMonth(header, route, locale) {
 		var box = header.querySelector(':scope > .thematiq-calendar-month')
 		if (box === null) {
-			box = document.createElement('div')
-			box.className = 'thematiq-calendar-month'
-			box.setAttribute('role', 'group')
-			box.innerHTML =
-				'<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
-			header.appendChild(box)
-			var label = function (text) {
-				return typeof t === 'function' ? t('calendar', text) : text
-			}
-			var page = function (step) {
-				return function () {
-					var shown = box.thematiqMonth
-					box.thematiqMonth = new Date(
-						shown.getFullYear(),
-						shown.getMonth() + step,
-						1,
-					)
-					box.thematiqKey = ''
-					drawMiniMonth(header, box.thematiqRoute, locale)
-				}
-			}
-			var arrowButtons = box.firstChild.querySelectorAll('button')
-			arrowButtons[0].setAttribute('aria-label', label('Previous month'))
-			arrowButtons[0].textContent = '‹'
-			arrowButtons[0].addEventListener('click', page(-1))
-			arrowButtons[1].setAttribute('aria-label', label('Next month'))
-			arrowButtons[1].textContent = '›'
-			arrowButtons[1].addEventListener('click', page(1))
-			box.lastChild.addEventListener('click', function (event) {
-				var day = event.target.closest('button[data-date]')
-				if (day !== null) {
-					var parts = day.getAttribute('data-date').split('-')
-					calendarGo(
-						box.thematiqRoute,
-						new Date(
-							Number(parts[0]),
-							Number(parts[1]) - 1,
-							Number(parts[2]),
-						),
-					)
-				}
-			})
+			box = buildMiniMonth(header, locale)
 		}
 		var routeKey = route.view + ymd(route.date)
 		if (box.thematiqRouteKey !== routeKey) {
@@ -765,13 +724,93 @@
 		box.firstChild.children[1].textContent = name
 		var firstDay = typeof window.firstDay === 'number' ? window.firstDay : 1
 		var weeks = monthWeeks(shown.getFullYear(), shown.getMonth(), firstDay)
+		drawMiniMonthWeekDays(box, weeks[0], locale)
+		drawMiniMonthDays(box, weeks, route, todayKey, locale)
+	}
+
+	/**
+	 * The mini month's frame with its two arrows and the click on a day, added
+	 * to Calendar's navigation head once.
+	 *
+	 * @param {Element} header Calendar's navigation head.
+	 * @param {string} locale The page's locale.
+	 * @return {Element} The new month box.
+	 */
+	function buildMiniMonth(header, locale) {
+		var box = document.createElement('div')
+		box.className = 'thematiq-calendar-month'
+		box.setAttribute('role', 'group')
+		box.innerHTML =
+			'<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
+		header.appendChild(box)
+		var label = function (text) {
+			return typeof t === 'function' ? t('calendar', text) : text
+		}
+		var page = function (step) {
+			return function () {
+				var shown = box.thematiqMonth
+				box.thematiqMonth = new Date(
+					shown.getFullYear(),
+					shown.getMonth() + step,
+					1,
+				)
+				box.thematiqKey = ''
+				drawMiniMonth(header, box.thematiqRoute, locale)
+			}
+		}
+		var arrowButtons = box.firstChild.querySelectorAll('button')
+		arrowButtons[0].setAttribute('aria-label', label('Previous month'))
+		arrowButtons[0].textContent = '‹'
+		arrowButtons[0].addEventListener('click', page(-1))
+		arrowButtons[1].setAttribute('aria-label', label('Next month'))
+		arrowButtons[1].textContent = '›'
+		arrowButtons[1].addEventListener('click', page(1))
+		box.lastChild.addEventListener('click', function (event) {
+			var day = event.target.closest('button[data-date]')
+			if (day !== null) {
+				var parts = day.getAttribute('data-date').split('-')
+				calendarGo(
+					box.thematiqRoute,
+					new Date(
+						Number(parts[0]),
+						Number(parts[1]) - 1,
+						Number(parts[2]),
+					),
+				)
+			}
+		})
+		return box
+	}
+
+	/**
+	 * The narrow week day names above the days of the mini month.
+	 *
+	 * @param {Element} box The month box.
+	 * @param {Date[]} firstWeek The days of the month's first week.
+	 * @param {string} locale The page's locale.
+	 */
+	function drawMiniMonthWeekDays(box, firstWeek, locale) {
 		var dayName = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
 		box.children[1].innerHTML = ''
-		weeks[0].forEach(function (date) {
+		firstWeek.forEach(function (date) {
 			var span = document.createElement('span')
 			span.textContent = dayName.format(date)
 			box.children[1].appendChild(span)
 		})
+	}
+
+	/**
+	 * The weeks of the mini month, a row each, with every day a button that
+	 * shows that day in the open view.
+	 *
+	 * @param {Element} box The month box.
+	 * @param {Date[][]} weeks The weeks of the shown month.
+	 * @param {{view: string, date: Date}} route The open route.
+	 * @param {string} todayKey Today as ymd.
+	 * @param {string} locale The page's locale.
+	 */
+	function drawMiniMonthDays(box, weeks, route, todayKey, locale) {
+		var shown = box.thematiqMonth
 		var long = new Intl.DateTimeFormat(locale, {
 			weekday: 'long',
 			day: 'numeric',
