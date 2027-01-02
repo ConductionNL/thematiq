@@ -141,6 +141,8 @@
 :root {
 	/* Navigation: the settings foldout's 20px icon (--thematiq-nav-settings-icon-fixed). */
 	--thematiq-nav-settings-icon-fixed: 1;
+	/* Navigation: the settings glyph takes its button's colour (--thematiq-nav-settings-icon-inherit). */
+	--thematiq-nav-settings-icon-inherit: 1;
 	/* Widgets: a list card's body inset under a rule (--thematiq-widget-list-ruled). */
 	--thematiq-widget-list-ruled: 1;
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
@@ -945,16 +947,6 @@
 /* The button's 40px row, 12px padding and 15px regular label are the shared
  * --thematiq-nav-settings-button rule (tokens in :root above), which also
  * draws its colour from --thematiq-nav-settings-button-color, set on body. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg {
-	fill: currentcolor;
-}
-
 /* The widgets: flat white cards with a hairline, square corners, no shadow
  * and no coloured bar over the title. */
 :is(#content, #content-vue).app-dashboard .panel,
