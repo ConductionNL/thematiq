@@ -416,8 +416,13 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(css).toMatch(
 			/\.app-navigation-entry\.active\s*:is\(\.app-navigation-entry-link, \.app-navigation-entry__name\) \{\s*font-weight: 700 !important;/,
 		)
+		// The rail is the shared --thematiq-nav-active-entry rule; the set names its values.
+		expect(css).toMatch(/--thematiq-nav-active-entry:\s*1;/)
 		expect(css).toContain(
-			'box-shadow: inset 2px 0 0 var(--frankendesk-workplace-link) !important;',
+			'--thematiq-nav-active-entry-stripe: inset 2px 0 0 var(--frankendesk-workplace-link);',
+		)
+		expect(css).toContain(
+			'--thematiq-nav-active-entry-background: var(--frankendesk-workplace-active);',
 		)
 	})
 
