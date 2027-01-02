@@ -961,17 +961,6 @@
 	#app-navigation-vue
 	[data-testid='cn-nav-settings']
 	> :first-child
-	> .button-vue
-	:is(.button-vue__text, .button-vue__icon) {
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
 	.button-vue__icon
 	svg {
 	fill: currentcolor;

@@ -161,7 +161,6 @@
 		":root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action .button-vue:hover",
 		":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings']",
 		":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg",
-		":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child > .button-vue :is(.button-vue__text, .button-vue__icon)",
 		":root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary",
 		":root body#body-login .guest-box .login-box__wrapper > .button-vue--vue-tertiary .button-vue__text",
 		":root body#body-login .guest-box .login-box__wrapper > div > .button-vue--vue-tertiary",
