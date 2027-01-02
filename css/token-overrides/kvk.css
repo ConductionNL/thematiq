@@ -434,6 +434,8 @@
 	--thematiq-nav-count-color: var(--nldesign-component-badge-color);
 	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
 	--thematiq-nav-settings-icon-fixed: 1;
+	/* The cog glyph is 20px square (--thematiq-nav-settings-svg-sized). */
+	--thematiq-nav-settings-svg-sized: 1;
 	/* The create button's 15px medium label (--thematiq-nav-new-font). */
 	--thematiq-nav-new-font: 1;
 	--thematiq-nav-new-font-size: 15px;
@@ -1088,15 +1090,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	min-width: 20px !important;
 }
 
-:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg {
-	width: 20px !important;
-	height: 20px !important;
-}
+/* The cog glyph is 20px square: the shared --thematiq-nav-settings-svg-sized
+   rule (flag in :root). */
 
 :is(#content, #content-vue)
 	#app-navigation-vue

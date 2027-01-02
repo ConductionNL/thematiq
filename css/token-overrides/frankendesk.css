@@ -180,6 +180,7 @@
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-list-padded: 1;
 	--thematiq-nav-list-padding: 8px 14px;
+	--thematiq-nav-settings-svg-inked: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--thematiq-nav-settings-button: 1;
@@ -974,15 +975,8 @@
 	padding: 0 !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg {
-	fill: currentcolor;
-}
+/* The cog fills in the button's text colour: the shared
+ * --thematiq-nav-settings-svg-inked rule (flag in :root above). */
 
 /* The widgets: flat white cards with a hairline, square corners, no shadow
  * and no coloured bar over the title. */

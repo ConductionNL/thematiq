@@ -633,6 +633,36 @@
 	}
 }
 
+/* The settings foldout's icon glyph (2 Jan 2027, from frankendesk and kvk).
+ * `--thematiq-nav-settings-svg-inked: 1`: the glyph fills in the button's
+ * text colour, with a `:root` lift (frankendesk). `--thematiq-nav-settings-svg-sized: 1`:
+ * the glyph is --thematiq-nav-settings-svg-size square, 20px by default (kvk).
+ * A set without a flag keeps the library's glyph.
+ * tests/vitest/navSettingsSvg.spec.js holds it. */
+@container style(--thematiq-nav-settings-svg-inked: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		.button-vue__icon
+		svg {
+		fill: currentcolor;
+	}
+}
+
+@container style(--thematiq-nav-settings-svg-sized: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		.button-vue__icon
+		svg {
+		width: var(--thematiq-nav-settings-svg-size, 20px) !important;
+		height: var(--thematiq-nav-settings-svg-size, 20px) !important;
+	}
+}
+
 /* `--thematiq-nav-primary-inset: 1` (28 Dec 2026, from frankendesk and
  * rijkshuisstijl): CnAppNav's primary action (`.cn-app-nav__primary-action`)
  * spans the navigation column as a border box, inset by
