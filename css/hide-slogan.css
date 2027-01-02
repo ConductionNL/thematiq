@@ -12,3 +12,21 @@ body.body-login-container footer.guest-box {
 	display: none !important;
 	visibility: hidden !important;
 }
+
+/* The login page with an aside draws its footer as a flex column with a top
+ * border (css/workplace-login.css, more specific than the rule above). The
+ * slogan goes, and the footer goes with it unless it holds the device login
+ * link, which stays visible. */
+body#body-login[data-thematiq-login-aside] footer.guest-box:not(:has(> .thematiq-login-device)) {
+	display: none !important;
+	visibility: hidden !important;
+}
+
+body#body-login[data-thematiq-login-aside] footer.guest-box > p.info,
+body#body-login[data-thematiq-login-aside] footer.guest-box > p.thematiq-login-footer-hint {
+	display: none !important;
+}
+
+body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device {
+	visibility: visible !important;
+}
