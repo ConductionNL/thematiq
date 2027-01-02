@@ -258,20 +258,31 @@
 		if (header === null) {
 			return
 		}
-		var place = function () {
+		keepPlaced(header, function () {
 			var list = header.querySelector(
 				'#header-menu-user-menu ul, #user-menu ul',
 			)
 			if (list !== null && list.querySelector('#' + REPLAY_ID) === null) {
 				placeReplayEntry(list, tour.replayLabel)
 			}
-		}
+		})
+	}
+
+	/**
+	 * Run `place` now and again on every change in the bar, so a node a
+	 * re-render dropped is put back.
+	 *
+	 * @param {HTMLElement} header The top bar.
+	 * @param {Function} place Puts the node in place.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function keepPlaced(header, place) {
 		place()
 		if (typeof MutationObserver === 'function') {
-			new MutationObserver(place).observe(header, {
-				childList: true,
-				subtree: true,
-			})
+			new MutationObserver(function () {
+				place()
+			}).observe(header, { childList: true, subtree: true })
 		}
 	}
 
@@ -303,13 +314,8 @@
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
 	function versioned(url) {
-		var version = null
-		try {
-			version = window.oc_userconfig.avatar.version
-		} catch (e) {
-			version = null
-		}
-		if (version === null || version === undefined || version === '') {
+		var version = avatarVersion()
+		if (version === '') {
 			return url
 		}
 		return (
@@ -318,6 +324,23 @@
 			+ 'v='
 			+ encodeURIComponent(String(version))
 		)
+	}
+
+	/**
+	 * Nextcloud's avatar version for the signed-in person, or '' when the
+	 * page carries none.
+	 *
+	 * @return {string} The version.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function avatarVersion() {
+		var version = null
+		try {
+			version = window.oc_userconfig.avatar.version
+		} catch (e) {
+			version = null
+		}
+		return version === null || version === undefined ? '' : version
 	}
 
 	/**
@@ -368,7 +391,20 @@
 		var chip = document.createElement('span')
 		chip.className = CHIP_CLASS
 		chip.setAttribute('aria-hidden', 'true')
+		chip.appendChild(chipAvatar(person))
+		chip.appendChild(chipText(person))
+		chip.appendChild(chipChevron())
+		return chip
+	}
 
+	/**
+	 * The avatar: the person's picture, or their initials.
+	 *
+	 * @param {{name: string, avatar: string}} person The person.
+	 * @return {HTMLElement} The avatar.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function chipAvatar(person) {
 		var avatar = document.createElement('span')
 		avatar.className = CHIP_CLASS + '__avatar'
 		if (person.avatar) {
@@ -376,8 +412,17 @@
 		} else {
 			avatar.textContent = initialsOf(person.name)
 		}
-		chip.appendChild(avatar)
+		return avatar
+	}
 
+	/**
+	 * The name, and the role when there is one.
+	 *
+	 * @param {{name: string, role: string}} person The person.
+	 * @return {HTMLElement} The text.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function chipText(person) {
 		var text = document.createElement('span')
 		text.className = CHIP_CLASS + '__text'
 		var name = document.createElement('strong')
@@ -390,8 +435,16 @@
 			role.textContent = person.role
 			text.appendChild(role)
 		}
-		chip.appendChild(text)
+		return text
+	}
 
+	/**
+	 * The chevron after the text.
+	 *
+	 * @return {SVGElement} The chevron.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function chipChevron() {
 		var chevron = document.createElementNS(SVG_NS, 'svg')
 		chevron.setAttribute('class', CHIP_CLASS + '__chevron')
 		chevron.setAttribute('viewBox', '0 0 24 24')
@@ -403,9 +456,7 @@
 			'M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z',
 		)
 		chevron.appendChild(path)
-		chip.appendChild(chevron)
-
-		return chip
+		return chevron
 	}
 
 	/**
@@ -414,67 +465,115 @@
 	 * @spec openspec/specs/workplace-layout/spec.md
 	 */
 	function thematiqHeaderUserMain() {
-		if (
-			typeof OCP === 'undefined'
-			|| !OCP.InitialState
-			|| typeof OCP.InitialState.loadState !== 'function'
-		) {
+		var person = readPerson()
+		if (person === null) {
 			return
 		}
-
-		var person = null
-		try {
-			person = OCP.InitialState.loadState('thematiq', 'header-user', null)
-		} catch (e) {
-			return
-		}
-		if (
-			!person
-			|| typeof person.name !== 'string'
-			|| person.name.trim() === ''
-		) {
-			return
-		}
-		person = {
-			name: person.name.trim(),
-			role: typeof person.role === 'string' ? person.role.trim() : '',
-			avatar: typeof person.avatar === 'string' ? person.avatar.trim() : '',
-		}
-
 		var header = document.getElementById('header')
 		if (header === null) {
 			return
 		}
-
-		var place = function () {
-			var menu = document.getElementById('user-menu')
-			if (menu === null) {
-				return false
-			}
-			if (menu.querySelector(':scope > .' + CHIP_CLASS) === null) {
-				menu.insertBefore(buildChip(person), menu.firstChild)
-			}
-			// The label's words are cut at 150px (the sheet); the button's
-			// title carries the full name and role, so a hover shows them.
-			var trigger = menu.querySelector(':scope > .header-menu__trigger')
-			if (trigger !== null) {
-				trigger.setAttribute(
-					'title',
-					person.role ? person.name + ', ' + person.role : person.name,
-				)
-			}
-			header.setAttribute('data-thematiq-user-chip', '')
-			return true
-		}
-
-		place()
 		// The account menu mounts after this script on some pages, and a
 		// re-render can drop a node it did not create: watch the bar and put
 		// the label back.
-		if (typeof MutationObserver === 'function') {
-			new MutationObserver(function () {
-				place()
-			}).observe(header, { childList: true, subtree: true })
+		keepPlaced(header, function () {
+			placeChip(header, person)
+		})
+	}
+
+	/**
+	 * The person from the page's initial state, trimmed, or null when the
+	 * state is missing or carries no name.
+	 *
+	 * @return {{name: string, role: string, avatar: string}|null} The person.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function readPerson() {
+		if (!canLoadState()) {
+			return null
+		}
+		var person = null
+		try {
+			person = OCP.InitialState.loadState('thematiq', 'header-user', null)
+		} catch (e) {
+			return null
+		}
+		if (!person || typeof person.name !== 'string') {
+			return null
+		}
+		return normalisePerson(person)
+	}
+
+	/**
+	 * Whether the page offers Nextcloud's initial state.
+	 *
+	 * @return {boolean} Whether `OCP.InitialState.loadState` can be called.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function canLoadState() {
+		return (
+			typeof OCP !== 'undefined'
+			&& !!OCP.InitialState
+			&& typeof OCP.InitialState.loadState === 'function'
+		)
+	}
+
+	/**
+	 * Trim the person's fields; null when the name is blank.
+	 *
+	 * @param {object} person The person as the state holds it.
+	 * @return {{name: string, role: string, avatar: string}|null} The person.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function normalisePerson(person) {
+		var name = person.name.trim()
+		if (name === '') {
+			return null
+		}
+		return {
+			name: name,
+			role: typeof person.role === 'string' ? person.role.trim() : '',
+			avatar: typeof person.avatar === 'string' ? person.avatar.trim() : '',
+		}
+	}
+
+	/**
+	 * Put the label first in the account menu, once, and mark the bar.
+	 *
+	 * @param {HTMLElement} header The top bar.
+	 * @param {{name: string, role: string, avatar: string}} person The person.
+	 * @return {boolean} Whether the menu was there.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function placeChip(header, person) {
+		var menu = document.getElementById('user-menu')
+		if (menu === null) {
+			return false
+		}
+		if (menu.querySelector(':scope > .' + CHIP_CLASS) === null) {
+			menu.insertBefore(buildChip(person), menu.firstChild)
+		}
+		titleTrigger(menu, person)
+		header.setAttribute('data-thematiq-user-chip', '')
+		return true
+	}
+
+	/**
+	 * The label's words are cut at 150px (the sheet); the button's title
+	 * carries the full name and role, so a hover shows them.
+	 *
+	 * @param {HTMLElement} menu The account menu.
+	 * @param {{name: string, role: string}} person The person.
+	 * @return {void}
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function titleTrigger(menu, person) {
+		var trigger = menu.querySelector(':scope > .header-menu__trigger')
+		if (trigger !== null) {
+			trigger.setAttribute(
+				'title',
+				person.role ? person.name + ', ' + person.role : person.name,
+			)
 		}
 	}
 })()
