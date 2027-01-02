@@ -100,10 +100,21 @@ class AppMenuSharedPins {
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-pins-and-the-bar-in-openproject-are-the-same
 	 */
 	public function available(string $userId): bool {
-		return $this->apps->isEnabledForUser(self::INTEGRATION) === true
-			&& (string)$this->config->getUserValue($userId, self::INTEGRATION, 'user_name', '') !== ''
+		return $this->connected(userId: $userId) === true
 			&& ($this->settings?->policy()->policyOf(key: 'pinned') ?? AppMenuPolicy::FREE) === AppMenuPolicy::FREE;
 	}//end available()
+
+	/**
+	 * Whether the integration is on and the person connected their OpenProject account.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return bool
+	 */
+	private function connected(string $userId): bool {
+		return $this->apps->isEnabledForUser(self::INTEGRATION) === true
+			&& (string)$this->config->getUserValue($userId, self::INTEGRATION, 'user_name', '') !== '';
+	}//end connected()
 
 	/**
 	 * Make both sides the same. When OpenProject does not answer, nothing changes and the next call tries again.
@@ -141,7 +152,7 @@ class AppMenuSharedPins {
 	 */
 	private function run(string $userId, int $pauseLimit): ?array {
 		$agreed = $this->agreed(userId: $userId);
-		if ($this->available(userId: $userId) === false || ($agreed['retry'] ?? 0) > $pauseLimit) {
+		if ($this->connected(userId: $userId) === false || ($agreed['retry'] ?? 0) > $pauseLimit) {
 			return null;
 		}
 
@@ -151,8 +162,41 @@ class AppMenuSharedPins {
 			return null;
 		}
 
-		return $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
+		$settled = null;
+		if ($this->available(userId: $userId) === true) {
+			$settled = $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
+		}
+
+		$this->offer(userId: $userId, bar: $bar);
+
+		return $settled;
 	}//end run()
+
+	/**
+	 * Tell OpenProject which fleet apps the person can open, when its answer has a place for them and the list
+	 * differs from the one last sent. This runs whatever the pin policy is, because it fills the app menu, not the bar.
+	 *
+	 * @param string $userId The person.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool} $bar The bar read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/design.md#6-the-fleet-apps-in-openprojects-app-menu
+	 */
+	private function offer(string $userId, array $bar): void {
+		if ($bar['offered'] === false) {
+			return;
+		}
+
+		$list   = $this->keys->offered();
+		$hash   = hash('sha256', (string)json_encode($list));
+		$agreed = $this->agreed(userId: $userId);
+		if (($agreed['offered'] ?? '') === $hash || $this->ask(userId: $userId, body: ['offered' => $list]) === null) {
+			return;
+		}
+
+		$this->remember(userId: $userId, agreed: array_merge($this->agreed(userId: $userId), ['offered' => $hash]));
+	}//end offer()
 
 	/**
 	 * Bring the pins to what both sides want, and send them when the person changed them here.
@@ -170,7 +214,8 @@ class AppMenuSharedPins {
 		$ctx['stored'] = $this->store(ctx: $ctx, wanted: $wanted);
 		$sent = $this->send(ctx: $ctx);
 		if ($sent !== null) {
-			$this->remember(userId: $ctx['user'], agreed: ['pins' => $ctx['stored'], 'version' => $sent['version']]);
+			$kept = array_intersect_key($ctx['agreed'], ['offered' => true]);
+			$this->remember(userId: $ctx['user'], agreed: array_merge($kept, ['pins' => $ctx['stored'], 'version' => $sent['version']]));
 		}
 
 		return $this->plan->changedOrNull(stored: $ctx['stored'], pins: $ctx['pins']);
@@ -197,27 +242,27 @@ class AppMenuSharedPins {
 	 *
 	 * @param array<string, mixed> $ctx The sync context with the pins now (`stored`).
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string}|null The bar to agree on, or null without an answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool}|null The bar to agree on, or null.
 	 */
 	private function send(array $ctx): ?array {
 		if ($this->plan->changedHere(ctx: $ctx) === false) {
 			return $ctx['bar'];
 		}
 
-		return $this->ask(userId: $ctx['user'], apps: array_values(array_intersect($ctx['stored'], $ctx['bar']['known'])));
+		return $this->ask(userId: $ctx['user'], body: ['apps' => array_values(array_intersect($ctx['stored'], $ctx['bar']['known']))]);
 	}//end send()
 
 	/**
 	 * Read the bar in OpenProject, or replace it.
 	 *
 	 * @param string $userId The person.
-	 * @param array<int, string>|null $apps The new bar, or null to read.
+	 * @param array<string, mixed>|null $body What to replace (`apps` or `offered`), or null to read.
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string}|null Null without a usable answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool}|null Null without a usable answer.
 	 */
-	private function ask(string $userId, ?array $apps = null): ?array {
+	private function ask(string $userId, ?array $body = null): ?array {
 		try {
-			$answer = $this->request(userId: $userId, apps: $apps);
+			$answer = $this->request(userId: $userId, body: $body);
 		} catch (Throwable) {
 			return null;
 		}
@@ -229,17 +274,17 @@ class AppMenuSharedPins {
 	 * Call the integration: read the bar, or replace it with the given apps.
 	 *
 	 * @param string $userId The person.
-	 * @param array<int, string>|null $apps The new bar, or null to read.
+	 * @param array<string, mixed>|null $body What to replace, or null to read.
 	 *
 	 * @return mixed The integration's answer.
 	 */
-	private function request(string $userId, ?array $apps): mixed {
+	private function request(string $userId, ?array $body): mixed {
 		$api = $this->container->get(self::API);
-		if ($apps === null) {
+		if ($body === null) {
 			return $api->request($userId, 'thematiq_bar', [], 'GET');
 		}
 
-		return $api->request($userId, 'thematiq_bar', ['body' => (string)json_encode(['apps' => $apps])], 'POST');
+		return $api->request($userId, 'thematiq_bar', ['body' => (string)json_encode($body)], 'POST');
 	}//end request()
 
 	/**
@@ -247,7 +292,7 @@ class AppMenuSharedPins {
 	 *
 	 * @param mixed $answer The answer.
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string}|null Null without a usable answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool}|null Null without a usable answer.
 	 */
 	private function barOf(mixed $answer): ?array {
 		if (is_array($answer) === false || is_array($answer['known'] ?? null) === false) {
@@ -258,6 +303,7 @@ class AppMenuSharedPins {
 			'apps' => $this->listOrNull(value: $answer['apps'] ?? null),
 			'known' => $this->strings(value: $answer['known']),
 			'version' => (string)($answer['changedAt'] ?? ''),
+			'offered' => array_key_exists('offered', $answer),
 		];
 	}//end barOf()
 
