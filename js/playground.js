@@ -3665,12 +3665,13 @@
 	 * @return {void}
 	 */
 	function interact(stage, target) {
+		// Tried in this order; the first that recognises the clicked element answers it.
 		var handlers = [
-			interactMenu,
-			interactOption,
-			interactAction,
-			interactChoice,
-			interactPickable,
+			toggleActionsMenu,
+			chooseOption,
+			pickMenuItem,
+			flipChoice,
+			pickInSet,
 		]
 		for (var i = 0; i < handlers.length; i++) {
 			if (handlers[i](stage, target)) {
@@ -3679,9 +3680,15 @@
 		}
 	}
 
-	// The actions menu: its trigger is the whole point of an actions menu, and
-	// it did nothing at all.
-	function interactMenu(stage, target) {
+	/**
+	 * The actions menu: its trigger is the whole point of an actions menu,
+	 * and it did nothing at all.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was the menu's trigger.
+	 */
+	function toggleActionsMenu(stage, target) {
 		var toggle = target.closest('.nldesign-pg-actions .action-item__menutoggle')
 		if (toggle === null) {
 			return false
@@ -3696,8 +3703,14 @@
 		return true
 	}
 
-	// Choosing from the select writes the choice into the field.
-	function interactOption(stage, target) {
+	/**
+	 * Choosing from the select writes the choice into the field.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was on an option.
+	 */
+	function chooseOption(stage, target) {
 		var option = target.closest('.nldesign-pg-option')
 		if (option === null) {
 			return false
@@ -3721,8 +3734,14 @@
 		return true
 	}
 
-	// Picking a menu item closes the menu behind it, the way a menu does.
-	function interactAction(stage, target) {
+	/**
+	 * Picking a menu item closes the menu behind it, the way a menu does.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was on a menu item.
+	 */
+	function pickMenuItem(stage, target) {
 		var item = target.closest('.nldesign-pg-action')
 		if (item === null) {
 			return false
@@ -3735,7 +3754,14 @@
 		return true
 	}
 
-	function interactChoice(stage, target) {
+	/**
+	 * A checkbox, radio or switch flips.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was on a choice.
+	 */
+	function flipChoice(stage, target) {
 		var choice = target.closest('.nldesign-pg-choice')
 		if (choice === null) {
 			return false
@@ -3757,23 +3783,26 @@
 		return true
 	}
 
-	// Everything that is one of a set: rows, entries, tabs, crumbs.
-	function interactPickable(stage, target) {
+	/**
+	 * Everything that is one of a set: rows, entries, tabs, crumbs.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click selected a row of a set.
+	 */
+	function pickInSet(stage, target) {
 		for (var i = 0; i < PICKABLE.length; i++) {
 			var group = PICKABLE[i]
 			var row = target.closest(group.row)
-			if (row === null) {
-				continue
+			var within = row === null ? null : row.closest(group.group)
+			if (within !== null) {
+				pick(within, row, group.row, group.on)
+				say(
+					stage,
+					t('thematiq', '{name} selected', { name: firstLine(row) }),
+				)
+				return true
 			}
-
-			var within = row.closest(group.group)
-			if (within === null) {
-				continue
-			}
-
-			pick(within, row, group.row, group.on)
-			say(stage, t('thematiq', '{name} selected', { name: firstLine(row) }))
-			return true
 		}
 		return false
 	}
@@ -4008,13 +4037,24 @@
 		}
 
 		event.preventDefault()
+		focusRow(rows, to)
+		if (set.follows === true) {
+			interact(stage, rows[to])
+		}
+	}
+
+	/**
+	 * Move the roving tab stop to one row and focus it.
+	 *
+	 * @param {Array<Element>} rows The rows of the set.
+	 * @param {number} to The position to focus.
+	 * @return {void}
+	 */
+	function focusRow(rows, to) {
 		rows.forEach(function (row) {
 			row.setAttribute('tabindex', row === rows[to] ? '0' : '-1')
 		})
 		rows[to].focus()
-		if (set.follows === true) {
-			interact(stage, rows[to])
-		}
 	}
 
 	/**
@@ -5913,16 +5953,14 @@
 	 */
 	function button(kind, state, label, options) {
 		var settings = options || {}
-		var hasIcon = Boolean(settings.icon)
-		var hasText = Boolean(label)
 		var classes = buttonClasses(
 			kind,
 			state,
-			buttonShape(hasIcon, hasText),
+			buttonShape(Boolean(settings.icon), Boolean(label)),
 			settings,
 		)
 
-		var element =
+		return (
 			'<button type="button" class="'
 			+ classes.join(' ')
 			+ '" data-done="'
@@ -5932,15 +5970,27 @@
 			+ (settings.attrs || '')
 			+ (state === 'disabled' ? ' disabled' : '')
 			+ '><span class="button-vue__wrapper">'
-			+ (hasIcon
+			+ buttonSpans(label, settings.icon)
+			+ '</span></button>'
+		)
+	}
+
+	/**
+	 * The icon and text spans of a specimen button; a part it lacks has no span.
+	 *
+	 * @param {string} label Its label.
+	 * @param {string} [icon] Markup for the icon slot.
+	 * @return {string} The markup.
+	 */
+	function buttonSpans(label, icon) {
+		return (
+			(icon
 				? '<span aria-hidden="true" class="button-vue__icon">'
-					+ settings.icon
+					+ icon
 					+ '</span>'
 				: '')
-			+ (hasText ? '<span class="button-vue__text">' + label + '</span>' : '')
-			+ '</span></button>'
-
-		return element
+			+ (label ? '<span class="button-vue__text">' + label + '</span>' : '')
+		)
 	}
 
 	/* ---------------------------------------------------------------- */

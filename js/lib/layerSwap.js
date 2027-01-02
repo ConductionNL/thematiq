@@ -100,25 +100,44 @@
 	 * @return {{removed: Array<Object>, added: Array<Object>, unchanged: Array<Object>}} The diff, in manifest order.
 	 */
 	function diffLayers(current, next) {
-		var currentKeys = {}
-		var nextKeys = {}
-		;(current || []).forEach(function (layer) {
-			currentKeys[layerKey(layer)] = true
-		})
-		;(next || []).forEach(function (layer) {
-			nextKeys[layerKey(layer)] = true
-		})
-
+		var currentKeys = keySet(current)
+		var nextKeys = keySet(next)
+		var inNext = function (layer) {
+			return nextKeys[layerKey(layer)] === true
+		}
+		var inCurrent = function (layer) {
+			return currentKeys[layerKey(layer)] === true
+		}
 		return {
-			removed: (current || []).filter(function (layer) {
-				return nextKeys[layerKey(layer)] !== true
-			}),
-			added: (next || []).filter(function (layer) {
-				return currentKeys[layerKey(layer)] !== true
-			}),
-			unchanged: (next || []).filter(function (layer) {
-				return currentKeys[layerKey(layer)] === true
-			}),
+			removed: (current || []).filter(negate(inNext)),
+			added: (next || []).filter(negate(inCurrent)),
+			unchanged: (next || []).filter(inCurrent),
+		}
+	}
+
+	/**
+	 * The keys of these layers, as a lookup.
+	 *
+	 * @param {Array<Object>|null} layers Manifest layers.
+	 * @return {Object<string, boolean>} Every layer's key, mapped to true.
+	 */
+	function keySet(layers) {
+		var keys = {}
+		;(layers || []).forEach(function (layer) {
+			keys[layerKey(layer)] = true
+		})
+		return keys
+	}
+
+	/**
+	 * The opposite of a test.
+	 *
+	 * @param {Function} test A test on one value.
+	 * @return {Function} The test with its answer turned round.
+	 */
+	function negate(test) {
+		return function (value) {
+			return !test(value)
 		}
 	}
 
@@ -135,32 +154,32 @@
 	 * @return {Array<Element>} The matching elements, in document order.
 	 */
 	function findLayerElements(doc, manifest) {
-		var wanted = {}
-		;((manifest && manifest.layers) || []).forEach(function (layer) {
-			wanted[layerKey(layer)] = true
+		var wanted = keySet(manifest && manifest.layers)
+		var links = matching(
+			doc.querySelectorAll('link[rel="stylesheet"][href]'),
+			function (link) {
+				return (
+					wanted['file:' + pathnameOf(link.getAttribute('href'))] === true
+				)
+			},
+		)
+		var styles = matching(doc.querySelectorAll('style[id]'), function (style) {
+			return wanted['inline:' + style.id] === true
 		})
-
-		var found = []
-		var links = doc.querySelectorAll('link[rel="stylesheet"][href]')
-		for (var index = 0; index < links.length; index++) {
-			if (
-				wanted['file:' + pathnameOf(links[index].getAttribute('href'))]
-				=== true
-			) {
-				found.push(links[index])
-			}
-		}
-
-		var styles = doc.querySelectorAll('style[id]')
-		for (var styleIndex = 0; styleIndex < styles.length; styleIndex++) {
-			if (wanted['inline:' + styles[styleIndex].id] === true) {
-				found.push(styles[styleIndex])
-			}
-		}
-
-		return found.sort(function (left, right) {
+		return links.concat(styles).sort(function (left, right) {
 			return (left.compareDocumentPosition(right) & 4) === 4 ? -1 : 1
 		})
+	}
+
+	/**
+	 * The nodes of a list that pass a test.
+	 *
+	 * @param {NodeList} nodes The nodes.
+	 * @param {Function} test The test.
+	 * @return {Array<Element>} The nodes that pass, in list order.
+	 */
+	function matching(nodes, test) {
+		return Array.prototype.filter.call(nodes, test)
 	}
 
 	/**
@@ -195,16 +214,36 @@
 	 * @return {Element} A `<link>` or `<style>`, not yet in the document.
 	 */
 	function createLayerElement(doc, layer) {
-		if (layer.kind === 'inline') {
-			var style = doc.createElement('style')
-			if (layer.id) {
-				style.id = layer.id
-			}
-			style.setAttribute('data-nldesign-layer', layer.layer || 'inline')
-			style.textContent = String(layer.css || '')
-			return style
-		}
+		return layer.kind === 'inline'
+			? inlineLayerElement(doc, layer)
+			: fileLayerElement(doc, layer)
+	}
 
+	/**
+	 * A `<style>` for an inline layer.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {Object} layer A manifest layer of kind `inline`.
+	 * @return {Element} The `<style>`.
+	 */
+	function inlineLayerElement(doc, layer) {
+		var style = doc.createElement('style')
+		if (layer.id) {
+			style.id = layer.id
+		}
+		style.setAttribute('data-nldesign-layer', layer.layer || 'inline')
+		style.textContent = String(layer.css || '')
+		return style
+	}
+
+	/**
+	 * A stylesheet `<link>` for a file layer.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {Object} layer A manifest layer.
+	 * @return {Element} The `<link>`.
+	 */
+	function fileLayerElement(doc, layer) {
 		var link = doc.createElement('link')
 		link.rel = 'stylesheet'
 		link.href = layer.href
@@ -267,15 +306,40 @@
 	 */
 	function swap(doc, currentManifest, nextManifest) {
 		var old = currentManifest ? findLayerElements(doc, currentManifest) : []
-		var head = doc.head || doc.getElementsByTagName('head')[0]
+		var added = insertRun(doc, old, (nextManifest && nextManifest.layers) || [])
 
-		// Insert after the last element of the old run; with no old run, before
-		// the admin layers so the set still sits under them.
+		return Promise.all(added.map(whenLoaded)).then(function (results) {
+			var ok = results.every(function (loaded) {
+				return loaded === true
+			})
+			if (ok === false) {
+				// Roll back: take the half-arrived run out again and leave the
+				// page on the theme it already had.
+				added.forEach(detach)
+				return { ok: false, added: [], removed: [] }
+			}
+			// An inline style the new run re-declares with the same id would
+			// otherwise leave two elements with one id; the old one goes.
+			old.forEach(detach)
+			return { ok: true, added: added, removed: old }
+		})
+	}
+
+	/**
+	 * Insert the new run's elements: after the last element of the old run;
+	 * with no old run, before the admin layers so the set still sits under
+	 * them, or at the end of `<head>`.
+	 *
+	 * @param {Document} doc The document.
+	 * @param {Array<Element>} old The old run, in document order.
+	 * @param {Array<Object>} layers The new manifest's layers.
+	 * @return {Array<Element>} The inserted elements, in order.
+	 */
+	function insertRun(doc, old, layers) {
+		var head = doc.head || doc.getElementsByTagName('head')[0]
 		var after = old.length > 0 ? old[old.length - 1] : null
 		var before = after === null ? insertBeforeAnchor(doc) : null
-
-		var added = []
-		;((nextManifest && nextManifest.layers) || []).forEach(function (layer) {
+		return layers.map(function (layer) {
 			var element = createLayerElement(doc, layer)
 			if (after !== null) {
 				after.parentNode.insertBefore(element, after.nextSibling)
@@ -285,36 +349,20 @@
 			} else {
 				head.appendChild(element)
 			}
-			added.push(element)
+			return element
 		})
+	}
 
-		return Promise.all(added.map(whenLoaded)).then(function (results) {
-			var ok = results.every(function (loaded) {
-				return loaded === true
-			})
-
-			if (ok === false) {
-				// Roll back: take the half-arrived run out again and leave the
-				// page on the theme it already had.
-				added.forEach(function (element) {
-					if (element.parentNode) {
-						element.parentNode.removeChild(element)
-					}
-				})
-
-				return { ok: false, added: [], removed: [] }
-			}
-
-			old.forEach(function (element) {
-				// An inline style the new run re-declares with the same id would
-				// otherwise leave two elements with one id; the old one goes.
-				if (element.parentNode) {
-					element.parentNode.removeChild(element)
-				}
-			})
-
-			return { ok: true, added: added, removed: old }
-		})
+	/**
+	 * Take an element out of the document, when it is in one.
+	 *
+	 * @param {Element} element The element.
+	 * @return {void}
+	 */
+	function detach(element) {
+		if (element.parentNode) {
+			element.parentNode.removeChild(element)
+		}
 	}
 
 	/**
