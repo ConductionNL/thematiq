@@ -154,7 +154,11 @@ class CoreThemingFollow {
 		}
 
 		$synced = $this->config->getAppValue(AppIdentity::APP_ID, self::SYNCED_KEY, '');
-		if ($synced === $activeSet || ($synced === '' && $activeSet === ActiveTokenSetService::DEFAULT_SET)) {
+		if ($synced === '' && $activeSet === ActiveTokenSetService::DEFAULT_SET) {
+			return [];
+		}
+
+		if ($synced === $activeSet && $this->coreSync->nameBehind(tokenSetId: $activeSet) === false) {
 			return [];
 		}
 
