@@ -535,9 +535,11 @@
  * full-width row, --thematiq-nav-settings-button-height high with
  * --thematiq-nav-settings-button-padding, no border or fill, its label at
  * --thematiq-nav-settings-button-font-size and regular weight. A set that sets
- * the flag sets all three tokens. The colour stays in the set's own rule: the
- * sets redefine their colours on `body` for the dark scheme, and a token
- * declared on :root would keep the light value. `:root` and !important keep
+ * the flag sets the three tokens. The colour
+ * (--thematiq-nav-settings-button-color, for the button, its label and its
+ * icon) is declared by the set on `body`: the sets redefine their colours
+ * there for the dark scheme, and a token declared on :root would keep the
+ * light value. `:root` and !important keep
  * the strength the sets' own rules had. A set without the flag keeps the
  * library's button. tests/vitest/navSettingsButton.spec.js
  * holds it. */
@@ -554,8 +556,10 @@
 		padding: var(--thematiq-nav-settings-button-padding) !important;
 		border: 0 !important;
 		background: transparent !important;
+		color: var(--thematiq-nav-settings-button-color, inherit) !important;
 		font-size: var(--thematiq-nav-settings-button-font-size) !important;
 		font-weight: 400 !important;
+		--nldesign-color-on-surface: var(--thematiq-nav-settings-button-color, inherit);
 	}
 
 	:root
@@ -565,6 +569,7 @@
 		> :first-child
 		> .button-vue
 		:is(.button-vue__text, .button-vue__icon) {
+		color: var(--thematiq-nav-settings-button-color, inherit) !important;
 		font-size: var(--thematiq-nav-settings-button-font-size) !important;
 		font-weight: 400 !important;
 	}
