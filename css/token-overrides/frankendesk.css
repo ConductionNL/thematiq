@@ -193,6 +193,9 @@
 	--thematiq-nav-settings-button-font-size: 15px;
 	--thematiq-nav-create-button-type: 1;
 	--thematiq-nav-create-button-ink: 1;
+	--thematiq-nav-create-button-fill: 1;
+	--thematiq-nav-create-button-sized: 1;
+	--thematiq-nav-create-button-height: 40px;
 	--thematiq-nav-create-button-font-size: 15px;
 	--thematiq-nav-create-button-font-weight: 500;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -862,6 +865,7 @@
  * reads --nldesign-color-on-surface first. */
 :root body {
 	--thematiq-nav-create-button-ink-color: var(--frankendesk-workplace-button-text);
+	--thematiq-nav-create-button-fill-color: var(--frankendesk-workplace-button);
 	--thematiq-nav-active-entry-background: var(--frankendesk-workplace-active);
 	--thematiq-nav-active-entry-stripe: inset 2px 0 0 var(--frankendesk-workplace-link);
 	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
@@ -875,20 +879,6 @@
  * label and icon colour the shared --thematiq-nav-create-button-ink rule),
  * square corners (board Sidebar). The light workplace layout draws it 34px and
  * 14px. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
-
-	height: 40px !important;
-	min-height: 40px !important;
-	border-radius: 0 !important;
-	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
