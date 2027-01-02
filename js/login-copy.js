@@ -435,16 +435,8 @@
 	 */
 	function placeAside(copy) {
 		var aside = copy.aside && typeof copy.aside === 'object' ? copy.aside : null
-		var figures =
-			aside && Array.isArray(aside.figures)
-				? aside.figures.filter(function (figure) {
-						return figure && text(figure, 'value') !== ''
-					})
-				: []
-		var feature =
-			aside && aside.feature && text(aside.feature, 'title') !== ''
-				? aside.feature
-				: null
+		var figures = asideFigures(aside)
+		var feature = asideFeature(aside)
 		if (
 			(figures.length === 0 && feature === null)
 			|| document.body === null
@@ -460,35 +452,77 @@
 		panel.appendChild(inner)
 
 		if (figures.length > 0) {
-			var list = document.createElement('div')
-			list.className = ASIDE + '__figures'
-			figures.forEach(function (figure) {
-				var card = document.createElement('div')
-				card.className = ASIDE + '__figure'
-				appendText(card, 'span', ASIDE + '__label', text(figure, 'label'))
-				appendText(card, 'strong', ASIDE + '__value', text(figure, 'value'))
-				appendText(
-					card,
-					'span',
-					ASIDE + '__caption',
-					text(figure, 'caption'),
-				)
-				list.appendChild(card)
-			})
-			inner.appendChild(list)
+			inner.appendChild(figureList(figures))
 		}
-
 		if (feature !== null) {
-			var block = document.createElement('div')
-			block.className = ASIDE + '__feature'
-			appendText(block, 'span', ASIDE + '__eyebrow', text(feature, 'eyebrow'))
-			appendText(block, 'strong', ASIDE + '__title', text(feature, 'title'))
-			appendText(block, 'span', ASIDE + '__text', text(feature, 'text'))
-			inner.appendChild(block)
+			inner.appendChild(featureBlock(feature))
 		}
 
 		document.body.appendChild(panel)
 		document.body.setAttribute('data-thematiq-login-aside', '')
+	}
+
+	/**
+	 * The aside's figures that have a value.
+	 *
+	 * @param {object|null} aside The aside copy.
+	 * @return {Array<object>} The figures.
+	 */
+	function asideFigures(aside) {
+		if (!aside || !Array.isArray(aside.figures)) {
+			return []
+		}
+		return aside.figures.filter(function (figure) {
+			return figure && text(figure, 'value') !== ''
+		})
+	}
+
+	/**
+	 * The aside's feature block, when it has a title.
+	 *
+	 * @param {object|null} aside The aside copy.
+	 * @return {object|null} The feature, or null.
+	 */
+	function asideFeature(aside) {
+		if (aside && aside.feature && text(aside.feature, 'title') !== '') {
+			return aside.feature
+		}
+		return null
+	}
+
+	/**
+	 * The list of figure cards.
+	 *
+	 * @param {Array<object>} figures The figures.
+	 * @return {HTMLElement} The list.
+	 */
+	function figureList(figures) {
+		var list = document.createElement('div')
+		list.className = ASIDE + '__figures'
+		figures.forEach(function (figure) {
+			var card = document.createElement('div')
+			card.className = ASIDE + '__figure'
+			appendText(card, 'span', ASIDE + '__label', text(figure, 'label'))
+			appendText(card, 'strong', ASIDE + '__value', text(figure, 'value'))
+			appendText(card, 'span', ASIDE + '__caption', text(figure, 'caption'))
+			list.appendChild(card)
+		})
+		return list
+	}
+
+	/**
+	 * The feature block.
+	 *
+	 * @param {object} feature The feature.
+	 * @return {HTMLElement} The block.
+	 */
+	function featureBlock(feature) {
+		var block = document.createElement('div')
+		block.className = ASIDE + '__feature'
+		appendText(block, 'span', ASIDE + '__eyebrow', text(feature, 'eyebrow'))
+		appendText(block, 'strong', ASIDE + '__title', text(feature, 'title'))
+		appendText(block, 'span', ASIDE + '__text', text(feature, 'text'))
+		return block
 	}
 
 	/**
