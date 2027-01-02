@@ -630,6 +630,23 @@
 		}
 		var locale = (document.documentElement.lang || 'en').replace('_', '-')
 
+		var row = calendarTitleRow(wrapper)
+		var heading = row.querySelectorAll('h2 > span')
+		setTextIfChanged(heading[0], calendarMonthName(locale, route.date))
+		setTextIfChanged(heading[1], String(route.date.getFullYear()))
+		setTextIfChanged(row.children[1], calendarWeekWords(route))
+		moveCalendarTools(row.children[2], header)
+
+		drawMiniMonth(header, route, locale)
+	}
+
+	/**
+	 * Calendar's title row, made once in front of the calendar wrapper's content.
+	 *
+	 * @param {Element} wrapper Calendar's wrapper.
+	 * @return {Element} The title row.
+	 */
+	function calendarTitleRow(wrapper) {
 		var row = wrapper.querySelector(':scope > .thematiq-calendar-title')
 		if (row === null) {
 			row = document.createElement('div')
@@ -638,18 +655,42 @@
 				'<h2><span></span> <span></span></h2><span></span><div></div>'
 			wrapper.insertBefore(row, wrapper.firstChild)
 		}
-		var heading = row.querySelectorAll('h2 > span')
-		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(
-			route.date,
-		)
-		month = month.charAt(0).toUpperCase() + month.slice(1)
-		if (heading[0].textContent !== month) {
-			heading[0].textContent = month
+		return row
+	}
+
+	/**
+	 * Sets a node's text only when it differs, so the observers watching the
+	 * page see no change.
+	 *
+	 * @param {Element} node The node.
+	 * @param {string} text The text it should hold.
+	 */
+	function setTextIfChanged(node, text) {
+		if (node.textContent !== text) {
+			node.textContent = text
 		}
-		var year = String(route.date.getFullYear())
-		if (heading[1].textContent !== year) {
-			heading[1].textContent = year
-		}
+	}
+
+	/**
+	 * The long month name of a date with a capital first letter.
+	 *
+	 * @param {string} locale The page's locale.
+	 * @param {Date} date The date.
+	 * @return {string} The month name.
+	 */
+	function calendarMonthName(locale, date) {
+		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date)
+		return month.charAt(0).toUpperCase() + month.slice(1)
+	}
+
+	/**
+	 * "Week 12" in the week view, read from the date picker's text; empty in any
+	 * other view or without a picker.
+	 *
+	 * @param {{view: string}} route The open route.
+	 * @return {string} The words for the week.
+	 */
+	function calendarWeekWords(route) {
 		var picker = document.querySelector(
 			'.app-calendar .datepicker-button-section .dp__input',
 		)
@@ -657,16 +698,21 @@
 			route.view === 'timeGridWeek' && picker
 				? /\d+/.exec(picker.value || '')
 				: null
-		var weekWords = week
-			? (typeof t === 'function'
-					? t('thematiq', 'Week %s')
-					: 'Week %s'
-				).replace('%s', week[0])
-			: ''
-		if (row.children[1].textContent !== weekWords) {
-			row.children[1].textContent = weekWords
+		if (!week) {
+			return ''
 		}
-		var tools = row.children[2]
+		var template = typeof t === 'function' ? t('thematiq', 'Week %s') : 'Week %s'
+		return template.replace('%s', week[0])
+	}
+
+	/**
+	 * Moves Calendar's view menu, Today and arrows out of the navigation into
+	 * the title row's tools, keeping their order.
+	 *
+	 * @param {Element} tools The tools cell of the title row.
+	 * @param {Element} header Calendar's navigation head.
+	 */
+	function moveCalendarTools(tools, header) {
 		var section = header.querySelector('.new-event-today-view-section')
 		var views = section
 			? section.querySelector(':scope > :not(.new-event):not(.today)')
@@ -678,8 +724,6 @@
 				tools.insertBefore(control, tools.children[index] || null)
 			}
 		})
-
-		drawMiniMonth(header, route, locale)
 	}
 
 	/**
