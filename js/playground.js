@@ -3633,14 +3633,9 @@
 		// The actions trigger is drawn with button(), so it carries the specimen
 		// button class — but it opens a menu rather than answering a press, and
 		// interact() is where that lives.
-		if (
+		var opensMenu =
 			target.closest('.nldesign-pg-actions .action-item__menutoggle') !== null
-		) {
-			interact(stage, target)
-			return
-		}
-
-		var pressed = target.closest('.nldesign-pg-btn')
+		var pressed = opensMenu === true ? null : target.closest('.nldesign-pg-btn')
 		if (pressed !== null) {
 			pressButton(stage, pressed)
 			return
@@ -4058,6 +4053,21 @@
 	}
 
 	/**
+	 * The kind of a choice element: radio, switch or checkbox.
+	 *
+	 * @param {Element} choice The choice element.
+	 * @return {string} The kind.
+	 */
+	function choiceKind(choice) {
+		if (choice.classList.contains('checkbox-radio-switch-radio')) {
+			return 'radio'
+		}
+		return choice.classList.contains('checkbox-radio-switch-switch')
+			? 'switch'
+			: 'checkbox'
+	}
+
+	/**
 	 * Flip one checkbox, radio or switch.
 	 *
 	 * A radio turns its siblings off, because a radio group that allows two
@@ -4070,11 +4080,7 @@
 	function toggleChoice(choice) {
 		var control = choice.querySelector('.checkbox-radio-switch__input')
 		var isRadio = control !== null && control.type === 'radio'
-		var kind = choice.classList.contains('checkbox-radio-switch-radio')
-			? 'radio'
-			: choice.classList.contains('checkbox-radio-switch-switch')
-				? 'switch'
-				: 'checkbox'
+		var kind = choiceKind(choice)
 		var on = choice.classList.contains('checkbox-radio-switch--checked')
 
 		if (isRadio === true && on === false) {
@@ -5107,13 +5113,18 @@
 		)
 	}
 
-	function avatarPlate(initials, status, large) {
-		var plate =
+	function avatarSpan(initials, large) {
+		return (
 			'<span class="avatardiv nldesign-pg-avatar'
 			+ (large ? ' nldesign-pg-avatar--lg' : '')
 			+ '">'
 			+ initials
 			+ '</span>'
+		)
+	}
+
+	function avatarPlate(initials, status, large) {
+		var plate = avatarSpan(initials, large)
 
 		if (status !== true) {
 			return plate
@@ -5212,13 +5223,23 @@
 			+ '<path d="'
 			+ HEADER_GLYPHS[name]
 			+ '"></path>'
-			+ (extra
-				? '<path class="nldesign-pg-belldot" d="'
-					+ HEADER_GLYPHS[extra]
-					+ '"></path>'
-				: '')
+			+ glyphDot(extra)
 			+ '</svg></span>'
 		)
+	}
+
+	/**
+	 * The second path of a glyph, the bell's unread dot, or nothing.
+	 *
+	 * @param {string} [extra] A key of HEADER_GLYPHS, or nothing.
+	 * @return {string} The markup.
+	 */
+	function glyphDot(extra) {
+		return extra
+			? '<path class="nldesign-pg-belldot" d="'
+					+ HEADER_GLYPHS[extra]
+					+ '"></path>'
+			: ''
 	}
 
 	/**
