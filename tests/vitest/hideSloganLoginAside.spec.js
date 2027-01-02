@@ -76,4 +76,21 @@ describe('hide slogan on the login page with an aside', () => {
 			'none',
 		)
 	})
+
+	it('restores display on the footer that holds the device link, with more weight than the base rule', () => {
+		const sheet = read('css/hide-slogan.css')
+		let restored = null
+		postcss.parse(sheet).walkRules((rule) => {
+			if (
+				rule.selector.includes(':has(> .thematiq-login-device)')
+				&& !rule.selector.includes(':not(')
+			) {
+				rule.walkDecls('display', (d) => {
+					restored = d
+				})
+			}
+		})
+		expect(restored.value).toBe('flex')
+		expect(restored.important).toBe(true)
+	})
 })

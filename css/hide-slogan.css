@@ -27,6 +27,11 @@ body#body-login[data-thematiq-login-aside] footer.guest-box > p.thematiq-login-f
 	display: none !important;
 }
 
+body#body-login[data-thematiq-login-aside] footer.guest-box:has(> .thematiq-login-device) {
+	display: flex !important;
+	visibility: visible !important;
+}
+
 body#body-login[data-thematiq-login-aside] footer.guest-box > .thematiq-login-device {
 	visibility: visible !important;
 }
