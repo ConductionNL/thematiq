@@ -251,7 +251,22 @@
 			box.insertBefore(alt, anchor)
 		}
 
-		var after = placeSsoHint(box, alt, copy)
+		placeDivider(box, placeSsoHint(box, alt, copy), copy)
+		if (buttons.length === 1) {
+			labelSsoButton(buttons[0], copy)
+		}
+		box.setAttribute('data-thematiq-sso', '')
+	}
+
+	/**
+	 * The divider between the alternative logins and the form, after `after`.
+	 *
+	 * @param {Element} box The login card.
+	 * @param {Element} after The element the divider follows.
+	 * @param {object} copy The copy.
+	 * @return {void}
+	 */
+	function placeDivider(box, after, copy) {
 		var divider = box.querySelector(':scope > .' + DIVIDER)
 		if (divider === null) {
 			divider = document.createElement('div')
@@ -262,16 +277,21 @@
 			box.insertBefore(divider, after.nextSibling)
 		}
 		setText(divider.firstChild, text(copy, 'divider'))
+	}
 
+	/**
+	 * The words and icon of the only SSO button.
+	 *
+	 * @param {Element} button The SSO button.
+	 * @param {object} copy The copy.
+	 * @return {void}
+	 */
+	function labelSsoButton(button, copy) {
 		var label = text(copy, 'ssoLabel')
-		if (label !== '' && buttons.length === 1) {
-			var target = buttons[0].querySelector('.button-vue__text') || buttons[0]
-			setText(target, label)
+		if (label !== '') {
+			setText(button.querySelector('.button-vue__text') || button, label)
 		}
-		if (buttons.length === 1) {
-			placeSsoIcon(buttons[0], text(copy, 'ssoIcon'))
-		}
-		box.setAttribute('data-thematiq-sso', '')
+		placeSsoIcon(button, text(copy, 'ssoIcon'))
 	}
 
 	/**
@@ -830,17 +850,30 @@
 			return
 		}
 		if (banner === null) {
-			banner = document.createElement('div')
-			banner.className = ERROR
-			banner.setAttribute('role', 'alert')
-			appendText(banner, 'strong', ERROR + '__title', title)
-			appendText(banner, 'span', ERROR + '__body', body)
+			banner = buildErrorBanner(title, body)
 		}
 		var headline = fieldset.querySelector('.login-form__headline')
 		var anchor = headline ? headline.nextSibling : fieldset.firstChild
 		if (banner.parentNode !== fieldset || banner.previousSibling !== headline) {
 			fieldset.insertBefore(banner, anchor)
 		}
+	}
+
+	/**
+	 * The alert that replaces Nextcloud's bare failure line.
+	 *
+	 * @param {string} title The bold headline.
+	 * @param {string} body The explanation.
+	 * @return {Element} The banner, not yet placed.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function buildErrorBanner(title, body) {
+		var banner = document.createElement('div')
+		banner.className = ERROR
+		banner.setAttribute('role', 'alert')
+		appendText(banner, 'strong', ERROR + '__title', title)
+		appendText(banner, 'span', ERROR + '__body', body)
+		return banner
 	}
 
 	/**

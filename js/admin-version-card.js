@@ -66,6 +66,16 @@
 	}
 
 	/**
+	 * A number with a leading zero below ten.
+	 *
+	 * @param {number} n The number.
+	 * @return {string} The two-digit text.
+	 */
+	function pad2(n) {
+		return (n < 10 ? '0' : '') + n
+	}
+
+	/**
 	 * A stored time as the board writes it: 27-11-2026, 13:52.
 	 *
 	 * @param {string} at An ISO time.
@@ -76,20 +86,27 @@
 		if (isNaN(date.getTime())) {
 			return String(at || '')
 		}
-		var two = function (n) {
-			return (n < 10 ? '0' : '') + n
+		var day = [
+			pad2(date.getDate()),
+			pad2(date.getMonth() + 1),
+			date.getFullYear(),
+		]
+		var time = [pad2(date.getHours()), pad2(date.getMinutes())]
+		return day.join('-') + ', ' + time.join(':')
+	}
+
+	/**
+	 * The token sets of the page's state, or an empty list when it carries none.
+	 *
+	 * @return {Array<object>} The sets.
+	 */
+	function loadSets() {
+		try {
+			var sets = win.OCP.InitialState.loadState('thematiq', 'tokenSets', [])
+			return Array.isArray(sets) ? sets : []
+		} catch (e) {
+			return []
 		}
-		return (
-			two(date.getDate())
-			+ '-'
-			+ two(date.getMonth() + 1)
-			+ '-'
-			+ date.getFullYear()
-			+ ', '
-			+ two(date.getHours())
-			+ ':'
-			+ two(date.getMinutes())
-		)
 	}
 
 	/**
@@ -101,14 +118,8 @@
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
 	 */
 	function setNamed(id) {
-		var sets = []
-		try {
-			sets = win.OCP.InitialState.loadState('thematiq', 'tokenSets', [])
-		} catch (e) {
-			sets = []
-		}
 		var found =
-			(Array.isArray(sets) ? sets : []).filter(function (set) {
+			loadSets().filter(function (set) {
 				return set && set.id === id
 			})[0] || {}
 		return {
@@ -121,6 +132,33 @@
 	}
 
 	/**
+	 * The line of a set that carries a version.
+	 *
+	 * @param {{name: string, version: string}} set The set.
+	 * @param {boolean} applied Whether the setup applied it.
+	 * @return {string} The line.
+	 */
+	function versionedSetLine(set, applied) {
+		var values = { set: set.name, version: set.version }
+		return applied
+			? tr('Token set {set}, version {version}, applied', values)
+			: tr('Token set {set}, version {version}', values)
+	}
+
+	/**
+	 * The line of a set without a version.
+	 *
+	 * @param {{name: string}} set The set.
+	 * @param {boolean} applied Whether the setup applied it.
+	 * @return {string} The line.
+	 */
+	function plainSetLine(set, applied) {
+		return applied
+			? tr('Token set {set} applied', { set: set.name })
+			: tr('Token set {set}', { set: set.name })
+	}
+
+	/**
 	 * "Token set <name> applied", with the set's version when it has one.
 	 *
 	 * @param {string} id The set's id.
@@ -129,20 +167,29 @@
 	 */
 	function setLine(id, applied) {
 		var set = setNamed(id)
-		if (set.version !== '') {
-			return applied
-				? tr('Token set {set}, version {version}, applied', {
-						set: set.name,
-						version: set.version,
-					})
-				: tr('Token set {set}, version {version}', {
-						set: set.name,
-						version: set.version,
-					})
+		return set.version !== ''
+			? versionedSetLine(set, applied)
+			: plainSetLine(set, applied)
+	}
+
+	/**
+	 * The state line and detail of a setup that was completed.
+	 *
+	 * @param {object} status The answer of GET /api/setup/status.
+	 * @return {{state: string, detail: string}} The two lines.
+	 */
+	function completedState(status) {
+		var current = status.current || {}
+		var follows = current.nextcloudThemeFollows
+			? ' · ' + tr('Nextcloud theme kept in line')
+			: ''
+		return {
+			state: tr('Completed by {user} on {date}', {
+				user: status.completed.by,
+				date: when(status.completed.at),
+			}),
+			detail: setLine(current.tokenSet || '', true) + follows,
 		}
-		return applied
-			? tr('Token set {set} applied', { set: set.name })
-			: tr('Token set {set}', { set: set.name })
 	}
 
 	/**
@@ -153,36 +200,48 @@
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
 	 */
 	function describe(status) {
-		var current = status.current || {}
 		if (status.completed) {
-			return {
-				state: tr('Completed by {user} on {date}', {
-					user: status.completed.by,
-					date: when(status.completed.at),
-				}),
-				detail:
-					setLine(current.tokenSet || '', true)
-					+ (current.nextcloudThemeFollows
-						? ' · ' + tr('Nextcloud theme kept in line')
-						: ''),
-			}
+			return completedState(status)
 		}
 		if (status.skipped) {
-			return {
-				state: tr('Skipped by {user} on {date}', {
-					user: status.skipped.by,
-					date: when(status.skipped.at),
-				}),
-				detail: '',
-			}
+			return { state: skippedLine(status.skipped), detail: '' }
 		}
 		if (status.configured) {
 			return {
 				state: tr('Set up by an earlier version'),
-				detail: setLine(current.tokenSet || '', false),
+				detail: setLine((status.current || {}).tokenSet || '', false),
 			}
 		}
 		return { state: tr('Not set up yet'), detail: '' }
+	}
+
+	/**
+	 * The state line of a setup that was skipped.
+	 *
+	 * @param {{by: string, at: string}} skipped Who skipped it and when.
+	 * @return {string} The line.
+	 */
+	function skippedLine(skipped) {
+		return tr('Skipped by {user} on {date}', {
+			user: skipped.by,
+			date: when(skipped.at),
+		})
+	}
+
+	/**
+	 * How the recorded version reads against the code's version.
+	 *
+	 * @param {string} installed The version Nextcloud recorded.
+	 * @param {string} code The version of the code.
+	 * @return {string} The label, or "-" without a recorded version.
+	 */
+	function installedLabel(installed, code) {
+		if (installed === '') {
+			return '-'
+		}
+		return installed === code
+			? tr('{version}, up to date', { version: installed })
+			: tr('{version}, waiting for the upgrade', { version: installed })
 	}
 
 	/**
@@ -196,18 +255,9 @@
 	function versions(status) {
 		var code = status.appVersion || status.version || ''
 		var installed = status.version || ''
-		var configured = '-'
-		if (installed !== '') {
-			configured =
-				installed === code
-					? tr('{version}, up to date', { version: installed })
-					: tr('{version}, waiting for the upgrade', {
-							version: installed,
-						})
-		}
 		return {
 			version: code || '-',
-			configured: configured,
+			configured: installedLabel(installed, code),
 			nextcloud: status.nextcloudVersion || '-',
 		}
 	}
@@ -227,6 +277,16 @@
 			win.thematiqSetupWizard.open(status)
 			return
 		}
+		loadWizardBundle(status)
+	}
+
+	/**
+	 * Load the wizard bundle by hand and open it once it has loaded.
+	 *
+	 * @param {object} status The setup status.
+	 * @return {void}
+	 */
+	function loadWizardBundle(status) {
 		// The bundle opens itself on load unless told it is opened by hand.
 		win.thematiqSetupWizardManual = true
 		var script = doc.createElement('script')
