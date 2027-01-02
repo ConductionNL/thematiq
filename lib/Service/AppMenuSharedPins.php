@@ -162,15 +162,28 @@ class AppMenuSharedPins {
 			return null;
 		}
 
-		$settled = null;
-		if ($this->available(userId: $userId) === true) {
-			$settled = $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
-		}
-
+		$settled = $this->settleWhenFree(userId: $userId, bar: $bar, agreed: $agreed);
 		$this->offer(userId: $userId, bar: $bar);
 
 		return $settled;
 	}//end run()
+
+	/**
+	 * Settle the pins with the bar unless the administrator fixes the pins.
+	 *
+	 * @param string $userId The person.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool} $bar The bar read.
+	 * @param array<string, mixed> $agreed What both sides last agreed on.
+	 *
+	 * @return array<int, string>|null The new pins, or null when they are as they were.
+	 */
+	private function settleWhenFree(string $userId, array $bar, array $agreed): ?array {
+		if ($this->available(userId: $userId) === false) {
+			return null;
+		}
+
+		return $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
+	}//end settleWhenFree()
 
 	/**
 	 * Tell OpenProject which fleet apps the person can open, when its answer has a place for them and the list
