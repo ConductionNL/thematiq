@@ -796,9 +796,9 @@ describe('the La Frankendesk navigation create button', () => {
 				})
 			}
 		})
-		// The 40px, the square corners and the fill are the shared nav-new-sized and
-		// create-button-fill rules, by tokens.
-		expect(out.height).toBeUndefined()
+		// The fill is the shared create-button-fill rule, by tokens; the size stays here.
+		expect(out.height).toBe('40px')
+		expect(out['border-radius']).toBe('0')
 		expect(out['background-color']).toBeUndefined()
 		expect(out.color).toBeUndefined()
 		// The 15px type is the shared --thematiq-nav-create-button-type rule, by tokens.
@@ -812,9 +812,6 @@ describe('the La Frankendesk navigation create button', () => {
 		})
 		expect(tokens['--thematiq-nav-create-button-type']).toBe('1')
 		expect(tokens['--thematiq-nav-create-button-font-size']).toBe('15px')
-		expect(tokens['--thematiq-nav-new-sized']).toBe('1')
-		expect(tokens['--thematiq-nav-new-height']).toBe('40px')
-		expect(tokens['--thematiq-nav-new-radius']).toBe('0')
 		expect(tokens['--thematiq-nav-create-button-fill']).toBe('1')
 		expect(out['font-size']).toBeUndefined()
 	})

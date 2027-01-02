@@ -157,6 +157,7 @@
 		":root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active :is(.app-navigation-entry-link, .app-navigation-entry__name)",
 		":root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry:not(.app-navigation-entry--legacy).active",
 		":root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name",
+		":root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action .button-vue",
 		":root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__primary-action .button-vue:hover",
 		":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings']",
 		":root :is(#content, #content-vue) #app-navigation-vue [data-testid='cn-nav-settings'] > :first-child .button-vue__icon svg",
