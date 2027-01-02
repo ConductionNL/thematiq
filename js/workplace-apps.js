@@ -386,87 +386,7 @@
 			loadDeckCards(board, false)
 		}
 		document.querySelectorAll('.app-deck .card').forEach(function (card) {
-			var labels = card.querySelector('.card-labels .labels')
-			var number = card.querySelector('.cardid span')
-			if (labels !== null) {
-				setData(
-					labels,
-					'data-thematiq-number',
-					number !== null
-						? (number.textContent || '').trim() || null
-						: null,
-				)
-			}
-			var id =
-				number !== null
-					? (number.textContent || '').replace(/[^0-9]/g, '')
-					: ''
-			var lines = deckCards.byId[id] || null
-			if (id !== '' && lines === null && board !== null) {
-				loadDeckCards(board, true)
-			}
-			var upper = card.querySelector('.card-upper')
-			var controls = card.querySelector('.card-controls')
-			if (upper !== null) {
-				setData(
-					upper,
-					'data-thematiq-project',
-					lines !== null ? lines.project : null,
-				)
-			}
-			if (controls !== null) {
-				var from =
-					lines !== null && lines.mail !== null
-						? typeof t === 'function'
-							? t('thematiq', 'From mail: {sender}', {
-									sender: lines.mail,
-								})
-							: 'From mail: ' + lines.mail
-						: null
-				setData(controls, 'data-thematiq-mail', from)
-			}
-			card.querySelectorAll('.avatars .avatardiv').forEach(
-				function (avatar, index) {
-					var person =
-						lines !== null && lines.people ? lines.people[index] : null
-					setData(avatar, 'data-thematiq-initials', person || null)
-				},
-			)
-			var high = false
-			card.querySelectorAll('.card-labels .labels li').forEach(
-				function (label) {
-					var priority =
-						PRIORITY_LABELS.indexOf(
-							(label.textContent || '').trim().toLowerCase(),
-						) >= 0
-					high = high || priority
-					setData(
-						label,
-						'data-thematiq-priority',
-						priority ? 'high' : null,
-					)
-				},
-			)
-			var head = card.querySelector('.card-labels')
-			if (head !== null) {
-				setData(
-					head,
-					'data-thematiq-priority',
-					high
-						? typeof t === 'function'
-							? t('thematiq', 'Priority high')
-							: 'Priority high'
-						: null,
-				)
-			}
-			var due = card.querySelector('.duedate .due')
-			if (due !== null) {
-				setData(
-					due,
-					'data-thematiq-due',
-					shortDate(due.getAttribute('name'), locale),
-				)
-			}
+			decorateDeckCard(card, board, locale)
 		})
 		var title = document.querySelector('.app-deck .controls .board-title')
 		if (title !== null) {
@@ -481,6 +401,112 @@
 				title,
 				'data-thematiq-open',
 				document.querySelector('.app-deck .stack') !== null ? words : null,
+			)
+		}
+	}
+
+	/**
+	 * One Deck card: its number on the labels, the project and mail lines read
+	 * from its description, the initials of its people, the priority and the
+	 * due date as a short date.
+	 *
+	 * @param {Element} card The card.
+	 * @param {string|null} board The open board's id.
+	 * @param {string} locale The page's locale.
+	 */
+	function decorateDeckCard(card, board, locale) {
+		var number = card.querySelector('.cardid span')
+		var text = number !== null ? (number.textContent || '').trim() : ''
+		var labels = card.querySelector('.card-labels .labels')
+		if (labels !== null) {
+			setData(labels, 'data-thematiq-number', text || null)
+		}
+		var id = text.replace(/[^0-9]/g, '')
+		var lines = deckCards.byId[id] || null
+		if (id !== '' && lines === null && board !== null) {
+			loadDeckCards(board, true)
+		}
+		drawDeckCardLines(card, lines)
+		markDeckCardPriority(card)
+		var due = card.querySelector('.duedate .due')
+		if (due !== null) {
+			setData(
+				due,
+				'data-thematiq-due',
+				shortDate(due.getAttribute('name'), locale),
+			)
+		}
+	}
+
+	/**
+	 * The lines read from a card's description: its project, the mail it was
+	 * made from and the initials of the people on it.
+	 *
+	 * @param {Element} card The card.
+	 * @param {{project: string|null, mail: string|null, people: string[]}|null} lines The lines, or null while unknown.
+	 */
+	function drawDeckCardLines(card, lines) {
+		var upper = card.querySelector('.card-upper')
+		if (upper !== null) {
+			setData(
+				upper,
+				'data-thematiq-project',
+				lines !== null ? lines.project : null,
+			)
+		}
+		var controls = card.querySelector('.card-controls')
+		if (controls !== null) {
+			setData(controls, 'data-thematiq-mail', deckMailLine(lines))
+		}
+		var people = lines !== null && lines.people ? lines.people : []
+		card.querySelectorAll('.avatars .avatardiv').forEach(
+			function (avatar, index) {
+				setData(avatar, 'data-thematiq-initials', people[index] || null)
+			},
+		)
+	}
+
+	/**
+	 * The "From mail" line of a card that was made from a mail.
+	 *
+	 * @param {{mail: string|null}|null} lines The lines read from the card's description.
+	 * @return {string|null} The line, or null without a mail.
+	 */
+	function deckMailLine(lines) {
+		if (lines === null || lines.mail === null) {
+			return null
+		}
+		return typeof t === 'function'
+			? t('thematiq', 'From mail: {sender}', { sender: lines.mail })
+			: 'From mail: ' + lines.mail
+	}
+
+	/**
+	 * Marks the labels that name a high priority and, when there is one, the
+	 * card's label row with the words for it.
+	 *
+	 * @param {Element} card The card.
+	 */
+	function markDeckCardPriority(card) {
+		var high = false
+		card.querySelectorAll('.card-labels .labels li').forEach(function (label) {
+			var priority =
+				PRIORITY_LABELS.indexOf(
+					(label.textContent || '').trim().toLowerCase(),
+				) >= 0
+			high = high || priority
+			setData(label, 'data-thematiq-priority', priority ? 'high' : null)
+		})
+		var head = card.querySelector('.card-labels')
+		if (head !== null) {
+			setData(
+				head,
+				'data-thematiq-priority',
+				high
+					? typeof t === 'function'
+						? t('thematiq', 'Priority high')
+						: 'Priority high'
+					: null,
 			)
 		}
 	}
