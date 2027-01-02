@@ -352,7 +352,7 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
 	 */
 	public function testTheNameOfAPersonIsSentOnce(): void {
 		$this->knowsNames = true;
@@ -372,7 +372,7 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
 	 */
 	public function testNoNameGoesToAnOlderPluginOrWhenEmpty(): void {
 		$this->change(bar: ['files']);
@@ -393,7 +393,7 @@ final class AppMenuSharedPinsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
 	 */
 	public function testTheNameIsCutAndGoesAlsoWithFixedPins(): void {
 		$this->knowsNames = true;

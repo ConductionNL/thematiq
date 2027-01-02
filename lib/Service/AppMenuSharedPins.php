@@ -182,7 +182,7 @@ class AppMenuSharedPins {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
 	 */
 	private function name(string $userId, array $bar): void {
 		if ($bar['name'] === null) {
