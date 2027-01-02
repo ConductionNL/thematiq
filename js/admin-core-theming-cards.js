@@ -73,6 +73,43 @@
 	}
 
 	/**
+	 * The column of Nextcloud's theming form that holds the logo button.
+	 *
+	 * @param {HTMLElement|null} core Nextcloud's theming section.
+	 * @return {Element|null} The column, or null before Nextcloud drew its form.
+	 */
+	function logoColumn(core) {
+		var logo =
+			core !== null
+				? core.querySelector('input[type="file"][name="logo"]')
+				: null
+		return logo !== null ? logo.closest('.settings-section > div') : null
+	}
+
+	/**
+	 * The fields of the column above its divider, leaving out the note.
+	 *
+	 * @param {Element} column The column.
+	 * @param {Element} note The lock note, which is not a field.
+	 * @return {Array<HTMLElement>} The fields; without a divider, only those that hold an image.
+	 */
+	function fieldsAboveDivider(column, note) {
+		var fields = []
+		var children = Array.prototype.slice.call(column.children)
+		for (var i = 0; i < children.length; i++) {
+			if (children[i].tagName === 'HR') {
+				return fields
+			}
+			if (children[i] !== note) {
+				fields.push(children[i])
+			}
+		}
+		return fields.filter(function (field) {
+			return field.querySelector('input[type="file"]') !== null
+		})
+	}
+
+	/**
 	 * Mark a field Nextcloud refused, its message under it and tied to it, or clear the mark.
 	 *
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-name-colour-and-logo-tab-is-drawn-as-tqadminnamecolourlogo-req-aset-107
@@ -88,13 +125,24 @@
 			input.setAttribute('aria-invalid', 'true')
 		}
 		if (error !== null) {
-			error.textContent = message
-			error.hidden = message === ''
+			showFieldError(error, message)
 			if (message !== '') {
 				describedBy.push(error.id)
 			}
 		}
 		input.setAttribute('aria-describedby', describedBy.join(' '))
+	}
+
+	/**
+	 * Write a refusal into its message element and show it, or hide the element when it is empty.
+	 *
+	 * @param {HTMLElement} error The message element under the field.
+	 * @param {string} message Nextcloud's message, or ''.
+	 * @return {void}
+	 */
+	function showFieldError(error, message) {
+		error.textContent = message
+		error.hidden = message === ''
 	}
 
 	/**
@@ -227,29 +275,11 @@
 		 * @return {Array<HTMLElement>} The fields, none before Nextcloud drew its form.
 		 */
 		function managed() {
-			var logo =
-				core !== null
-					? core.querySelector('input[type="file"][name="logo"]')
-					: null
-			var column =
-				logo !== null ? logo.closest('.settings-section > div') : null
+			var column = logoColumn(core)
 			if (column === null) {
 				return []
 			}
-			var fields = []
-			var children = Array.prototype.slice.call(column.children)
-			for (var i = 0; i < children.length; i++) {
-				if (children[i].tagName === 'HR') {
-					return fields
-				}
-				if (children[i] !== note) {
-					fields.push(children[i])
-				}
-			}
-			// Without the divider, only what holds an image.
-			return fields.filter(function (field) {
-				return field.querySelector('input[type="file"]') !== null
-			})
+			return fieldsAboveDivider(column, note)
 		}
 
 		/**

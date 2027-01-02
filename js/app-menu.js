@@ -2463,53 +2463,52 @@
 				drag = { el: el, x: event.clientX, y: event.clientY, moved: false }
 			}
 		})
-		var onMove = function (event) {
-			if (drag === null) {
-				return
+		// Whether the pointer has moved far enough to be a drag; marks the drag
+		// as started the first time it has.
+		var dragging = function (event) {
+			if (drag.moved) {
+				return true
 			}
-			if (!drag.moved) {
-				if (
-					Math.abs(event.clientX - drag.x)
-						+ Math.abs(event.clientY - drag.y)
-					< DRAG_START
-				) {
-					return
-				}
-				drag.moved = true
-				drag.el.setAttribute('data-thematiq-dragging', '')
-				window.thematiqAppMenuDragging = true
-				hideTip()
+			if (
+				Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y)
+				< DRAG_START
+			) {
+				return false
 			}
-			var bar = menu.pinBar
-			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
-			if (bar) {
-				var dragKey = keyOf(drag.el, menu, grid)
-				var overFull = drag.overBar && !bar.has(dragKey) && bar.full()
-				var pinnable = drag.overBar && !bar.has(dragKey) && !overFull
-				bar.slot(pinnable)
-				bar.ghost(
-					pinnable || overFull ? resolvePin(menu, dragKey) : null,
-					event.clientX,
-					event.clientY,
-					overFull ? bar.fullText() : '',
-				)
-			}
-			if (drag.overBar) {
-				return
-			}
+			drag.moved = true
+			drag.el.setAttribute('data-thematiq-dragging', '')
+			window.thematiqAppMenuDragging = true
+			hideTip()
+			return true
+		}
+		// The pin bar's slot and ghost while the drag is over it.
+		var showPinTarget = function (bar, event) {
+			var dragKey = keyOf(drag.el, menu, grid)
+			var overFull = drag.overBar && !bar.has(dragKey) && bar.full()
+			var pinnable = drag.overBar && !bar.has(dragKey) && !overFull
+			bar.slot(pinnable)
+			bar.ghost(
+				pinnable || overFull ? resolvePin(menu, dragKey) : null,
+				event.clientX,
+				event.clientY,
+				overFull ? bar.fullText() : '',
+			)
+		}
+		// The grid entry under the pointer, other than the one being dragged.
+		var entryUnder = function (event) {
 			var under = document.elementsFromPoint
 				? document.elementsFromPoint(event.clientX, event.clientY)
 				: []
-			var over = under
+			return under
 				.map(function (node) {
 					return entryAt(grid, node)
 				})
 				.filter(function (node) {
 					return node !== null && node !== drag.el
 				})[0]
-			if (!over) {
-				return
-			}
+		}
+		// Put the dragged entry before or after the one under the pointer.
+		var moveBeside = function (over, event) {
 			var keys = sorted(collect(grid, menu).entries, menu.order).map(
 				function (entry) {
 					return entry.key
@@ -2524,6 +2523,23 @@
 			keys.splice(at, 0, key)
 			menu.order = keys
 			arrange(grid, menu, save)
+		}
+		var onMove = function (event) {
+			if (drag === null || !dragging(event)) {
+				return
+			}
+			var bar = menu.pinBar
+			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
+			if (bar) {
+				showPinTarget(bar, event)
+			}
+			if (drag.overBar) {
+				return
+			}
+			var over = entryUnder(event)
+			if (over) {
+				moveBeside(over, event)
+			}
 		}
 		var onEnd = function () {
 			if (drag === null) {
@@ -2757,56 +2773,105 @@
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-pins-apps-to-the-top-bar
 	 */
 	function resolvePin(menu, key) {
-		var list = navigationEntries()
-		var app = list.filter(function (entry) {
+		return (
+			navigationPin(menu, key)
+			|| externalPin(menu, key)
+			|| linkTilePin(menu, key)
+		)
+	}
+
+	/**
+	 * A pinned entry for one of Nextcloud's own apps, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin, or null when no linkable app has that key.
+	 */
+	function navigationPin(menu, key) {
+		var app = navigationEntries().filter(function (entry) {
 			return entry.id === key || appIdOfHref(entry.href) === key
 		})[0]
-		if (app && linkable(app.href) && text(app, 'name') !== '') {
-			return {
-				key: key,
-				name: configuredTitle(menu, key) || text(app, 'name'),
-				href: app.href,
-				iconUrl: typeof app.icon === 'string' ? app.icon : '',
-				mask: configuredIcon(menu, key),
-				external: false,
-				active: app.active === true,
-			}
+		if (!app || !linkable(app.href) || text(app, 'name') === '') {
+			return null
 		}
-		var external =
-			menu.external && Array.isArray(menu.external.apps)
-				? menu.external.apps.filter(function (entry) {
-						return entry && entry.key === key
-					})[0]
-				: null
+		return {
+			key: key,
+			name: configuredTitle(menu, key) || text(app, 'name'),
+			href: app.href,
+			iconUrl: typeof app.icon === 'string' ? app.icon : '',
+			mask: configuredIcon(menu, key),
+			external: false,
+			active: app.active === true,
+		}
+	}
+
+	/**
+	 * The menu's external app with a key, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The external app.
+	 */
+	function externalApp(menu, key) {
+		if (!menu.external || !Array.isArray(menu.external.apps)) {
+			return null
+		}
+		return (
+			menu.external.apps.filter(function (entry) {
+				return entry && entry.key === key
+			})[0] || null
+		)
+	}
+
+	/**
+	 * A pinned entry for an external app of the menu, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin, or null when no usable external app has that key.
+	 */
+	function externalPin(menu, key) {
+		var external = externalApp(menu, key)
 		if (
-			external
-			&& /^https?:\/\//i.test(external.url || '')
-			&& text(external, 'label') !== ''
+			!external
+			|| !/^https?:\/\//i.test(external.url || '')
+			|| text(external, 'label') === ''
 		) {
-			return {
-				key: key,
-				name: text(external, 'label'),
-				href: external.url,
-				mask: configuredIcon(menu, key),
-				path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
-					? external.icon
-					: '',
-				external: true,
-				active: false,
-			}
+			return null
 		}
+		return {
+			key: key,
+			name: text(external, 'label'),
+			href: external.url,
+			mask: configuredIcon(menu, key),
+			path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
+				? external.icon
+				: '',
+			external: true,
+			active: false,
+		}
+	}
+
+	/**
+	 * A pinned entry for a grouped app drawn as a link tile, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin.
+	 */
+	function linkTilePin(menu, key) {
 		var link = linkTileApp(menu, key)
-		if (link !== null) {
-			return {
-				key: key,
-				name: text(link, 'title') || key,
-				href: ((window.OC && window.OC.webroot) || '') + link.href,
-				mask: configuredIcon(menu, key),
-				external: false,
-				active: false,
-			}
+		if (link === null) {
+			return null
 		}
-		return null
+		return {
+			key: key,
+			name: text(link, 'title') || key,
+			href: ((window.OC && window.OC.webroot) || '') + link.href,
+			mask: configuredIcon(menu, key),
+			external: false,
+			active: false,
+		}
 	}
 
 	/**
