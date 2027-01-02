@@ -170,24 +170,43 @@
 	 * @return {HTMLElement} The logo.
 	 */
 	function sampleLogo() {
-		var caps = {}
-		try {
-			caps =
-				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
-		} catch (e) {
-			caps = {}
-		}
-		var logos = (caps.nldesign && caps.nldesign.logos) || {}
-		if (typeof logos.emblem !== 'string' || logos.emblem === '') {
+		var emblem = setEmblem()
+		if (emblem === '') {
 			return el('span', 'thematiq-set-sample__logo')
 		}
 		var img = el(
 			'img',
 			'thematiq-set-sample__logo thematiq-set-sample__logo--emblem',
 		)
-		img.src = logos.emblem
+		img.src = emblem
 		img.alt = ''
 		return img
+	}
+
+	/**
+	 * The set's emblem from the core capabilities, or ''.
+	 *
+	 * @return {string} The emblem's URL.
+	 */
+	function setEmblem() {
+		var caps = coreCapabilities()
+		var logos = (caps.nldesign && caps.nldesign.logos) || {}
+		return typeof logos.emblem === 'string' ? logos.emblem : ''
+	}
+
+	/**
+	 * Nextcloud's capabilities from the page's initial state, or an empty object.
+	 *
+	 * @return {object} The capabilities.
+	 */
+	function coreCapabilities() {
+		try {
+			return (
+				window.OCP.InitialState.loadState('core', 'capabilities', {}) || {}
+			)
+		} catch (e) {
+			return {}
+		}
 	}
 
 	/**
@@ -197,6 +216,17 @@
 	 */
 	function workplaceSample() {
 		var sample = el('div', 'thematiq-set-sample')
+		sample.appendChild(sampleBar())
+		sample.appendChild(sampleControls())
+		return sample
+	}
+
+	/**
+	 * The sample's bar: the logo, the instance name and the user's initials.
+	 *
+	 * @return {HTMLElement} The bar.
+	 */
+	function sampleBar() {
 		var bar = el('div', 'thematiq-set-sample__bar')
 		bar.appendChild(sampleLogo())
 		bar.appendChild(
@@ -208,20 +238,27 @@
 		)
 		bar.appendChild(el('span', 'thematiq-set-sample__spacer'))
 		bar.appendChild(el('span', 'thematiq-set-sample__avatar', initials()))
-		sample.appendChild(bar)
+		return bar
+	}
+
+	/**
+	 * The sample's controls: a navigation entry, two buttons and a pill.
+	 *
+	 * @return {HTMLElement} The controls.
+	 */
+	function sampleControls() {
 		var controls = el('div', 'thematiq-set-sample__controls')
-		controls.appendChild(el('span', 'thematiq-set-sample__nav', tr('All cases')))
-		controls.appendChild(
-			el('span', 'thematiq-set-sample__primary', tr('Primary button')),
-		)
-		controls.appendChild(
-			el('span', 'thematiq-set-sample__secondary', tr('Second button')),
-		)
-		controls.appendChild(
-			el('span', 'thematiq-set-sample__pill', tr('In progress')),
-		)
-		sample.appendChild(controls)
-		return sample
+		;[
+			['nav', tr('All cases')],
+			['primary', tr('Primary button')],
+			['secondary', tr('Second button')],
+			['pill', tr('In progress')],
+		].forEach(function (part) {
+			controls.appendChild(
+				el('span', 'thematiq-set-sample__' + part[0], part[1]),
+			)
+		})
+		return controls
 	}
 
 	/**
@@ -232,6 +269,20 @@
 	function loginSample() {
 		var sample = el('div', 'thematiq-login-sample')
 		sample.appendChild(el('span', 'thematiq-login-sample__logo'))
+		sample.appendChild(loginCard())
+		var slogan = (window.OC && OC.theme && OC.theme.slogan) || ''
+		if (slogan !== '') {
+			sample.appendChild(el('span', 'thematiq-login-sample__slogan', slogan))
+		}
+		return sample
+	}
+
+	/**
+	 * The login card: two labelled fields and the button.
+	 *
+	 * @return {HTMLElement} The card.
+	 */
+	function loginCard() {
 		var card = el('div', 'thematiq-login-sample__card')
 		card.appendChild(
 			el('span', 'thematiq-login-sample__label', tr('Username or email')),
@@ -240,12 +291,7 @@
 		card.appendChild(el('span', 'thematiq-login-sample__label', tr('Password')))
 		card.appendChild(el('span', 'thematiq-login-sample__field'))
 		card.appendChild(el('span', 'thematiq-login-sample__button', tr('Sign in')))
-		sample.appendChild(card)
-		var slogan = (window.OC && OC.theme && OC.theme.slogan) || ''
-		if (slogan !== '') {
-			sample.appendChild(el('span', 'thematiq-login-sample__slogan', slogan))
-		}
-		return sample
+		return card
 	}
 
 	/**
@@ -275,6 +321,26 @@
 	 */
 	function build(root) {
 		root.textContent = ''
+		var head = buildHead(root)
+		var tablist = head.tablist
+		var note = head.note
+		var parts = buildTabs(root, tablist)
+		var strip = fillPanels(parts.panels)
+		wireTabs(parts.tabs, parts.panels)
+		note.textContent = previewNotes()[0]
+		select(parts.tabs, parts.panels, 0, false)
+		document.addEventListener('thematiq:theme-applied', function () {
+			drawSwatches(strip)
+		})
+	}
+
+	/**
+	 * The preview's head: the title, the tab list and the note, in the root.
+	 *
+	 * @param {HTMLElement} root The container.
+	 * @return {{tablist: HTMLElement, note: HTMLElement}} The tab list and the note.
+	 */
+	function buildHead(root) {
 		var head = el('div', 'thematiq-active-set-preview__head')
 		head.appendChild(
 			el('span', 'thematiq-active-set-preview__title', tr('Preview')),
@@ -286,9 +352,16 @@
 		var note = el('span', 'thematiq-active-set-preview__note')
 		head.appendChild(note)
 		root.appendChild(head)
+		return { tablist: tablist, note: note }
+	}
 
-		var names = [tr('Workplace'), tr('Login page')]
-		var notes = [
+	/**
+	 * The notes of the two tabs.
+	 *
+	 * @return {Array<string>} The workplace note and the login page note.
+	 */
+	function previewNotes() {
+		return [
 			tr(
 				'The login page shows the logo, the login card with the primary button and the slogan, in the chosen set.',
 			),
@@ -296,9 +369,19 @@
 				'Sign-in page tab: this is how the set draws the sign-in page. Logo and slogan come from the Nextcloud theme.',
 			),
 		]
+	}
+
+	/**
+	 * The Workplace and Login page tabs, in the tab list, and their panels, in the root.
+	 *
+	 * @param {HTMLElement} root The container.
+	 * @param {HTMLElement} tablist The tab list.
+	 * @return {{tabs: HTMLElement[], panels: HTMLElement[]}} The tabs and panels.
+	 */
+	function buildTabs(root, tablist) {
 		var tabs = []
 		var panels = []
-		names.forEach(function (name, i) {
+		;[tr('Workplace'), tr('Login page')].forEach(function (name, i) {
 			var tab = el('button', 'thematiq-active-set-preview__tab', name)
 			tab.type = 'button'
 			tab.id = 'thematiq-preview-tab-' + i
@@ -306,25 +389,54 @@
 			tab.setAttribute('aria-controls', 'thematiq-preview-panel-' + i)
 			tablist.appendChild(tab)
 			tabs.push(tab)
-			var panel = el('div', 'thematiq-active-set-preview__panel')
-			panel.id = 'thematiq-preview-panel-' + i
-			panel.setAttribute('role', 'tabpanel')
-			panel.setAttribute('aria-labelledby', tab.id)
-			panels.push(panel)
-			root.appendChild(panel)
+			panels.push(root.appendChild(tabPanel(i, tab.id)))
 		})
+		return { tabs: tabs, panels: panels }
+	}
 
+	/**
+	 * One tab panel.
+	 *
+	 * @param {number} i The tab's index.
+	 * @param {string} tabId The tab's id.
+	 * @return {HTMLElement} The panel.
+	 */
+	function tabPanel(i, tabId) {
+		var panel = el('div', 'thematiq-active-set-preview__panel')
+		panel.id = 'thematiq-preview-panel-' + i
+		panel.setAttribute('role', 'tabpanel')
+		panel.setAttribute('aria-labelledby', tabId)
+		return panel
+	}
+
+	/**
+	 * Fill the panels: the swatches and the workplace sample, then the login sample.
+	 *
+	 * @param {HTMLElement[]} panels The two panels.
+	 * @return {HTMLElement} The swatch strip.
+	 */
+	function fillPanels(panels) {
 		var strip = el('div', 'thematiq-swatches')
 		var frame = el('div', 'thematiq-active-set-preview__frame')
 		frame.appendChild(strip)
 		frame.appendChild(workplaceSample())
 		panels[0].appendChild(frame)
 		panels[1].appendChild(
-			el('span', 'thematiq-active-set-preview__note', notes[1]),
+			el('span', 'thematiq-active-set-preview__note', previewNotes()[1]),
 		)
 		panels[1].appendChild(loginSample())
 		drawSwatches(strip)
+		return strip
+	}
 
+	/**
+	 * A click selects a tab; the arrow keys, Home and End move between them.
+	 *
+	 * @param {HTMLElement[]} tabs The tabs.
+	 * @param {HTMLElement[]} panels The panels, in tab order.
+	 * @return {void}
+	 */
+	function wireTabs(tabs, panels) {
 		tabs.forEach(function (tab, i) {
 			tab.addEventListener('click', function () {
 				select(tabs, panels, i, false)
@@ -342,12 +454,6 @@
 				event.preventDefault()
 				select(tabs, panels, (next + tabs.length) % tabs.length, true)
 			})
-		})
-		note.textContent = notes[0]
-		select(tabs, panels, 0, false)
-
-		document.addEventListener('thematiq:theme-applied', function () {
-			drawSwatches(strip)
 		})
 	}
 
