@@ -4037,13 +4037,24 @@
 		}
 
 		event.preventDefault()
+		focusRow(rows, to)
+		if (set.follows === true) {
+			interact(stage, rows[to])
+		}
+	}
+
+	/**
+	 * Move the roving tab stop to one row and focus it.
+	 *
+	 * @param {Array<Element>} rows The rows of the set.
+	 * @param {number} to The position to focus.
+	 * @return {void}
+	 */
+	function focusRow(rows, to) {
 		rows.forEach(function (row) {
 			row.setAttribute('tabindex', row === rows[to] ? '0' : '-1')
 		})
 		rows[to].focus()
-		if (set.follows === true) {
-			interact(stage, rows[to])
-		}
 	}
 
 	/**
