@@ -56,9 +56,8 @@ describe('the KVK sidebar', () => {
 		)
 		expect(label).toMatch(/color: var\(--nldesign-color-primary\) !important;/)
 		expect(label).toMatch(/font-weight: 500 !important;/)
-		expect(block('.app-navigation-entry.active::before')).toMatch(
-			/display: none !important;/,
-		)
+		// The leading bar is hidden by the shared rule behind this token.
+		expect(sheet).toMatch(/--thematiq-nav-active-bar-hidden:\s*1;/)
 	})
 
 	it('draws counts in the set badge colours, 22px round', () => {

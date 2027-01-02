@@ -387,10 +387,11 @@ Nextcloud's login page.
 - AND the footer MUST read "Gemeente Zuiddrecht · werkplek op Nextcloud"
 
 #### Scenario: An SSO button comes first
+@e2e exclude covered by tests/vitest/loginCopy.spec.js (button order, label and divider) and tests/vitest/loginSsoPasswordButton.spec.js (the password button's look) (vitest)
 - GIVEN a login app registers one alternative login
 - WHEN the login page renders
 - THEN the button MUST come before the form in the DOM, read "Inloggen met uw gemeenteaccount", and be followed by "of"
-- AND the password button MUST be drawn outlined
+- AND the password button MUST stay a primary button like the SSO button above it, without the arrow
 
 #### Scenario: Remember me and Log in with a device stay on the card
 - GIVEN the light workplace
