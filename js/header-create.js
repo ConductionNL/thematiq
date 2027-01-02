@@ -317,31 +317,9 @@
 	function build(source) {
 		var wrap = document.createElement('div')
 		wrap.className = BLOCK
-
-		var button = document.createElement('button')
-		button.type = 'button'
-		button.className = BLOCK + '__button'
-		button.setAttribute('aria-label', t('thematiq', 'Quick add'))
-		button.setAttribute('aria-haspopup', 'menu')
-		button.setAttribute('aria-expanded', 'false')
-		button.appendChild(icon(PLUS, true, 22))
-		if (labelled()) {
-			var label = document.createElement('span')
-			label.className = BLOCK + '__label'
-			label.textContent = labelOf(source)
-			button.appendChild(label)
-			button.removeAttribute('aria-label')
-			wrap.classList.add(BLOCK + '--labelled')
-		}
+		var button = buildButton(source, wrap)
 		wrap.appendChild(button)
-
-		var panel = document.createElement('div')
-		panel.className = BLOCK + '__menu'
-		panel.id = BLOCK + '-menu'
-		panel.setAttribute('role', 'menu')
-		panel.setAttribute('aria-label', source.title || t('thematiq', 'Quick add'))
-		panel.hidden = true
-		button.setAttribute('aria-controls', panel.id)
+		var panel = buildPanel(source, button)
 		wrap.appendChild(panel)
 
 		var status = document.createElement('p')
@@ -388,54 +366,21 @@
 				panel.appendChild(status)
 				return
 			}
-			var ordered = mostUsedFirst(entries)
 			var target = panel
 			moreButton = null
 			moreGroup = null
-			ordered.forEach(function (entry, index) {
+			mostUsedFirst(entries).forEach(function (entry, index) {
 				if (index === VISIBLE) {
-					moreButton = document.createElement('button')
-					moreButton.type = 'button'
-					moreButton.className = BLOCK + '__item ' + BLOCK + '__more'
-					moreButton.setAttribute('role', 'menuitem')
-					moreButton.setAttribute('aria-haspopup', 'true')
-					moreButton.setAttribute('aria-expanded', 'false')
-					moreButton.tabIndex = -1
-					var moreMark = document.createElement('span')
-					moreMark.className = BLOCK + '__mark'
-					moreMark.appendChild(icon(MORE, true, 18, 2.5))
-					var moreName = document.createElement('span')
-					moreName.textContent = t('thematiq', 'More')
-					moreButton.appendChild(moreMark)
-					moreButton.appendChild(moreName)
-					moreGroup = document.createElement('div')
-					moreGroup.className = BLOCK + '__more-group'
-					moreGroup.id = BLOCK + '-more'
-					moreGroup.setAttribute('role', 'group')
-					moreGroup.setAttribute('aria-label', t('thematiq', 'More'))
-					moreGroup.hidden = true
-					moreButton.setAttribute('aria-controls', moreGroup.id)
-					moreButton.addEventListener('click', function (event) {
-						event.stopPropagation()
+					var more = buildMoreEntry(function () {
 						foldMore(moreGroup.hidden, true)
 					})
+					moreButton = more.button
+					moreGroup = more.group
 					panel.appendChild(moreButton)
 					panel.appendChild(moreGroup)
 					target = moreGroup
 				}
-				var item = document.createElement('button')
-				item.type = 'button'
-				item.className = BLOCK + '__item'
-				item.setAttribute('role', 'menuitem')
-				item.tabIndex = -1
-				var mark = document.createElement('span')
-				mark.className = BLOCK + '__mark'
-				var stroke = typeof entry.stroke === 'number' ? entry.stroke : 0
-				mark.appendChild(icon(entry.icon, stroke > 0, 18, stroke))
-				var name = document.createElement('span')
-				name.textContent = entry.name
-				item.appendChild(mark)
-				item.appendChild(name)
+				var item = buildMenuItem(entry)
 				item.addEventListener('click', function () {
 					countUse(entry.name)
 					close(false)
@@ -447,9 +392,6 @@
 					})
 				})
 				divideGroups(target, entry.group)
-				if (typeof entry.group === 'string' && entry.group !== '') {
-					item.setAttribute('data-group', entry.group)
-				}
 				target.appendChild(item)
 			})
 		}
@@ -479,30 +421,29 @@
 		panel.addEventListener('keydown', function (event) {
 			var list = items()
 			var at = list.indexOf(document.activeElement)
-			var inMore =
-				moreGroup !== null && moreGroup.contains(document.activeElement)
-			if (event.key === 'Escape' && inMore) {
+			var action = menuKeyAction(event.key, {
+				count: list.length,
+				inMore:
+					moreGroup !== null && moreGroup.contains(document.activeElement),
+				onMore: document.activeElement === moreButton,
+			})
+			if (action === null) {
+				return
+			}
+			if (action !== 'leave') {
 				event.preventDefault()
+			}
+			if (action === 'fold-and-focus') {
 				foldMore(false, true)
-			} else if (event.key === 'Escape') {
-				event.preventDefault()
+			} else if (action === 'close-and-focus') {
 				close(true)
-			} else if (
-				event.key === 'ArrowRight'
-				&& document.activeElement === moreButton
-			) {
-				event.preventDefault()
+			} else if (action === 'open-more') {
 				foldMore(true, true)
-			} else if (event.key === 'ArrowLeft' && inMore) {
-				event.preventDefault()
-				foldMore(false, true)
-			} else if (event.key === 'ArrowDown' && list.length > 0) {
-				event.preventDefault()
+			} else if (action === 'next') {
 				list[(at + 1) % list.length].focus()
-			} else if (event.key === 'ArrowUp' && list.length > 0) {
-				event.preventDefault()
+			} else if (action === 'previous') {
 				list[(at - 1 + list.length) % list.length].focus()
-			} else if (event.key === 'Tab') {
+			} else {
 				close(false)
 			}
 		})
@@ -513,6 +454,139 @@
 		})
 
 		return wrap
+	}
+
+	/**
+	 * The Create button, with its label when the set asks for one.
+	 *
+	 * @param {object} source The shared Create actions.
+	 * @param {HTMLElement} wrap The wrapper, marked labelled when the button has a label.
+	 * @return {HTMLButtonElement} The button.
+	 */
+	function buildButton(source, wrap) {
+		var button = document.createElement('button')
+		button.type = 'button'
+		button.className = BLOCK + '__button'
+		button.setAttribute('aria-label', t('thematiq', 'Quick add'))
+		button.setAttribute('aria-haspopup', 'menu')
+		button.setAttribute('aria-expanded', 'false')
+		button.appendChild(icon(PLUS, true, 22))
+		if (labelled()) {
+			var label = document.createElement('span')
+			label.className = BLOCK + '__label'
+			label.textContent = labelOf(source)
+			button.appendChild(label)
+			button.removeAttribute('aria-label')
+			wrap.classList.add(BLOCK + '--labelled')
+		}
+		return button
+	}
+
+	/**
+	 * The hidden menu the button opens.
+	 *
+	 * @param {object} source The shared Create actions.
+	 * @param {HTMLButtonElement} button The button, which names the menu in aria-controls.
+	 * @return {HTMLElement} The menu.
+	 */
+	function buildPanel(source, button) {
+		var panel = document.createElement('div')
+		panel.className = BLOCK + '__menu'
+		panel.id = BLOCK + '-menu'
+		panel.setAttribute('role', 'menu')
+		panel.setAttribute('aria-label', source.title || t('thematiq', 'Quick add'))
+		panel.hidden = true
+		button.setAttribute('aria-controls', panel.id)
+		return panel
+	}
+
+	/**
+	 * The "More" entry and the hidden group of the entries behind it.
+	 *
+	 * @param {Function} toggle Called when the entry is clicked.
+	 * @return {{button: HTMLButtonElement, group: HTMLElement}} The entry and its group.
+	 */
+	function buildMoreEntry(toggle) {
+		var button = document.createElement('button')
+		button.type = 'button'
+		button.className = BLOCK + '__item ' + BLOCK + '__more'
+		button.setAttribute('role', 'menuitem')
+		button.setAttribute('aria-haspopup', 'true')
+		button.setAttribute('aria-expanded', 'false')
+		button.tabIndex = -1
+		var mark = document.createElement('span')
+		mark.className = BLOCK + '__mark'
+		mark.appendChild(icon(MORE, true, 18, 2.5))
+		var name = document.createElement('span')
+		name.textContent = t('thematiq', 'More')
+		button.appendChild(mark)
+		button.appendChild(name)
+		var group = document.createElement('div')
+		group.className = BLOCK + '__more-group'
+		group.id = BLOCK + '-more'
+		group.setAttribute('role', 'group')
+		group.setAttribute('aria-label', t('thematiq', 'More'))
+		group.hidden = true
+		button.setAttribute('aria-controls', group.id)
+		button.addEventListener('click', function (event) {
+			event.stopPropagation()
+			toggle()
+		})
+		return { button: button, group: group }
+	}
+
+	/**
+	 * One entry of the menu: its icon and name, and its group as a data attribute.
+	 *
+	 * @param {{icon: string, stroke: number, name: string, group: string}} entry The Create action.
+	 * @return {HTMLButtonElement} The menu item, without a click handler.
+	 */
+	function buildMenuItem(entry) {
+		var item = document.createElement('button')
+		item.type = 'button'
+		item.className = BLOCK + '__item'
+		item.setAttribute('role', 'menuitem')
+		item.tabIndex = -1
+		var mark = document.createElement('span')
+		mark.className = BLOCK + '__mark'
+		var stroke = typeof entry.stroke === 'number' ? entry.stroke : 0
+		mark.appendChild(icon(entry.icon, stroke > 0, 18, stroke))
+		var name = document.createElement('span')
+		name.textContent = entry.name
+		item.appendChild(mark)
+		item.appendChild(name)
+		if (typeof entry.group === 'string' && entry.group !== '') {
+			item.setAttribute('data-group', entry.group)
+		}
+		return item
+	}
+
+	/**
+	 * What a key does in the open menu.
+	 *
+	 * @param {string} key The key.
+	 * @param {{count: number, inMore: boolean, onMore: boolean}} where How many items there are, and
+	 *   whether the focus is in the More group or on its entry.
+	 * @return {string|null} `fold-and-focus`, `close-and-focus`, `open-more`, `next`, `previous`,
+	 *   `leave` (Tab), or null when the key does nothing here.
+	 */
+	function menuKeyAction(key, where) {
+		if (key === 'Escape') {
+			return where.inMore ? 'fold-and-focus' : 'close-and-focus'
+		}
+		if (key === 'ArrowRight' && where.onMore) {
+			return 'open-more'
+		}
+		if (key === 'ArrowLeft' && where.inMore) {
+			return 'fold-and-focus'
+		}
+		if (key === 'ArrowDown' && where.count > 0) {
+			return 'next'
+		}
+		if (key === 'ArrowUp' && where.count > 0) {
+			return 'previous'
+		}
+		return key === 'Tab' ? 'leave' : null
 	}
 
 	/**
