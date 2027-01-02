@@ -118,17 +118,32 @@
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-version-card-shows-the-setup-and-runs-it-again-req-tqfs-012
 	 */
 	function setNamed(id) {
-		var found =
+		var found = storedSet(id)
+		return { name: found.name || id || '', version: setVersion(found) }
+	}
+
+	/**
+	 * The set with this id in the page's `tokenSets` state, or an empty object.
+	 *
+	 * @param {string} id The set's id.
+	 * @return {object} The set.
+	 */
+	function storedSet(id) {
+		return (
 			loadSets().filter(function (set) {
 				return set && set.id === id
 			})[0] || {}
-		return {
-			name: found.name || id || '',
-			version:
-				found.upstreamVersion
-				|| (found.licence && found.licence.version)
-				|| '',
-		}
+		)
+	}
+
+	/**
+	 * A set's version: the upstream package's, else its licence's, else ''.
+	 *
+	 * @param {object} set The set.
+	 * @return {string} The version.
+	 */
+	function setVersion(set) {
+		return set.upstreamVersion || (set.licence && set.licence.version) || ''
 	}
 
 	/**
@@ -207,12 +222,22 @@
 			return { state: skippedLine(status.skipped), detail: '' }
 		}
 		if (status.configured) {
-			return {
-				state: tr('Set up by an earlier version'),
-				detail: setLine((status.current || {}).tokenSet || '', false),
-			}
+			return configuredState(status)
 		}
 		return { state: tr('Not set up yet'), detail: '' }
+	}
+
+	/**
+	 * The lines of a setup an earlier version made.
+	 *
+	 * @param {object} status The answer of GET /api/setup/status.
+	 * @return {{state: string, detail: string}} The two lines.
+	 */
+	function configuredState(status) {
+		return {
+			state: tr('Set up by an earlier version'),
+			detail: setLine((status.current || {}).tokenSet || '', false),
+		}
 	}
 
 	/**
@@ -245,6 +270,16 @@
 	}
 
 	/**
+	 * The version of the code, or the recorded one when the status has none, or ''.
+	 *
+	 * @param {object} status The answer of GET /api/setup/status.
+	 * @return {string} The version.
+	 */
+	function codeVersion(status) {
+		return status.appVersion || status.version || ''
+	}
+
+	/**
 	 * The version rows from the status document: the code's version, the version Nextcloud
 	 * recorded as installed (up to date, or waiting for the upgrade) and Nextcloud's own.
 	 *
@@ -253,7 +288,7 @@
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-hint-text
 	 */
 	function versions(status) {
-		var code = status.appVersion || status.version || ''
+		var code = codeVersion(status)
 		var installed = status.version || ''
 		return {
 			version: code || '-',
@@ -319,6 +354,18 @@
 		if (note !== null) {
 			note.hidden = ready
 		}
+		markWalkthrough(walkthrough, ready ? null : note, ready)
+	}
+
+	/**
+	 * Mark the button usable, or unavailable and described by the note.
+	 *
+	 * @param {HTMLButtonElement} walkthrough The button.
+	 * @param {Element|null} note The note that says why, when unavailable.
+	 * @param {boolean} ready Whether the walkthrough can run.
+	 * @return {void}
+	 */
+	function markWalkthrough(walkthrough, note, ready) {
 		if (ready) {
 			walkthrough.removeAttribute('aria-disabled')
 			walkthrough.removeAttribute('aria-describedby')
@@ -341,9 +388,34 @@
 			return Promise.resolve()
 		}
 		var setup = card.querySelector('.thematiq-version-card__setup')
-		var walkthrough = card.querySelector('.thematiq-version-card__walkthrough')
-		var status = null
+		var loaded = { status: null }
 		setup.disabled = true
+		wireWalkthrough(card)
+		setup.addEventListener('click', function () {
+			if (loaded.status !== null) {
+				setUpAgain(loaded.status)
+			}
+		})
+		return Promise.all([
+			read('/api/setup/status'),
+			read('/settings/config-source'),
+		]).then(function (answers) {
+			loaded.status = answers[0]
+			if (loaded.status !== null) {
+				fillCard(card, loaded.status, answers[1] || {})
+			}
+		})
+	}
+
+	/**
+	 * Wire the walkthrough button, and offer it again once the page is loaded,
+	 * because the apps menu script may run after this one.
+	 *
+	 * @param {Element} card The version card.
+	 * @return {void}
+	 */
+	function wireWalkthrough(card) {
+		var walkthrough = card.querySelector('.thematiq-version-card__walkthrough')
 		walkthrough.addEventListener('click', function () {
 			// Unavailable: a no-op, the note says why.
 			if (
@@ -354,42 +426,39 @@
 			}
 		})
 		offerWalkthrough(card, walkthrough)
-		// The apps menu script may run after this one; look again once the page is loaded.
 		if (doc.readyState !== 'complete') {
 			win.addEventListener('load', function () {
 				offerWalkthrough(card, walkthrough)
 			})
 		}
-		setup.addEventListener('click', function () {
-			if (status !== null) {
-				setUpAgain(status)
-			}
+	}
+
+	/**
+	 * Write the version rows and the setup's lines into the card, and lock
+	 * the setup button when the configuration is managed elsewhere.
+	 *
+	 * @param {Element} card The version card.
+	 * @param {object} status The answer of GET /api/setup/status.
+	 * @param {object} source The answer of GET /settings/config-source.
+	 * @return {void}
+	 */
+	function fillCard(card, status, source) {
+		var lines = describe(status)
+		var rows = versions(status)
+		var texts = {
+			version: rows.version,
+			configured: rows.configured,
+			nextcloud: rows.nextcloud,
+			state: lines.state,
+			detail: lines.detail,
+		}
+		Object.keys(texts).forEach(function (part) {
+			card.querySelector('.thematiq-version-card__' + part).textContent =
+				texts[part]
 		})
-		return Promise.all([
-			read('/api/setup/status'),
-			read('/settings/config-source'),
-		]).then(function (answers) {
-			status = answers[0]
-			var source = answers[1] || {}
-			if (status === null) {
-				return
-			}
-			var lines = describe(status)
-			var rows = versions(status)
-			card.querySelector('.thematiq-version-card__version').textContent =
-				rows.version
-			card.querySelector('.thematiq-version-card__configured').textContent =
-				rows.configured
-			card.querySelector('.thematiq-version-card__nextcloud').textContent =
-				rows.nextcloud
-			card.querySelector('.thematiq-version-card__state').textContent =
-				lines.state
-			card.querySelector('.thematiq-version-card__detail').textContent =
-				lines.detail
-			var managed = source.managed === true
-			setup.disabled = managed
-			card.querySelector('.thematiq-version-card__locked').hidden = !managed
-		})
+		var managed = source.managed === true
+		card.querySelector('.thematiq-version-card__setup').disabled = managed
+		card.querySelector('.thematiq-version-card__locked').hidden = !managed
 	}
 
 	win.thematiqVersionCard = { describe: describe, versions: versions, init: init }
