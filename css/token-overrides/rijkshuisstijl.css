@@ -69,6 +69,7 @@
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
+	--thematiq-nav-active-bar-hidden: 1;
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
@@ -989,13 +990,6 @@ html {
 :root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry.active {
 	background-color: transparent !important;
 	box-shadow: none !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry.active::before {
-	display: none !important;
 }
 
 :root
