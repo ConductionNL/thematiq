@@ -790,6 +790,61 @@
 			return
 		}
 
+		removeStale(preview)
+
+		var inventory = loadState('playgroundInventory', {
+			tabs: [],
+			components: [],
+		})
+		if ((inventory.components || []).length === 0) {
+			return
+		}
+
+		var state = initialState(inventory, {
+			editor: editor,
+			preview: preview,
+			tabs: tabs,
+		})
+		var selector = buildSelector(state)
+		// The App / Login switch is absorbed by the tabs: the login tab shows the
+		// login view, every other tab the app view.
+		// The App / Login switch is absorbed by the tabs. Hiding it is left to
+		// css/playground.css: `.nldesign-preview-switch` carries
+		// `display: inline-flex`, which beats the `hidden` attribute outright.
+
+		addCrumb(state)
+		guardMiniLinks(preview)
+		addStage(state)
+		moveActions(state)
+		// The editor's OWN heading goes to the top of the selector, so the
+		// section has one. Lifting the tab strip out and leaving the heading
+		// behind put "Custom token overrides" BETWEEN the specimens and the
+		// rows: it read as a heading for the rows alone, and the specimens —
+		// the thing the overrides are judged against, and the reason a row is
+		// in the list at all — sat under no heading whatsoever.
+		//
+		// After the actions above, deliberately: they are looked up inside the
+		// editor, and moving their container out of it first would leave
+		// Download and Upload stranded in the header instead of beside Save.
+		moveEditorHeading(state, selector)
+		bindTabButtons(state)
+
+		// Read before the selection below rewrites it: an own component's hash is
+		// resolved once the saved components have loaded.
+		var bootHash = window.location.hash
+		openWanted(state)
+
+		loadOwnComponents(state, bootHash)
+		loadOrgTokens(state)
+	}
+
+	/**
+	 * Remove what a previous build() put outside the editor.
+	 *
+	 * @param {Element} preview The preview element.
+	 * @return {void}
+	 */
+	function removeStale(preview) {
 		// Everything a previous run put OUTSIDE the editor, which a re-render
 		// cannot clear on its own: the selector holding the moved strip and
 		// heading, and the stage appended to the preview. The actions block
@@ -803,16 +858,19 @@
 		if (staleStage !== null) {
 			staleStage.parentNode.removeChild(staleStage)
 		}
+	}
 
-		var inventory = loadState('playgroundInventory', {
-			tabs: [],
-			components: [],
-		})
-		if ((inventory.components || []).length === 0) {
-			return
-		}
-
-		var state = {
+	/**
+	 * The instrument's state for one build.
+	 *
+	 * @param {Object} inventory The playground inventory.
+	 * @param {{editor: Element, preview: Element, tabs: Element}} parts The token
+	 *   editor, the preview element and the editor's tab strip.
+	 * @return {Object} The state.
+	 */
+	function initialState(inventory, parts) {
+		var tabs = parts.tabs
+		return {
 			inventory: inventory,
 			reasons: loadState('playgroundReasons', {}),
 			tokens: loadState('playgroundTokens', {}),
@@ -832,8 +890,8 @@
 			// another for one component leaves every other component alone.
 			serverVersion: loadState('playgroundVersion', 0),
 			versions: {},
-			editor: editor,
-			preview: preview,
+			editor: parts.editor,
+			preview: parts.preview,
 			tabs: tabs,
 			tab: activeTab(tabs),
 			component: FULL_VIEW,
@@ -845,11 +903,21 @@
 			// The administrator's own --nldesign-org-* tokens by name, once loaded.
 			orgTokens: null,
 		}
+	}
 
+	/**
+	 * Move the tab strip above the preview, with the component chips under it.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @return {Element} The selector.
+	 */
+	function buildSelector(state) {
 		// The selector: the editor's own tab strip, moved above the preview, with
 		// the component chips under it. Moving rather than copying is what keeps
 		// one set of tabs on the page — two strips that could disagree about
 		// which tab is open would be worse than none.
+		var tabs = state.tabs
+		var preview = state.preview
 		var selector = el('div', 'nldesign-pg-selector')
 		selector.appendChild(tabs)
 		// "Your components": a tab of their own after the shipped ones, so what
@@ -879,20 +947,32 @@
 		state.chips.setAttribute('aria-label', t('thematiq', 'Component'))
 		selector.appendChild(state.chips)
 		preview.parentNode.insertBefore(selector, preview)
+		return selector
+	}
 
-		// The App / Login switch is absorbed by the tabs: the login tab shows the
-		// login view, every other tab the app view.
-		// The App / Login switch is absorbed by the tabs. Hiding it is left to
-		// css/playground.css: `.nldesign-preview-switch` carries
-		// `display: inline-flex`, which beats the `hidden` attribute outright.
-
+	/**
+	 * The crumb in the preview's heading.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @return {void}
+	 */
+	function addCrumb(state) {
+		var preview = state.preview
 		var head = preview.querySelector('.nldesign-preview-head')
 		var title = head !== null ? head.querySelector('h3') : null
 		state.crumb = el('span', 'nldesign-pg-crumb')
 		if (title !== null) {
 			title.appendChild(state.crumb)
 		}
+	}
 
+	/**
+	 * Keep the app mock's links from following their href.
+	 *
+	 * @param {Element} preview The preview element.
+	 * @return {void}
+	 */
+	function guardMiniLinks(preview) {
 		// The app mock's typography link is a real `<a href>` as well, for its
 		// hover and focus; following it would rewrite the hash the selection
 		// lives in. Bound once, because build() runs again on every re-render.
@@ -907,14 +987,31 @@
 				}
 			})
 		}
+	}
 
+	/**
+	 * Add the component stage to the preview.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @return {void}
+	 */
+	function addStage(state) {
 		// The third stage, next to the app and login views.
 		state.stage = el('div', 'nldesign-preview-stage nldesign-pg-stage')
 		state.stage.setAttribute('data-view', 'component')
 		state.stage.hidden = true
-		preview.appendChild(state.stage)
+		state.preview.appendChild(state.stage)
 		bindStage(state.stage)
+	}
 
+	/**
+	 * Move Download, Upload and the export beside Save.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @return {void}
+	 */
+	function moveActions(state) {
+		var editor = state.editor
 		// Download and Upload act on the overrides file, so they belong with
 		// Save rather than in a header of their own; the token-set export joins
 		// them, because it is the third thing an admin leaves this panel with.
@@ -926,22 +1023,30 @@
 			saveBar.insertBefore(actions, saveBtn)
 		}
 		state.saveBar = saveBar
+	}
 
-		// The editor's OWN heading goes to the top of the selector, so the
-		// section has one. Lifting the tab strip out and leaving the heading
-		// behind put "Custom token overrides" BETWEEN the specimens and the
-		// rows: it read as a heading for the rows alone, and the specimens —
-		// the thing the overrides are judged against, and the reason a row is
-		// in the list at all — sat under no heading whatsoever.
-		//
-		// After the actions above, deliberately: they are looked up inside the
-		// editor, and moving their container out of it first would leave
-		// Download and Upload stranded in the header instead of beside Save.
-		var editorHead = editor.querySelector('.nldesign-token-editor-header')
+	/**
+	 * Put the editor's own heading at the top of the selector.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @param {Element} selector The selector.
+	 * @return {void}
+	 */
+	function moveEditorHeading(state, selector) {
+		var editorHead = state.editor.querySelector('.nldesign-token-editor-header')
 		if (editorHead !== null) {
 			selector.insertBefore(editorHead, selector.firstChild)
 		}
+	}
 
+	/**
+	 * Keep the moved tab buttons in sync with the instrument.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @return {void}
+	 */
+	function bindTabButtons(state) {
+		var tabs = state.tabs
 		// admin.js deactivates tab buttons by querying its OWN container, and the
 		// strip no longer lives there, so it can no longer do it: the panels still
 		// switch (they did not move) but the buttons would all stay active. The
@@ -951,11 +1056,17 @@
 				setTab(state, button.getAttribute('data-tab'))
 			})
 		})
+	}
 
-		// Read before the selection below rewrites it: an own component's hash is
-		// resolved once the saved components have loaded.
-		var bootHash = window.location.hash
-		var wanted = parseHash(window.location.hash, inventory) || {
+	/**
+	 * Open the tab and component the location hash asks for.
+	 *
+	 * @param {Object} state The instrument's state.
+	 * @return {void}
+	 */
+	function openWanted(state) {
+		var tabs = state.tabs
+		var wanted = parseHash(window.location.hash, state.inventory) || {
 			tab: 'content',
 			component: FULL_VIEW,
 		}
@@ -970,9 +1081,6 @@
 		if (wanted.component !== FULL_VIEW) {
 			select(state, wanted.component)
 		}
-
-		loadOwnComponents(state, bootHash)
-		loadOrgTokens(state)
 	}
 
 	/**
