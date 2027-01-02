@@ -5675,15 +5675,52 @@
 	 */
 	function button(kind, state, label, options) {
 		var settings = options || {}
-		var hasIcon = Boolean(settings.icon)
-		var hasText = Boolean(label)
-		var shape =
-			hasIcon && hasText
-				? 'icon-and-text'
-				: hasIcon
-					? 'icon-only'
-					: 'text-only'
+		var classes = buttonClasses(
+			kind,
+			state,
+			settings,
+			buttonShape(Boolean(settings.icon), Boolean(label)),
+		)
 
+		return (
+			'<button type="button" class="'
+			+ classes.join(' ')
+			+ '" data-done="'
+			+ (settings.done || buttonDone(kind))
+			+ '"'
+			+ (settings.label ? ' aria-label="' + attr(settings.label) + '"' : '')
+			+ (settings.attrs || '')
+			+ (state === 'disabled' ? ' disabled' : '')
+			+ '><span class="button-vue__wrapper">'
+			+ buttonSpans(label, settings.icon)
+			+ '</span></button>'
+		)
+	}
+
+	/**
+	 * The vue 8 shape name of a button, from whether it has an icon and text.
+	 *
+	 * @param {boolean} hasIcon Whether the button has an icon.
+	 * @param {boolean} hasText Whether the button has a label.
+	 * @return {string} icon-and-text, icon-only or text-only.
+	 */
+	function buttonShape(hasIcon, hasText) {
+		if (hasIcon && hasText) {
+			return 'icon-and-text'
+		}
+		return hasIcon ? 'icon-only' : 'text-only'
+	}
+
+	/**
+	 * The classes of a specimen button.
+	 *
+	 * @param {string} kind The NcButton variant.
+	 * @param {string} state The state to draw.
+	 * @param {Object} settings The button's options (`wide`, `extra`).
+	 * @param {string} shape Its vue 8 shape name.
+	 * @return {Array<string>} The class names.
+	 */
+	function buttonClasses(kind, state, settings, shape) {
 		// Both spellings of the variant, because NcButton renamed it between the
 		// releases this app supports: @nextcloud/vue 8 (NC 32) emits
 		// `button-vue--vue-${variant}`, vue 9 (NC 34) emits
@@ -5722,26 +5759,25 @@
 		if (state === 'active') {
 			classes.push('is-active')
 		}
+		return classes
+	}
 
-		var element =
-			'<button type="button" class="'
-			+ classes.join(' ')
-			+ '" data-done="'
-			+ (settings.done || buttonDone(kind))
-			+ '"'
-			+ (settings.label ? ' aria-label="' + attr(settings.label) + '"' : '')
-			+ (settings.attrs || '')
-			+ (state === 'disabled' ? ' disabled' : '')
-			+ '><span class="button-vue__wrapper">'
-			+ (hasIcon
+	/**
+	 * The icon and text spans of a specimen button; a part it lacks has no span.
+	 *
+	 * @param {string} label Its label.
+	 * @param {string} [icon] Markup for the icon slot.
+	 * @return {string} The markup.
+	 */
+	function buttonSpans(label, icon) {
+		return (
+			(icon
 				? '<span aria-hidden="true" class="button-vue__icon">'
-					+ settings.icon
+					+ icon
 					+ '</span>'
 				: '')
-			+ (hasText ? '<span class="button-vue__text">' + label + '</span>' : '')
-			+ '</span></button>'
-
-		return element
+			+ (label ? '<span class="button-vue__text">' + label + '</span>' : '')
+		)
 	}
 
 	/* ---------------------------------------------------------------- */
