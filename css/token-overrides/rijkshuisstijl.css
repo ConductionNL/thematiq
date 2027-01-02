@@ -99,6 +99,7 @@
 	--thematiq-nav-settings-button-padding: 12px 10px;
 	--thematiq-nav-settings-button-font-size: 20px;
 	--thematiq-nav-create-button-type: 1;
+	--thematiq-nav-create-button-ink: 1;
 	--thematiq-nav-create-button-font-size: 20px;
 	--thematiq-nav-create-button-font-weight: 700;
 	--thematiq-nav-entry-height: 54px;
@@ -952,17 +953,9 @@ html {
 }
 
 /* The create button's 20px bold type is the shared
- * --thematiq-nav-create-button-type rule (tokens in :root above); its colour
- * follows the scheme, so it stays here. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue
-	:is(.button-vue__text, .button-vue__icon) {
-	color: var(--nldesign-color-primary-text) !important;
-}
-
+ * --thematiq-nav-create-button-type rule and its label and icon colour the
+ * shared --thematiq-nav-create-button-ink rule (tokens in :root above and on
+ * body below). */
 /* The lists' 22px 14px 8px padding is the shared --thematiq-nav-list-padded
  * rule (tokens in :root above). */
 
@@ -1110,6 +1103,7 @@ html {
 }
 
 :root body {
+	--thematiq-nav-create-button-ink-color: var(--nldesign-color-primary-text);
 	--thematiq-nav-settings-button-color: var(--rijkshuisstijl-color-foreground-link);
 	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
 	--thematiq-nav-caption-size: 14px;
