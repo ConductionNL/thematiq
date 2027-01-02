@@ -149,19 +149,28 @@ class CoreThemingFollow {
 	 * @spec openspec/changes/core-theming-catch-up/specs/first-time-setup/spec.md#requirement-a-set-written-into-app-config-reaches-nextclouds-theme
 	 */
 	public function catchUp(string $activeSet): array {
-		if ($this->follows() === false) {
-			return [];
-		}
-
-		$synced = $this->config->getAppValue(AppIdentity::APP_ID, self::SYNCED_KEY, '');
-		if ($synced === '' && $activeSet === ActiveTokenSetService::DEFAULT_SET) {
-			return [];
-		}
-
-		if ($synced === $activeSet && $this->coreSync->nameBehind(tokenSetId: $activeSet) === false) {
+		if ($this->follows() === false || $this->upToDate(activeSet: $activeSet) === true) {
 			return [];
 		}
 
 		return $this->apply(tokenSet: $activeSet, auditContext: ['source' => 'catch-up']);
 	}//end catchUp()
+
+	/**
+	 * Whether Nextcloud's theme already carries the active set, name included.
+	 *
+	 * @param string $activeSet The active token set id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/zuiddrecht-set-names-and-language/specs/theming-sync/spec.md#requirement-a-synced-set-gets-the-name-it-declares
+	 */
+	private function upToDate(string $activeSet): bool {
+		$synced = $this->config->getAppValue(AppIdentity::APP_ID, self::SYNCED_KEY, '');
+		if ($synced === '') {
+			return $activeSet === ActiveTokenSetService::DEFAULT_SET;
+		}
+
+		return $synced === $activeSet && $this->coreSync->nameBehind(tokenSetId: $activeSet) === false;
+	}//end upToDate()
 }//end class
