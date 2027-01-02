@@ -525,9 +525,19 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(listTokens['--thematiq-nav-list-gap-fixed']).toBe('1')
 		expect(listTokens['--thematiq-nav-list-padded']).toBe('1')
 		expect(listTokens['--thematiq-nav-list-padding']).toBe('8px 14px')
+		// The footer's padding-top: 0 is the shared --thematiq-nav-footer-flush rule.
+		const footerTokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-footer-/, (d) => {
+					footerTokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(footerTokens['--thematiq-nav-footer-flush']).toBe('1')
 		expect(
 			decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top'],
-		).toBe('0')
+		).toBeUndefined()
 		// The caption's inset is the shared --thematiq-nav-caption-inset-fixed rule.
 		const captionTokens = {}
 		CSS.walkRules((r) => {

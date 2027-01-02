@@ -180,6 +180,7 @@
 	--thematiq-nav-list-gap-fixed: 1;
 	--thematiq-nav-list-padded: 1;
 	--thematiq-nav-list-padding: 8px 14px;
+	--thematiq-nav-footer-flush: 1;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--thematiq-nav-settings-button: 1;
@@ -932,10 +933,8 @@
  * 8px 14px padding is the shared --thematiq-nav-list-padded rule (tokens in
  * :root above). */
 
-/* The foot opens with the seam's own 12px, not the list's 8px. */
-:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
-	padding-top: 0 !important;
-}
+/* The foot opens with the seam's own 12px, not the list's 8px: the shared
+ * --thematiq-nav-footer-flush rule (flag in :root above). */
 
 /* The settings foldout at the foot (Instellingen) as board Sidebar draws it:
  * an entry like the others, 14px in from the panel's sides, 40px, a 20px

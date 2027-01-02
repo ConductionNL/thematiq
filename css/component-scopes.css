@@ -1797,6 +1797,39 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 	}
 }
 
+/* The footer list's seam with the list above it (2 Jan 2027, from frankendesk
+ * and kvk). `--thematiq-nav-footer-flush: 1`: the footer list drops its top
+ * padding, because the seam above it brings its own space (frankendesk). The
+ * `:root` lift keeps it stronger than the --thematiq-nav-list-padded rule
+ * above. `--thematiq-nav-footer-raised: 1`: the footer list sits
+ * --thematiq-nav-footer-raise (8px by default) higher, taking back the list's
+ * bottom padding (kvk). `--thematiq-nav-footer-rounded: 1`: the footer list and
+ * its rows keep a --thematiq-nav-footer-radius (4px by default) corner, also
+ * where square entries are set; the two-class row selector outweighs the
+ * entry rule. A set without a flag keeps the library's footer.
+ * tests/vitest/navFooterSeam.spec.js holds it. */
+@container style(--thematiq-nav-footer-flush: 1) {
+	:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
+		padding-top: 0 !important;
+	}
+}
+
+@container style(--thematiq-nav-footer-raised: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
+		margin-top: calc(-1 * var(--thematiq-nav-footer-raise, 8px));
+	}
+}
+
+@container style(--thematiq-nav-footer-rounded: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		:is(li, .app-navigation-entry, .app-navigation-entry-link) {
+		border-radius: var(--thematiq-nav-footer-radius, 4px) !important;
+	}
+}
+
 /* `--thematiq-nav-primary-inset: 1` (28 Dec 2026, from frankendesk and
  * rijkshuisstijl): CnAppNav's primary action (`.cn-app-nav__primary-action`)
  * spans the navigation column as a border box, inset by
