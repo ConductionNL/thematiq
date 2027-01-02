@@ -185,17 +185,29 @@ class AppMenuSharedPins {
 	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
 	 */
 	private function name(string $userId, array $bar): void {
-		if ($bar['name'] === null) {
-			return;
-		}
-
-		$name = mb_substr(trim((string)$this->users?->get($userId)?->getDisplayName()), 0, 255);
-		if ($name === '' || $name === $bar['name']) {
+		$name = $this->displayName(userId: $userId);
+		if ($bar['name'] === null || $name === '' || $name === $bar['name']) {
 			return;
 		}
 
 		$this->ask(userId: $userId, change: ['name' => $name]);
 	}//end name()
+
+	/**
+	 * The person's trimmed display name, cut to 255 characters, or '' when there is none.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return string
+	 */
+	private function displayName(string $userId): string {
+		$user = $this->users?->get($userId);
+		if ($user === null) {
+			return '';
+		}
+
+		return mb_substr(trim($user->getDisplayName()), 0, 255);
+	}//end displayName()
 
 	/**
 	 * Bring the pins to what both sides want, and send them when the person changed them here.
