@@ -429,11 +429,17 @@
 	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
+	/* The active line is the box shadow on the entry, straight and the full height of the row; Nextcloud's own bar would draw a second, shorter one. */
+	--thematiq-nav-active-bar-hidden: 1;
 	/* The board draws every count orange. */
 	--thematiq-nav-count-background: var(--nldesign-component-badge-background-color);
 	--thematiq-nav-count-color: var(--nldesign-component-badge-color);
 	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
 	--thematiq-nav-settings-icon-fixed: 1;
+	/* The footer list sits 8px higher (--thematiq-nav-footer-raised) and keeps a
+	   4px corner on itself and its rows (--thematiq-nav-footer-rounded). */
+	--thematiq-nav-footer-raised: 1;
+	--thematiq-nav-footer-rounded: 1;
 	/* The create button's 15px medium label (--thematiq-nav-new-font). */
 	--thematiq-nav-new-font: 1;
 	--thematiq-nav-new-font-size: 15px;
@@ -1042,9 +1048,8 @@ body .cn-files-browser .cn-files-browser__bar {
 	overflow: visible !important;
 }
 
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
-	margin-top: -8px;
-}
+/* The footer list sits 8px higher: the shared --thematiq-nav-footer-raised
+   rule (flag in :root). */
 
 /* An entry: 42px and square (tokens), 10px in, a 20px icon and a 15px regular
    label 42px into the row (kvk/Sidebar: icon glyph at 27, label at 57). */
@@ -1053,13 +1058,8 @@ body .cn-files-browser .cn-files-browser__bar {
    button's wrapper adds 1px, so its gap is 11px). */
 /* The row compdiff and the eye read is the entry's wrapper (li) or, with a
    single footer entry, the list itself: all of them carry the corner. */
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__footer-list
-	:is(li, .app-navigation-entry, .app-navigation-entry-link) {
-	border-radius: 4px !important;
-}
+/* The 4px corner is the shared --thematiq-nav-footer-rounded rule (flag in
+   :root). */
 
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -1111,14 +1111,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	:is(.app-navigation-entry-link, .app-navigation-entry__name) {
 	color: var(--nldesign-color-primary) !important;
 	font-weight: 500 !important;
-}
-
-/* The line is the box shadow above, straight and the full height of the
-   row; Nextcloud's own leading bar would draw a second, shorter one. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry.active::before {
-	display: none !important;
 }
 
 /* The board look draws its counts as `.cn-app-nav__count` (grey, red when

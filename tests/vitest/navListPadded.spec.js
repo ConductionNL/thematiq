@@ -9,8 +9,9 @@
  * pads `.app-navigation__list` and `.cn-app-nav__footer-list` with
  * `--thematiq-nav-list-padding`. A set that opts in sets the flag and the token
  * in :root and no longer repeats the rule; a set without the flag keeps the
- * library's padding. The rule has no `:root` lift, so frankendesk's own
- * footer `padding-top: 0` keeps winning although this sheet loads later.
+ * library's padding. The rule has no `:root` lift, so the stronger footer
+ * `padding-top: 0` of `--thematiq-nav-footer-flush` keeps winning
+ * (tests/vitest/navFooterSeam.spec.js).
  */
 
 import fs from 'fs'
@@ -95,23 +96,6 @@ describe('navigation list padding by token', () => {
 			expect(listPaddingRules(set)).toHaveLength(0)
 		})
 	}
-
-	it("frankendesk's footer keeps its stronger padding-top: 0", () => {
-		const set = parse('css/token-overrides/frankendesk.css')
-		let found = false
-		set.walkRules((rule) => {
-			const s = rule.selector.replace(/\s+/g, ' ').trim()
-			if (
-				s
-				=== ':root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list'
-			) {
-				rule.walkDecls('padding-top', (d) => {
-					found = d.value.trim() === '0' && d.important
-				})
-			}
-		})
-		expect(found).toBe(true)
-	})
 
 	for (const id of NOT_OPTED_IN) {
 		it(`${id} does not set the flag`, () => {
