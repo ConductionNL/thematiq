@@ -187,6 +187,7 @@
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--thematiq-nav-settings-button: 1;
+	--thematiq-nav-active-entry: 1;
 	--thematiq-nav-settings-button-height: 40px;
 	--thematiq-nav-settings-button-padding: 0 0 0 12px;
 	--thematiq-nav-settings-button-font-size: 15px;
@@ -796,12 +797,6 @@
 
 :is(#content, #content-vue)
 	#app-navigation-vue
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
-	background-color: var(--frankendesk-workplace-active) !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
 	.app-navigation-entry.active
 	.app-navigation-entry-link,
 :is(#content, #content-vue)
@@ -862,18 +857,13 @@
 	font-weight: 700 !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
-	box-shadow: inset 2px 0 0 var(--frankendesk-workplace-link) !important;
-}
-
 /* A group caption: 12px bold capitals in the subtle grey, tracked 0.04em.
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
 :root body {
 	--thematiq-nav-create-button-ink-color: var(--frankendesk-workplace-button-text);
+	--thematiq-nav-active-entry-background: var(--frankendesk-workplace-active);
+	--thematiq-nav-active-entry-stripe: inset 2px 0 0 var(--frankendesk-workplace-link);
 	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
