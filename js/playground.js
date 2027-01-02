@@ -3800,13 +3800,7 @@
 		var set = rowSetOf(target)
 
 		if (set === null) {
-			if (
-				event.key === ' '
-				&& typeof target.closest === 'function'
-				&& target.closest('.nldesign-pg-btn') !== null
-			) {
-				event.preventDefault()
-			}
+			keepButtonSpace(event)
 			return
 		}
 
@@ -3820,32 +3814,73 @@
 			return
 		}
 
-		var back = set.arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
-		var next = set.arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
 		var rows = rowsOf(target.closest(set.group), set)
-		var index = rows.indexOf(target)
-		var to = -1
-		if (event.key === next) {
-			to = (index + 1) % rows.length
-		} else if (event.key === back) {
-			to = (index - 1 + rows.length) % rows.length
-		} else if (event.key === 'Home') {
-			to = 0
-		} else if (event.key === 'End') {
-			to = rows.length - 1
-		}
+		var to = arrowTarget(
+			event.key,
+			set.arrows,
+			rows.indexOf(target),
+			rows.length,
+		)
 		if (to === -1) {
 			return
 		}
 
 		event.preventDefault()
+		focusRow(rows, to)
+		if (set.follows === true) {
+			interact(stage, rows[to])
+		}
+	}
+
+	/**
+	 * Space on a specimen button does not scroll the panel from under it.
+	 *
+	 * @param {KeyboardEvent} event The key event.
+	 * @return {void}
+	 */
+	function keepButtonSpace(event) {
+		var target = event.target
+		if (
+			event.key === ' '
+			&& typeof target.closest === 'function'
+			&& target.closest('.nldesign-pg-btn') !== null
+		) {
+			event.preventDefault()
+		}
+	}
+
+	/**
+	 * The row an arrow, Home or End key moves to, wrapping at both ends.
+	 *
+	 * @param {string} key The key pressed.
+	 * @param {string} arrows The set's direction, 'horizontal' or vertical.
+	 * @param {number} index The focused row's position.
+	 * @param {number} count The number of rows.
+	 * @return {number} The position to move to, or -1 for any other key.
+	 */
+	function arrowTarget(key, arrows, index, count) {
+		var back = arrows === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
+		var next = arrows === 'horizontal' ? 'ArrowRight' : 'ArrowDown'
+		var moves = {}
+		moves[next] = (index + 1) % count
+		moves[back] = (index - 1 + count) % count
+		moves.Home = 0
+		moves.End = count - 1
+		return Object.prototype.hasOwnProperty.call(moves, key) ? moves[key] : -1
+	}
+
+	/**
+	 * Move the roving tab stop to one row and focus it.
+	 *
+	 * @param {Array<Element>} rows The rows of the set.
+	 * @param {number} to The position to focus.
+	 * @return {void}
+	 */
+	function focusRow(rows, to) {
 		rows.forEach(function (row) {
 			row.setAttribute('tabindex', row === rows[to] ? '0' : '-1')
 		})
 		rows[to].focus()
-		if (set.follows === true) {
-			interact(stage, rows[to])
-		}
 	}
 
 	/**
