@@ -162,7 +162,7 @@ class AppMenuSharedPins {
 			return null;
 		}
 
-		$settled = $this->settleWhenFree(userId: $userId, bar: $bar, agreed: $agreed);
+		$settled = $this->settleWhenFree(ctx: ['user' => $userId, 'bar' => $bar, 'agreed' => $agreed]);
 		$this->offer(userId: $userId, bar: $bar);
 
 		return $settled;
@@ -171,18 +171,16 @@ class AppMenuSharedPins {
 	/**
 	 * Settle the pins with the bar unless the administrator fixes the pins.
 	 *
-	 * @param string $userId The person.
-	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool} $bar The bar read.
-	 * @param array<string, mixed> $agreed What both sides last agreed on.
+	 * @param array<string, mixed> $ctx The person (`user`), the bar read (`bar`) and what was agreed (`agreed`).
 	 *
 	 * @return array<int, string>|null The new pins, or null when they are as they were.
 	 */
-	private function settleWhenFree(string $userId, array $bar, array $agreed): ?array {
-		if ($this->available(userId: $userId) === false) {
+	private function settleWhenFree(array $ctx): ?array {
+		if ($this->available(userId: $ctx['user']) === false) {
 			return null;
 		}
 
-		return $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
+		return $this->settle(ctx: $ctx + ['pins' => $this->pins->get(userId: $ctx['user'])]);
 	}//end settleWhenFree()
 
 	/**
