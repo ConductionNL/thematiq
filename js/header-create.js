@@ -571,22 +571,17 @@
 	 *   `leave` (Tab), or null when the key does nothing here.
 	 */
 	function menuKeyAction(key, where) {
-		if (key === 'Escape') {
-			return where.inMore ? 'fold-and-focus' : 'close-and-focus'
+		var actions = {
+			Escape: where.inMore ? 'fold-and-focus' : 'close-and-focus',
+			ArrowRight: where.onMore ? 'open-more' : null,
+			ArrowLeft: where.inMore ? 'fold-and-focus' : null,
+			ArrowDown: where.count > 0 ? 'next' : null,
+			ArrowUp: where.count > 0 ? 'previous' : null,
+			Tab: 'leave',
 		}
-		if (key === 'ArrowRight' && where.onMore) {
-			return 'open-more'
-		}
-		if (key === 'ArrowLeft' && where.inMore) {
-			return 'fold-and-focus'
-		}
-		if (key === 'ArrowDown' && where.count > 0) {
-			return 'next'
-		}
-		if (key === 'ArrowUp' && where.count > 0) {
-			return 'previous'
-		}
-		return key === 'Tab' ? 'leave' : null
+		return Object.prototype.hasOwnProperty.call(actions, key)
+			? actions[key]
+			: null
 	}
 
 	/**
