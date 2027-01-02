@@ -2740,56 +2740,105 @@
 	 * @spec openspec/specs/apps-menu-pins/spec.md#requirement-a-person-pins-apps-to-the-top-bar
 	 */
 	function resolvePin(menu, key) {
-		var list = navigationEntries()
-		var app = list.filter(function (entry) {
+		return (
+			navigationPin(menu, key)
+			|| externalPin(menu, key)
+			|| linkTilePin(menu, key)
+		)
+	}
+
+	/**
+	 * A pinned entry for one of Nextcloud's own apps, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin, or null when no linkable app has that key.
+	 */
+	function navigationPin(menu, key) {
+		var app = navigationEntries().filter(function (entry) {
 			return entry.id === key || appIdOfHref(entry.href) === key
 		})[0]
-		if (app && linkable(app.href) && text(app, 'name') !== '') {
-			return {
-				key: key,
-				name: configuredTitle(menu, key) || text(app, 'name'),
-				href: app.href,
-				iconUrl: typeof app.icon === 'string' ? app.icon : '',
-				mask: configuredIcon(menu, key),
-				external: false,
-				active: app.active === true,
-			}
+		if (!app || !linkable(app.href) || text(app, 'name') === '') {
+			return null
 		}
-		var external =
-			menu.external && Array.isArray(menu.external.apps)
-				? menu.external.apps.filter(function (entry) {
-						return entry && entry.key === key
-					})[0]
-				: null
+		return {
+			key: key,
+			name: configuredTitle(menu, key) || text(app, 'name'),
+			href: app.href,
+			iconUrl: typeof app.icon === 'string' ? app.icon : '',
+			mask: configuredIcon(menu, key),
+			external: false,
+			active: app.active === true,
+		}
+	}
+
+	/**
+	 * The menu's external app with a key, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The external app.
+	 */
+	function externalApp(menu, key) {
+		if (!menu.external || !Array.isArray(menu.external.apps)) {
+			return null
+		}
+		return (
+			menu.external.apps.filter(function (entry) {
+				return entry && entry.key === key
+			})[0] || null
+		)
+	}
+
+	/**
+	 * A pinned entry for an external app of the menu, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin, or null when no usable external app has that key.
+	 */
+	function externalPin(menu, key) {
+		var external = externalApp(menu, key)
 		if (
-			external
-			&& /^https?:\/\//i.test(external.url || '')
-			&& text(external, 'label') !== ''
+			!external
+			|| !/^https?:\/\//i.test(external.url || '')
+			|| text(external, 'label') === ''
 		) {
-			return {
-				key: key,
-				name: text(external, 'label'),
-				href: external.url,
-				mask: configuredIcon(menu, key),
-				path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
-					? external.icon
-					: '',
-				external: true,
-				active: false,
-			}
+			return null
 		}
+		return {
+			key: key,
+			name: text(external, 'label'),
+			href: external.url,
+			mask: configuredIcon(menu, key),
+			path: /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(external.icon || '')
+				? external.icon
+				: '',
+			external: true,
+			active: false,
+		}
+	}
+
+	/**
+	 * A pinned entry for a grouped app drawn as a link tile, or null.
+	 *
+	 * @param {object} menu The menu.
+	 * @param {string} key The entry's key.
+	 * @return {object|null} The pin.
+	 */
+	function linkTilePin(menu, key) {
 		var link = linkTileApp(menu, key)
-		if (link !== null) {
-			return {
-				key: key,
-				name: text(link, 'title') || key,
-				href: ((window.OC && window.OC.webroot) || '') + link.href,
-				mask: configuredIcon(menu, key),
-				external: false,
-				active: false,
-			}
+		if (link === null) {
+			return null
 		}
-		return null
+		return {
+			key: key,
+			name: text(link, 'title') || key,
+			href: ((window.OC && window.OC.webroot) || '') + link.href,
+			mask: configuredIcon(menu, key),
+			external: false,
+			active: false,
+		}
 	}
 
 	/**
