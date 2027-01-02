@@ -283,47 +283,15 @@
 			return
 		}
 		deckCards.loading = true
-		var token =
-			(window.OC && window.OC.requestToken)
-			|| (document.head && document.head.getAttribute('data-requesttoken'))
-			|| ''
-		var webroot = (window.OC && window.OC.webroot) || ''
-		fetch(
-			webroot
-				+ '/ocs/v2.php/apps/deck/api/v1.0/stacks/'
-				+ encodeURIComponent(board)
-				+ '?format=json',
-			{
-				credentials: 'same-origin',
-				headers: {
-					'OCS-APIRequest': 'true',
-					requesttoken: token,
-					Accept: 'application/json',
-				},
-			},
-		)
+		fetch(deckStacksUrl(board), deckStacksRequest())
 			.then(function (response) {
 				return response.ok ? response.json() : null
 			})
 			.then(function (body) {
-				var stacks = body && body.ocs ? body.ocs.data : body
-				var byId = {}
-				;(Array.isArray(stacks) ? stacks : []).forEach(function (stack) {
-					;(stack.cards || []).forEach(function (card) {
-						var lines = cardLines(card.description)
-						lines.people = (card.assignedUsers || []).map(
-							function (user) {
-								var who = user.participant || {}
-								return initials(who.displayname || who.uid || '')
-							},
-						)
-						byId[String(card.id)] = lines
-					})
-				})
 				deckCards = {
 					board: board,
 					at: Date.now(),
-					byId: byId,
+					byId: deckCardsById(body),
 					loading: false,
 				}
 				drawDeckCards()
@@ -333,6 +301,65 @@
 				deckCards.at = Date.now()
 				deckCards.board = board
 			})
+	}
+
+	/**
+	 * The address of a board's stacks with their cards in Deck's OCS API.
+	 *
+	 * @param {string} board The board id.
+	 * @return {string} The address.
+	 */
+	function deckStacksUrl(board) {
+		var webroot = (window.OC && window.OC.webroot) || ''
+		return (
+			webroot
+			+ '/ocs/v2.php/apps/deck/api/v1.0/stacks/'
+			+ encodeURIComponent(board)
+			+ '?format=json'
+		)
+	}
+
+	/**
+	 * The fetch options for Deck's API: same origin, OCS headers and the page's request token.
+	 *
+	 * @return {object} The options.
+	 */
+	function deckStacksRequest() {
+		var token =
+			(window.OC && window.OC.requestToken)
+			|| (document.head && document.head.getAttribute('data-requesttoken'))
+			|| ''
+		return {
+			credentials: 'same-origin',
+			headers: {
+				'OCS-APIRequest': 'true',
+				requesttoken: token,
+				Accept: 'application/json',
+			},
+		}
+	}
+
+	/**
+	 * The lines of every card in Deck's stacks answer, by card id, each with
+	 * the initials of the people on the card.
+	 *
+	 * @param {object|null} body Deck's answer, or null when the request failed.
+	 * @return {object} The lines by card id.
+	 */
+	function deckCardsById(body) {
+		var stacks = body && body.ocs ? body.ocs.data : body
+		var byId = {}
+		;(Array.isArray(stacks) ? stacks : []).forEach(function (stack) {
+			;(stack.cards || []).forEach(function (card) {
+				var lines = cardLines(card.description)
+				lines.people = (card.assignedUsers || []).map(function (user) {
+					var who = user.participant || {}
+					return initials(who.displayname || who.uid || '')
+				})
+				byId[String(card.id)] = lines
+			})
+		})
+		return byId
 	}
 
 	/**
