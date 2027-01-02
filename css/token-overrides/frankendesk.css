@@ -141,6 +141,8 @@
 :root {
 	/* Navigation: the settings foldout's 20px icon (--thematiq-nav-settings-icon-fixed). */
 	--thematiq-nav-settings-icon-fixed: 1;
+	/* Navigation: the settings glyph takes its button's colour (--thematiq-nav-settings-icon-inherit). */
+	--thematiq-nav-settings-icon-inherit: 1;
 	/* Widgets: a list card's body inset under a rule (--thematiq-widget-list-ruled). */
 	--thematiq-widget-list-ruled: 1;
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
@@ -170,6 +172,9 @@
 	--thematiq-nav-entry-fixed: 1;
 	/* Regular links, square row wrappers, rows 2px apart (board Sidebar). */
 	--thematiq-nav-entry-plain: 1;
+	--thematiq-nav-entry-name-type: 1;
+	--thematiq-nav-entry-name-font-size: 15px;
+	--thematiq-nav-entry-name-line-height: 40px;
 	--thematiq-nav-entry-height: 40px;
 	--thematiq-nav-inset: 12px;
 	--thematiq-nav-font-size: 15px;
@@ -184,11 +189,15 @@
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
 	--thematiq-nav-settings-button: 1;
+	--thematiq-nav-active-entry: 1;
 	--thematiq-nav-settings-button-height: 40px;
 	--thematiq-nav-settings-button-padding: 0 0 0 12px;
 	--thematiq-nav-settings-button-font-size: 15px;
 	--thematiq-nav-create-button-type: 1;
 	--thematiq-nav-create-button-ink: 1;
+	--thematiq-nav-create-button-fill: 1;
+	--thematiq-nav-create-button-sized: 1;
+	--thematiq-nav-create-button-height: 40px;
 	--thematiq-nav-create-button-font-size: 15px;
 	--thematiq-nav-create-button-font-weight: 500;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -793,12 +802,6 @@
 
 :is(#content, #content-vue)
 	#app-navigation-vue
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
-	background-color: var(--frankendesk-workplace-active) !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
 	.app-navigation-entry.active
 	.app-navigation-entry-link,
 :is(#content, #content-vue)
@@ -834,12 +837,8 @@
  * (workplace-layout.css); `:root` and !important make the board's 40px and
  * 15px win for this set. */
 /* The board's 12px in, 12px gap (words 44px in) are the nav tokens above;
- * the regular weight is --thematiq-nav-entry-plain. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
-	font-size: 15px !important;
-	line-height: 40px !important;
-}
+ * the regular weight is --thematiq-nav-entry-plain, the name's 15px on 40px
+ * the shared --thematiq-nav-entry-name-type rule. */
 
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -863,18 +862,14 @@
 	font-weight: 700 !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
-	box-shadow: inset 2px 0 0 var(--frankendesk-workplace-link) !important;
-}
-
 /* A group caption: 12px bold capitals in the subtle grey, tracked 0.04em.
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
 :root body {
 	--thematiq-nav-create-button-ink-color: var(--frankendesk-workplace-button-text);
+	--thematiq-nav-create-button-fill-color: var(--frankendesk-workplace-button);
+	--thematiq-nav-active-entry-background: var(--frankendesk-workplace-active);
+	--thematiq-nav-active-entry-stripe: inset 2px 0 0 var(--frankendesk-workplace-link);
 	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
@@ -886,20 +881,6 @@
  * label and icon colour the shared --thematiq-nav-create-button-ink rule),
  * square corners (board Sidebar). The light workplace layout draws it 34px and
  * 14px. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
-
-	height: 40px !important;
-	min-height: 40px !important;
-	border-radius: 0 !important;
-	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
-}
-
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -956,16 +937,6 @@
 /* The button's 40px row, 12px padding and 15px regular label are the shared
  * --thematiq-nav-settings-button rule (tokens in :root above), which also
  * draws its colour from --thematiq-nav-settings-button-color, set on body. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon
-	svg {
-	fill: currentcolor;
-}
-
 /* The widgets: flat white cards with a hairline, square corners, no shadow
  * and no coloured bar over the title. */
 :is(#content, #content-vue).app-dashboard .panel,

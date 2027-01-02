@@ -93,6 +93,9 @@
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-entry-plain: 1;
+	--thematiq-nav-entry-name-type: 1;
+	--thematiq-nav-entry-name-font-size: 20px;
+	--thematiq-nav-entry-name-line-height: 30px;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 0;
 	--thematiq-nav-settings-button: 1;
@@ -101,6 +104,8 @@
 	--thematiq-nav-settings-button-font-size: 20px;
 	--thematiq-nav-create-button-type: 1;
 	--thematiq-nav-create-button-ink: 1;
+	--thematiq-nav-create-button-fill: 1;
+	--thematiq-nav-create-button-full: 1;
 	--thematiq-nav-create-button-font-size: 20px;
 	--thematiq-nav-create-button-font-weight: 700;
 	--thematiq-nav-entry-height: 54px;
@@ -941,18 +946,6 @@ html {
 	background: var(--color-main-background);
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue {
-	--nldesign-color-on-surface: var(--nldesign-color-primary-text);
-
-	width: 100% !important;
-	background-color: var(--nldesign-color-primary) !important;
-	color: var(--nldesign-color-primary-text) !important;
-}
-
 /* The create button's 20px bold type is the shared
  * --thematiq-nav-create-button-type rule and its label and icon colour the
  * shared --thematiq-nav-create-button-ink rule (tokens in :root above and on
@@ -960,11 +953,8 @@ html {
 /* The lists' 22px 14px 8px padding is the shared --thematiq-nav-list-padded
  * rule (tokens in :root above). */
 
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-entry__name {
-	padding: 0;
-	font-size: 20px !important;
-	line-height: 30px !important;
-}
+/* An entry's name: 20px on 30px, the shared --thematiq-nav-entry-name-type
+ * rule (tokens in :root above). */
 
 :root
 	:is(#content, #content-vue)
@@ -1096,6 +1086,7 @@ html {
 
 :root body {
 	--thematiq-nav-create-button-ink-color: var(--nldesign-color-primary-text);
+	--thematiq-nav-create-button-fill-color: var(--nldesign-color-primary);
 	--thematiq-nav-settings-button-color: var(--rijkshuisstijl-color-foreground-link);
 	--thematiq-nav-caption-color: var(--rijkshuisstijl-color-cool-grey-700);
 	--thematiq-nav-caption-size: 14px;

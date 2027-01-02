@@ -94,7 +94,7 @@ describe('create button type by tokens', () => {
 	}
 
 	for (const [id, want] of Object.entries(OPTED_IN)) {
-		it(`${id} opts in with tokens and keeps only the colours itself`, () => {
+		it(`${id} opts in with tokens and keeps none of the type in its own rules`, () => {
 			const set = parse(`css/token-overrides/${id}.css`)
 			const tokens = rootTokens(set)
 			expect(tokens['--thematiq-nav-create-button-type']).toBe('1')
@@ -105,13 +105,11 @@ describe('create button type by tokens', () => {
 				want.fontWeight,
 			)
 			const own = primaryActionRules(set).map(decls)
-			expect(own.length).toBeGreaterThan(0)
 			for (const d of own) {
 				for (const prop of Object.keys(SHARED)) {
 					expect(d[prop]).toBeUndefined()
 				}
 			}
-			expect(own.some((d) => d.color && d.color[1] === true)).toBe(true)
 		})
 	}
 

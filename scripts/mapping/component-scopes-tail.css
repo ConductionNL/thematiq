@@ -626,6 +626,57 @@
 	}
 }
 
+/* `--thematiq-nav-create-button-fill: 1` (2 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the sidebar's create button is filled with
+ * --thematiq-nav-create-button-fill-color and drawn in
+ * --thematiq-nav-create-button-ink-color. A set that sets the flag declares
+ * the fill token on `body`, like the ink token, because the colours change
+ * with the scheme there. `:root` and !important keep the strength the sets'
+ * own rules had. A set without the flag keeps the library's button.
+ * tests/vitest/navCreateButtonBox.spec.js holds it. */
+@container style(--thematiq-nav-create-button-fill: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		--nldesign-color-on-surface: var(--thematiq-nav-create-button-ink-color);
+
+		background-color: var(--thematiq-nav-create-button-fill-color) !important;
+		color: var(--thematiq-nav-create-button-ink-color) !important;
+	}
+}
+
+/* `--thematiq-nav-create-button-full: 1` (2 Jan 2027, from rijkshuisstijl):
+ * the sidebar's create button is as wide as its row. A set without the flag
+ * keeps the library's button. tests/vitest/navCreateButtonBox.spec.js holds it. */
+@container style(--thematiq-nav-create-button-full: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		width: 100% !important;
+	}
+}
+
+/* `--thematiq-nav-create-button-sized: 1` (2 Jan 2027, from frankendesk): the
+ * sidebar's create button is --thematiq-nav-create-button-height high with
+ * --thematiq-nav-create-button-radius corners (square by default). A set that
+ * sets the flag sets the height. A set without the flag keeps the library's
+ * button. tests/vitest/navCreateButtonBox.spec.js holds it. */
+@container style(--thematiq-nav-create-button-sized: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		height: var(--thematiq-nav-create-button-height) !important;
+		min-height: var(--thematiq-nav-create-button-height) !important;
+		border-radius: var(--thematiq-nav-create-button-radius, 0) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk
  * and kvk): the icon of the sidebar's settings foldout is
  * --thematiq-nav-settings-icon-size high (20px by default). The set keeps its
@@ -637,6 +688,38 @@
 		> :first-child
 		.button-vue__icon {
 		height: var(--thematiq-nav-settings-icon-size, 20px) !important;
+	}
+}
+
+/* `--thematiq-nav-settings-icon-svg: 1` (2 Jan 2027, from kvk): the glyph of
+ * the sidebar's settings foldout is --thematiq-nav-settings-icon-size wide and
+ * high (20px by default). A set without the flag keeps the library's glyph.
+ * tests/vitest/navSettingsIconSvg.spec.js holds it. */
+@container style(--thematiq-nav-settings-icon-svg: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		.button-vue__icon
+		svg {
+		width: var(--thematiq-nav-settings-icon-size, 20px) !important;
+		height: var(--thematiq-nav-settings-icon-size, 20px) !important;
+	}
+}
+
+/* `--thematiq-nav-settings-icon-inherit: 1` (2 Jan 2027, from frankendesk):
+ * the glyph of the sidebar's settings foldout takes the colour of its button.
+ * `:root` keeps the strength the set's own rule had. A set without the flag
+ * keeps the library's glyph. tests/vitest/navSettingsIconSvg.spec.js holds it. */
+@container style(--thematiq-nav-settings-icon-inherit: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		.button-vue__icon
+		svg {
+		fill: currentcolor;
 	}
 }
 
@@ -925,5 +1008,21 @@
 		#app-navigation-vue
 		.app-navigation-entry.active::before {
 		display: none !important;
+	}
+}
+
+/* `--thematiq-nav-active-entry: 1` (2 Jan 2027, from frankendesk and kvk): the
+ * selected navigation entry is filled with --thematiq-nav-active-entry-background
+ * and marked by the box shadow in --thematiq-nav-active-entry-stripe. A set
+ * that sets the flag declares both tokens on `body`, where it redefines its
+ * colours for the dark scheme. `:root` and !important keep the strength the
+ * sets' own rules had. */
+@container style(--thematiq-nav-active-entry: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry:not(.app-navigation-entry--legacy).active {
+		background-color: var(--thematiq-nav-active-entry-background) !important;
+		box-shadow: var(--thematiq-nav-active-entry-stripe) !important;
 	}
 }

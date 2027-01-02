@@ -22,6 +22,7 @@ use OCA\Thematiq\Kernel\Contracts\AppIdentity;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
+use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -76,6 +77,7 @@ class AppMenuSharedPins {
 	 * @param ITimeFactory $time The clock.
 	 * @param AppMenuSettings|null $settings The personal policy of the pins.
 	 * @param AppMenuSharedPinsPlan $plan What the pins should be.
+	 * @param IUserManager|null $users Reads the person's display name for the bar in OpenProject.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
@@ -86,6 +88,7 @@ class AppMenuSharedPins {
 		private readonly ITimeFactory $time,
 		private readonly ?AppMenuSettings $settings = null,
 		private readonly AppMenuSharedPinsPlan $plan = new AppMenuSharedPinsPlan(),
+		private readonly ?IUserManager $users = null,
 	) {
 	}//end __construct()
 
@@ -163,7 +166,7 @@ class AppMenuSharedPins {
 		}
 
 		$settled = $this->settleWhenFree(ctx: ['user' => $userId, 'bar' => $bar, 'agreed' => $agreed]);
-		$this->offer(userId: $userId, bar: $bar);
+		$this->announce(userId: $userId, bar: $bar);
 
 		return $settled;
 	}//end run()
@@ -184,11 +187,60 @@ class AppMenuSharedPins {
 	}//end settleWhenFree()
 
 	/**
+	 * Tell OpenProject what does not depend on the pin policy: the person's name and the fleet apps.
+	 *
+	 * @param string $userId The person.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null} $bar The bar read.
+	 *
+	 * @return void
+	 */
+	private function announce(string $userId, array $bar): void {
+		$this->name(userId: $userId, bar: $bar);
+		$this->offer(userId: $userId, bar: $bar);
+	}//end announce()
+
+	/**
+	 * Send the person's display name to the bar in OpenProject when the bar shows another one. Only a bar
+	 * that has a `name` key gets it, an empty name is not sent, and nothing changes in Nextcloud.
+	 *
+	 * @param string $userId The person.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null} $bar The bar read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-menu-pins-shared-bar/specs/apps-menu-pins/spec.md#requirement-the-bar-in-openproject-shows-the-persons-name-here
+	 */
+	private function name(string $userId, array $bar): void {
+		$name = $this->displayName(userId: $userId);
+		if ($bar['name'] === null || $name === '' || $name === $bar['name']) {
+			return;
+		}
+
+		$this->ask(userId: $userId, body: ['name' => $name]);
+	}//end name()
+
+	/**
+	 * The person's trimmed display name, cut to 255 characters, or '' when there is none.
+	 *
+	 * @param string $userId The person.
+	 *
+	 * @return string
+	 */
+	private function displayName(string $userId): string {
+		$user = $this->users?->get($userId);
+		if ($user === null) {
+			return '';
+		}
+
+		return mb_substr(trim($user->getDisplayName()), 0, 255);
+	}//end displayName()
+
+	/**
 	 * Tell OpenProject which fleet apps the person can open, when its answer has a place for them and the list
 	 * differs from the one last sent. This runs whatever the pin policy is, because it fills the app menu, not the bar.
 	 *
 	 * @param string $userId The person.
-	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool} $bar The bar read.
+	 * @param array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null} $bar The bar read.
 	 *
 	 * @return void
 	 *
@@ -253,7 +305,7 @@ class AppMenuSharedPins {
 	 *
 	 * @param array<string, mixed> $ctx The sync context with the pins now (`stored`).
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool}|null The bar to agree on, or null.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null The bar.
 	 */
 	private function send(array $ctx): ?array {
 		if ($this->plan->changedHere(ctx: $ctx) === false) {
@@ -267,9 +319,9 @@ class AppMenuSharedPins {
 	 * Read the bar in OpenProject, or replace it.
 	 *
 	 * @param string $userId The person.
-	 * @param array<string, mixed>|null $body What to replace (`apps` or `offered`), or null to read.
+	 * @param array<string, mixed>|null $body What to send (`apps`, `offered` or `name`), or null to read.
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool}|null Null without a usable answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null Or null.
 	 */
 	private function ask(string $userId, ?array $body = null): ?array {
 		try {
@@ -303,7 +355,7 @@ class AppMenuSharedPins {
 	 *
 	 * @param mixed $answer The answer.
 	 *
-	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool}|null Null without a usable answer.
+	 * @return array{apps: array<int, string>|null, known: array<int, string>, version: string, offered: bool, name: string|null}|null Or null.
 	 */
 	private function barOf(mixed $answer): ?array {
 		if (is_array($answer) === false || is_array($answer['known'] ?? null) === false) {
@@ -315,8 +367,24 @@ class AppMenuSharedPins {
 			'known' => $this->strings(value: $answer['known']),
 			'version' => (string)($answer['changedAt'] ?? ''),
 			'offered' => array_key_exists('offered', $answer),
+			'name' => $this->nameOf(answer: $answer),
 		];
 	}//end barOf()
+
+	/**
+	 * The name the bar shows, '' when it shows none, or null when the answer has no `name` key (an older plugin).
+	 *
+	 * @param array<string, mixed> $answer The answer.
+	 *
+	 * @return string|null
+	 */
+	private function nameOf(array $answer): ?string {
+		if (array_key_exists('name', $answer) === false) {
+			return null;
+		}
+
+		return (string)($answer['name'] ?? '');
+	}//end nameOf()
 
 	/**
 	 * The strings of a list, or null when it is no list.
