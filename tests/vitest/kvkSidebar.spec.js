@@ -41,14 +41,13 @@ describe('the KVK sidebar', () => {
 	})
 
 	it('draws the selected entry as a light tint with a straight 3px primary line', () => {
-		const entry = block(
-			'.app-navigation-entry:not(.app-navigation-entry--legacy).active',
+		// The fill and line are the shared --thematiq-nav-active-entry rule; kvk names the values.
+		expect(sheet).toMatch(/--thematiq-nav-active-entry:\s*1;/)
+		expect(sheet).toMatch(
+			/--thematiq-nav-active-entry-background:\s*var\(--nldesign-color-primary-light\);/,
 		)
-		expect(entry).toMatch(
-			/background-color: var\(--nldesign-color-primary-light\) !important;/,
-		)
-		expect(entry).toMatch(
-			/box-shadow: inset 3px 0 0 var\(--nldesign-color-primary\) !important;/,
+		expect(sheet).toMatch(
+			/--thematiq-nav-active-entry-stripe:\s*inset 3px 0 0 var\(--nldesign-color-primary\);/,
 		)
 		const label = block(
 			'.app-navigation-entry.active',
@@ -56,9 +55,8 @@ describe('the KVK sidebar', () => {
 		)
 		expect(label).toMatch(/color: var\(--nldesign-color-primary\) !important;/)
 		expect(label).toMatch(/font-weight: 500 !important;/)
-		expect(block('.app-navigation-entry.active::before')).toMatch(
-			/display: none !important;/,
-		)
+		// The leading bar is hidden by the shared rule behind this token.
+		expect(sheet).toMatch(/--thematiq-nav-active-bar-hidden:\s*1;/)
 	})
 
 	it('draws counts in the set badge colours, 22px round', () => {

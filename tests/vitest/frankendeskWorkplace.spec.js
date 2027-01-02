@@ -416,8 +416,13 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(css).toMatch(
 			/\.app-navigation-entry\.active\s*:is\(\.app-navigation-entry-link, \.app-navigation-entry__name\) \{\s*font-weight: 700 !important;/,
 		)
+		// The rail is the shared --thematiq-nav-active-entry rule; the set names its values.
+		expect(css).toMatch(/--thematiq-nav-active-entry:\s*1;/)
 		expect(css).toContain(
-			'box-shadow: inset 2px 0 0 var(--frankendesk-workplace-link) !important;',
+			'--thematiq-nav-active-entry-stripe: inset 2px 0 0 var(--frankendesk-workplace-link);',
+		)
+		expect(css).toContain(
+			'--thematiq-nav-active-entry-background: var(--frankendesk-workplace-active);',
 		)
 	})
 
@@ -525,9 +530,19 @@ describe('the La Frankendesk navigation rows', () => {
 		expect(listTokens['--thematiq-nav-list-gap-fixed']).toBe('1')
 		expect(listTokens['--thematiq-nav-list-padded']).toBe('1')
 		expect(listTokens['--thematiq-nav-list-padding']).toBe('8px 14px')
+		// The footer's padding-top: 0 is the shared --thematiq-nav-footer-flush rule.
+		const footerTokens = {}
+		CSS.walkRules((r) => {
+			if (r.selector === ':root' && r.parent.type === 'root') {
+				r.walkDecls(/^--thematiq-nav-footer-/, (d) => {
+					footerTokens[d.prop] = d.value.trim()
+				})
+			}
+		})
+		expect(footerTokens['--thematiq-nav-footer-flush']).toBe('1')
 		expect(
 			decls('#app-navigation-vue .cn-app-nav__footer-list')['padding-top'],
-		).toBe('0')
+		).toBeUndefined()
 		// The caption's inset is the shared --thematiq-nav-caption-inset-fixed rule.
 		const captionTokens = {}
 		CSS.walkRules((r) => {
@@ -786,7 +801,10 @@ describe('the La Frankendesk navigation create button', () => {
 				})
 			}
 		})
-		expect(out.height).toBe('40px')
+		// The set has no create button rule of its own: the 40px and the fill are
+		// the shared --thematiq-nav-create-button-sized and -fill rules, by tokens
+		// (tests/vitest/navCreateButtonBox.spec.js).
+		expect(out).toEqual({})
 		// The 15px type is the shared --thematiq-nav-create-button-type rule, by tokens.
 		const tokens = {}
 		CSS.walkRules((rule) => {
@@ -798,9 +816,9 @@ describe('the La Frankendesk navigation create button', () => {
 		})
 		expect(tokens['--thematiq-nav-create-button-type']).toBe('1')
 		expect(tokens['--thematiq-nav-create-button-font-size']).toBe('15px')
-		expect(out['font-size']).toBeUndefined()
-		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
-		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
+		expect(tokens['--thematiq-nav-create-button-sized']).toBe('1')
+		expect(tokens['--thematiq-nav-create-button-height']).toBe('40px')
+		expect(tokens['--thematiq-nav-create-button-fill']).toBe('1')
 	})
 })
 

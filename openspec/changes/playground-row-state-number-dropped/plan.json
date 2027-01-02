@@ -1,0 +1,14 @@
+{
+  "change": "playground-row-state-number-dropped",
+  "project": "thematiq",
+  "repo": "ConductionNL/thematiq",
+  "base_branch": "main",
+  "tracking_issue": 4476,
+  "feature_branch": "feature/4476/playground-row-state-number",
+  "created": "2027-01-02",
+  "tasks": [
+    {"id": 1, "title": "Decide between rendering the number and dropping the clause", "status": "done"},
+    {"id": 2, "title": "Update the requirement and scenario", "status": "done"},
+    {"id": 3, "title": "Update the chip filter test comment", "status": "done"}
+  ]
+}
