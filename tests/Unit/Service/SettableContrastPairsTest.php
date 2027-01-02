@@ -56,6 +56,43 @@ class SettableContrastPairsTest extends TestCase {
 	}
 
 	/**
+	 * A set that moves the Ask accent is audited for the selected tab and for the row.
+	 *
+	 * @return void
+	 */
+	public function testASetThatMovesTheAskAccentIsAuditedForTheTabAndTheRow(): void {
+		$pairs = (new SettableContrastPairs())->pairs([
+			'--nldesign-color-background' => '#ffffff',
+			'--nldesign-color-primary-text' => '#ffffff',
+			'--thematiq-search-ask-accent' => '#5b3fa8',
+		]);
+
+		$this->assertSame(expected: ['search-ask-button', 'search-ask-link'], actual: array_column($pairs, 'pair'));
+		$this->assertSame(expected: 7.72, actual: $pairs[0]['ratio']);
+		$this->assertSame(expected: '--nldesign-color-primary-text', actual: $pairs[0]['foreground']);
+		$this->assertTrue(condition: $pairs[0]['passes']);
+		$this->assertSame(expected: 7.72, actual: $pairs[1]['ratio']);
+		$this->assertTrue(condition: $pairs[1]['passes']);
+	}
+
+	/**
+	 * A pale Ask accent fails both pairs, and its own text token is the one named.
+	 *
+	 * @return void
+	 */
+	public function testAPaleAskAccentFailsBothPairs(): void {
+		$pairs = (new SettableContrastPairs())->pairs([
+			'--nldesign-color-background' => '#ffffff',
+			'--thematiq-search-ask-accent' => '#c9b8f0',
+			'--thematiq-search-ask-accent-text' => '#ffffff',
+		]);
+
+		$this->assertFalse(condition: $pairs[0]['passes']);
+		$this->assertFalse(condition: $pairs[1]['passes']);
+		$this->assertSame(expected: '--thematiq-search-ask-accent-text', actual: $pairs[0]['foreground']);
+	}
+
+	/**
 	 * A set that declares neither side is not reported.
 	 *
 	 * @return void

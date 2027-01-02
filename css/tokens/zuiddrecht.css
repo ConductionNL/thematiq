@@ -365,4 +365,8 @@
 
 	/* The flat settings entry (navigation_entry_style = flat) keeps the entry corners. */
 	--thematiq-nav-settings-radius: var(--border-radius-element, 8px);
+
+	/* The Ask AI surfaces of the top bar search panel wear Gina's purple:
+	 * the button text is the set's primary text, white: 7.72:1, and #5B3FA8 on white 7.72:1. */
+	--thematiq-search-ask-accent: #5B3FA8;
 }

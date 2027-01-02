@@ -2652,7 +2652,12 @@ OC.L10N.register(
         "Answers are written by {provider} from passages Context Chat finds in what each person can read. Questions and those passages leave this server only if that provider sends them elsewhere. Check where {provider} processes data before you turn Ask AI on. Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.": "Answers are written by {provider} from passages Context Chat finds in what each person can read. Questions and those passages leave this server only if that provider sends them elsewhere. Check where {provider} processes data before you turn Ask AI on. Follow-ups in the Assistant reach people's documents only when a Context Agent provider is installed.",
         "Search settings saved.": "Search settings saved.",
         "The search settings could not be loaded.": "The search settings could not be loaded.",
-        "The search settings could not be saved.": "The search settings could not be saved."
+        "The search settings could not be saved.": "The search settings could not be saved.",
+        "Search": "Search",
+        "Ask AI": "Ask AI",
+        "Esc": "Esc",
+        "Search apps, files and messages": "Search apps, files and messages",
+        "Type to search. Press Esc to close.": "Type to search. Press Esc to close."
     },
     "nplurals=2; plural=(n != 1);"
 )

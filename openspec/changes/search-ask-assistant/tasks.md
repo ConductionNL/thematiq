@@ -18,12 +18,12 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 - [x] 2.5 PHPUnit for the service and the settings save; vitest for the block; Dutch strings
 
 ## 3. The panel shell in the top bar
-- [ ] 3.1 Hide `.unified-search-menu`, draw the field (combobox) with the placeholder words and the Ask AI button when available
-- [ ] 3.2 Panel open on focus, close on Escape and outside click, tablist, hint, Esc chip, width rules, narrow screens
-- [ ] 3.3 Ctrl+K and Ctrl+F with Nextcloud's guards
-- [ ] 3.4 Show Nextcloud's field again when mounting fails
-- [ ] 3.5 `css/header-search.css` on `--thematiq-search-*` tokens with Nextcloud defaults; the `zuiddrecht` set's accent
-- [ ] 3.6 vitest and one Playwright check (panel on, off, failing)
+- [x] 3.1 Hide `.unified-search-menu`, draw the field (combobox) with the placeholder words and the Ask AI button when available
+- [x] 3.2 Panel open on focus, close on Escape and outside click, tablist, hint, Esc chip, width rules, narrow screens
+- [x] 3.3 Ctrl+K and Ctrl+F with Nextcloud's guards
+- [x] 3.4 Show Nextcloud's field again when mounting fails
+- [x] 3.5 `css/header-search.css` on `--thematiq-search-*` tokens with Nextcloud defaults; the `zuiddrecht` set's accent
+- [x] 3.6 vitest and one Playwright check (panel on, off, failing)
 
 ## 4. Search mode: grouped results
 - [ ] 4.1 Providers list, parallel searches with `limit=4`, debounce, abort
@@ -57,5 +57,5 @@ Each group is one story, in build order. Screens of Gina's boards are in `screen
 ## 9. Keyboard and screen reader
 - [ ] 9.1 Listbox rows across groups, ArrowUp/Down, Home/End, Enter, `aria-activedescendant`
 - [ ] 9.2 One polite live region for counts and answers
-- [ ] 9.3 Panel contrast pairs in the token set audit for every shipped set
+- [x] 9.3 Panel contrast pairs in the token set audit for every shipped set
 - [ ] 9.4 axe check in Playwright on the open panel in both modes

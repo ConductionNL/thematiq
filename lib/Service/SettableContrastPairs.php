@@ -71,8 +71,54 @@ class SettableContrastPairs {
 			$pairs[] = $this->highlightPair(declarations: $declarations, page: $page);
 		}
 
+		if (isset($declarations['--thematiq-search-ask-accent']) === true) {
+			$pairs[] = $this->askButtonPair(declarations: $declarations, page: $page);
+			$pairs[] = $this->askLinkPair(declarations: $declarations, page: $page);
+		}
+
 		return $pairs;
 	}//end pairs()
+
+	/**
+	 * The text of the selected Ask AI tab against the Ask accent.
+	 *
+	 * @param array<string, string> $declarations The set's declarations, with an Ask accent.
+	 * @param string $page The background colour.
+	 *
+	 * @return array{pair: string, foreground: string, background: string, ratio: float|null, threshold: float, passes: bool} The pair.
+	 */
+	private function askButtonPair(array $declarations, string $page): array {
+		$token = '--nldesign-color-primary-text';
+		if (isset($declarations['--thematiq-search-ask-accent-text']) === true) {
+			$token = '--thematiq-search-ask-accent-text';
+		}
+
+		$text = ($declarations[$token] ?? '#ffffff');
+
+		return $this->pair(
+			name: 'search-ask-button',
+			foreground: $token,
+			background: '--thematiq-search-ask-accent',
+			ratio: $this->contrast->measure(foreground: $text, background: $declarations['--thematiq-search-ask-accent'], page: $page)
+		);
+	}//end askButtonPair()
+
+	/**
+	 * The Ask AI row, drawn in the Ask accent, against the panel.
+	 *
+	 * @param array<string, string> $declarations The set's declarations, with an Ask accent.
+	 * @param string $page The background colour.
+	 *
+	 * @return array{pair: string, foreground: string, background: string, ratio: float|null, threshold: float, passes: bool} The pair.
+	 */
+	private function askLinkPair(array $declarations, string $page): array {
+		return $this->pair(
+			name: 'search-ask-link',
+			foreground: '--thematiq-search-ask-accent',
+			background: '--nldesign-color-background',
+			ratio: $this->contrast->measure(foreground: $declarations['--thematiq-search-ask-accent'], background: $page, page: $page)
+		);
+	}//end askLinkPair()
 
 	/**
 	 * The selected text against the selection wash: 20% of the primary over the background.
