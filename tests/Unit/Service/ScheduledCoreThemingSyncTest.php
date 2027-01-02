@@ -208,4 +208,31 @@ class ScheduledCoreThemingSyncTest extends TestCase {
 		$this->assertSame(expected: ['primary_color', 'name'], actual: $sync->sync(tokenSetId: ActiveTokenSetService::DEFAULT_SET));
 		$this->assertSame(expected: [], actual: $this->store);
 	}//end testTheDefaultSetGivesBackTheSyncedName()
+
+	/**
+	 * A set that declares a name is behind until that name was written into Nextcloud.
+	 *
+	 * @return void
+	 */
+	public function testASetIsBehindUntilItsNameWasWritten(): void {
+		$sync = $this->make();
+
+		$this->assertTrue(condition: $sync->nameBehind(tokenSetId: 'zuiddrecht'));
+
+		$sync->sync(tokenSetId: 'zuiddrecht');
+
+		$this->assertFalse(condition: $sync->nameBehind(tokenSetId: 'zuiddrecht'));
+	}//end testASetIsBehindUntilItsNameWasWritten()
+
+	/**
+	 * A set that declares no name is never behind, and nor is an unknown one.
+	 *
+	 * @return void
+	 */
+	public function testASetWithoutANameIsNeverBehind(): void {
+		$sync = $this->make();
+
+		$this->assertFalse(condition: $sync->nameBehind(tokenSetId: 'amsterdam'));
+		$this->assertFalse(condition: $sync->nameBehind(tokenSetId: 'no-such-set'));
+	}//end testASetWithoutANameIsNeverBehind()
 }//end class
