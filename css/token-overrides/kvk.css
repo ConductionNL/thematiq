@@ -429,6 +429,9 @@
 	--thematiq-detail-title-colored: 1;
 	--thematiq-nav-end-rule: 1;
 	--thematiq-nav-count-badge: 1;
+	/* The board draws every count orange. */
+	--thematiq-nav-count-background: var(--nldesign-component-badge-background-color);
+	--thematiq-nav-count-color: var(--nldesign-component-badge-color);
 	/* The settings foldout's icon is 20px high (--thematiq-nav-settings-icon-fixed). */
 	--thematiq-nav-settings-icon-fixed: 1;
 	/* The create button's 15px medium label (--thematiq-nav-new-font). */
@@ -1120,14 +1123,8 @@ body .cn-files-browser .cn-files-browser__bar {
 
 /* The board look draws its counts as `.cn-app-nav__count` (grey, red when
    it asks for attention); the board draws every count orange. The 22px
-   shape comes from `--thematiq-nav-count-badge: 1`. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.counter-bubble__counter:not(#header *),
-:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__count:not(#header *) {
-	background-color: var(--nldesign-component-badge-background-color) !important;
-	color: var(--nldesign-component-badge-color) !important;
-}
+   shape and the colours come from `--thematiq-nav-count-badge: 1` and the
+   count colour tokens in the root block above. */
 
 :is(#content, #content-vue)
 	#app-navigation-vue
@@ -1385,6 +1382,27 @@ html {
 	.thematiq-quick-add__item
 	> span:not(.thematiq-quick-add__mark) {
 	color: var(--kvk-basis-color-default-color-default) !important;
+}
+
+/* The NL Design header rule paints every header element, the glyph's svg
+   included, in the body ink once the entry is; the glyph takes its tile's
+   petrol back, as the other sets' marks do. */
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__item
+	.thematiq-quick-add__mark
+	svg,
+:root
+	body:not(#x):not(#y)
+	#header
+	.thematiq-quick-add
+	.thematiq-quick-add__item
+	.thematiq-quick-add__mark
+	svg
+	* {
+	color: inherit !important;
 }
 
 :root body:not(#body-login) #header .thematiq-quick-add .thematiq-quick-add__menu {

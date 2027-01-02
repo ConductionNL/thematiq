@@ -8,9 +8,9 @@
  *
  * One shared rule in the component scopes behind
  * `--thematiq-nav-settings-button: 1` draws the button as a plain full-width
- * row. A set that opts in sets the flag and three tokens in :root and keeps
- * only the colour in its own rule, because its colours change with the
- * scheme on `body`. A set without the flag keeps the library's button.
+ * row. A set that opts in sets the flag and three tokens in :root and its
+ * colour token on `body`, because its colours change with the scheme there.
+ * A set without the flag keeps the library's button.
  */
 
 import fs from 'fs'
@@ -37,8 +37,13 @@ const SHARED = {
 	padding: ['var(--thematiq-nav-settings-button-padding)', true],
 	border: ['0', true],
 	background: ['transparent', true],
+	color: ['var(--thematiq-nav-settings-button-color, inherit)', true],
 	'font-size': ['var(--thematiq-nav-settings-button-font-size)', true],
 	'font-weight': ['400', true],
+	'--nldesign-color-on-surface': [
+		'var(--thematiq-nav-settings-button-color, inherit)',
+		false,
+	],
 }
 
 const parse = (file) => postcss.parse(fs.readFileSync(path.join(root, file), 'utf8'))
@@ -82,6 +87,20 @@ function rootTokens(sheet) {
 	return out
 }
 
+/** The custom properties of the set's `:root body` rule. */
+function bodyTokens(sheet) {
+	const out = {}
+	sheet.walkRules((rule) => {
+		if (rule.selector !== ':root body' || rule.parent.type !== 'root') {
+			return
+		}
+		rule.walkDecls(/^--/, (d) => {
+			out[d.prop] = d.value.trim()
+		})
+	})
+	return out
+}
+
 describe('settings foldout button by tokens', () => {
 	for (const file of SHEETS) {
 		it(`${file} has one shared rule behind the flag that reads the tokens`, () => {
@@ -115,6 +134,7 @@ describe('settings foldout button by tokens', () => {
 			})
 			expect(rules).toHaveLength(1)
 			expect(decls(rules[0])).toEqual({
+				color: ['var(--thematiq-nav-settings-button-color, inherit)', true],
 				'font-size': ['var(--thematiq-nav-settings-button-font-size)', true],
 				'font-weight': ['400', true],
 			})
@@ -139,7 +159,7 @@ describe('settings foldout button by tokens', () => {
 	}
 
 	for (const [id, want] of Object.entries(OPTED_IN)) {
-		it(`${id} opts in with tokens and keeps only the colour itself`, () => {
+		it(`${id} opts in with tokens and sets its colour token on body`, () => {
 			const set = parse(`css/token-overrides/${id}.css`)
 			const tokens = rootTokens(set)
 			expect(tokens['--thematiq-nav-settings-button']).toBe('1')
@@ -151,13 +171,15 @@ describe('settings foldout button by tokens', () => {
 				want.fontSize,
 			)
 			const own = buttonRules(set).map(decls)
-			expect(own.length).toBeGreaterThan(0)
 			for (const d of own) {
 				for (const prop of Object.keys(SHARED)) {
 					expect(d[prop]).toBeUndefined()
 				}
 			}
-			expect(own.some((d) => d.color && d.color[1] === true)).toBe(true)
+			expect(own).toEqual([])
+			expect(bodyTokens(set)['--thematiq-nav-settings-button-color']).toMatch(
+				/^var\(--/,
+			)
 		})
 	}
 
