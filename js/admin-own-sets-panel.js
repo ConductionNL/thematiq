@@ -226,6 +226,19 @@
 	 */
 	function render() {
 		var list = sets || []
+		showCount(list)
+		showWarnings(warnedSets(list))
+		markScheduled()
+		refreshLead()
+	}
+
+	/**
+	 * The panel's count line.
+	 *
+	 * @param {Array<object>} list The own sets.
+	 * @return {void}
+	 */
+	function showCount(list) {
 		var count = document.querySelector('.thematiq-own-sets-panel__count')
 		if (count !== null) {
 			count.textContent =
@@ -233,35 +246,70 @@
 					? tr('1 own token set')
 					: tr('{count} own token sets', { count: list.length })
 		}
-		var warned = list.filter(function (set) {
+	}
+
+	/**
+	 * The sets with a warning other than "incomplete".
+	 *
+	 * @param {Array<object>} list The own sets.
+	 * @return {Array<object>} The warned sets.
+	 */
+	function warnedSets(list) {
+		return list.filter(function (set) {
 			return (set.warnings || []).some(function (warning) {
 				return warning && warning.kind !== 'incomplete'
 			})
 		})
+	}
+
+	/**
+	 * The warning card: shown with the names of the warned sets, else hidden.
+	 *
+	 * @param {Array<object>} warned The warned sets.
+	 * @return {void}
+	 */
+	function showWarnings(warned) {
 		var card = document.querySelector('.thematiq-own-sets-panel__warnings')
 		var text = document.querySelector('.thematiq-own-sets-panel__warning-text')
-		if (card !== null && text !== null) {
-			card.hidden = warned.length === 0
-			text.textContent = tr(
-				'{names}: a colour pair is below the WCAG AA threshold. The set works, but text on it can be hard to read.',
-				{
-					names: warned
-						.map(function (set) {
-							return set.name || set.id
-						})
-						.join(', '),
-				},
-			)
+		if (card === null || text === null) {
+			return
 		}
-		markScheduled()
+		card.hidden = warned.length === 0
+		text.textContent = tr(
+			'{names}: a colour pair is below the WCAG AA threshold. The set works, but text on it can be hard to read.',
+			{ names: setNames(warned) },
+		)
+	}
+
+	/**
+	 * The sets' names, or ids without a name, joined by commas.
+	 *
+	 * @param {Array<object>} list The sets.
+	 * @return {string} The names.
+	 */
+	function setNames(list) {
+		return list
+			.map(function (set) {
+				return set.name || set.id
+			})
+			.join(', ')
+	}
+
+	/**
+	 * The lead line, when this panel is the one open.
+	 *
+	 * @return {void}
+	 */
+	function refreshLead() {
 		if (
-			window.ThematiqPanels !== undefined
-			&& window.ThematiqPanels.current() === 'own-sets'
+			window.ThematiqPanels === undefined
+			|| window.ThematiqPanels.current() !== 'own-sets'
 		) {
-			var intro = document.querySelector('#thematiq-lead-line')
-			if (intro !== null) {
-				intro.textContent = line()
-			}
+			return
+		}
+		var intro = document.querySelector('#thematiq-lead-line')
+		if (intro !== null) {
+			intro.textContent = line()
 		}
 	}
 
