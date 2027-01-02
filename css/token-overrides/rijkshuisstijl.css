@@ -1077,8 +1077,6 @@ html {
 	> div:first-child
 	> .button-vue
 	:is(.button-vue__text, .button-vue__icon) {
-	margin: 0;
-	padding: 0;
 	line-height: 30px;
 }
 

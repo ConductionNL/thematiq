@@ -1679,7 +1679,8 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
  * rijkshuisstijl): the button of the sidebar's settings foldout is a plain
  * full-width row, --thematiq-nav-settings-button-height high with
  * --thematiq-nav-settings-button-padding, no border or fill, its label at
- * --thematiq-nav-settings-button-font-size and regular weight. A set that sets
+ * --thematiq-nav-settings-button-font-size and regular weight, its label and
+ * icon without margin or padding. A set that sets
  * the flag sets the three tokens. The colour
  * (--thematiq-nav-settings-button-color, for the button, its label and its
  * icon) is declared by the set on `body`: the sets redefine their colours
@@ -1714,6 +1715,8 @@ a:not(:where(.button-vue, .button, [role='button'], .cn-banner-widget__action, .
 		> :first-child
 		> .button-vue
 		:is(.button-vue__text, .button-vue__icon) {
+		margin: 0 !important;
+		padding: 0 !important;
 		color: var(--thematiq-nav-settings-button-color, inherit) !important;
 		font-size: var(--thematiq-nav-settings-button-font-size) !important;
 		font-weight: 400 !important;
