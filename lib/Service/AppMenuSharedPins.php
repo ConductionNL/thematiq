@@ -165,13 +165,26 @@ class AppMenuSharedPins {
 			return null;
 		}
 
+		return $this->nameThenSettle(userId: $userId, bar: $bar, agreed: $agreed);
+	}//end run()
+
+	/**
+	 * Send the name, which goes whatever the pin policy is, then settle the pins when the policy leaves them free.
+	 *
+	 * @param string $userId The person.
+	 * @param array<string, mixed> $bar The bar just read.
+	 * @param array<string, mixed> $agreed What both sides last agreed on.
+	 *
+	 * @return array<int, string>|null The new pins, or null when they are as they were.
+	 */
+	private function nameThenSettle(string $userId, array $bar, array $agreed): ?array {
 		$this->name(userId: $userId, bar: $bar);
 		if ($this->available(userId: $userId) === false) {
 			return null;
 		}
 
 		return $this->settle(ctx: ['user' => $userId, 'pins' => $this->pins->get(userId: $userId), 'bar' => $bar, 'agreed' => $agreed]);
-	}//end run()
+	}//end nameThenSettle()
 
 	/**
 	 * Send the person's display name to the bar in OpenProject when the bar shows another one. Only a bar
