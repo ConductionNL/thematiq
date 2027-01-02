@@ -2130,86 +2130,130 @@
 	function orgRow(state, name, fallback) {
 		var token = (state.orgTokens || {})[name] || null
 		var row = el('div', 'nldesign-token-row nldesign-pg-row nldesign-own-org')
-		var wrap = el('div', 'nldesign-token-label-wrap')
-		wrap.appendChild(
-			el('span', 'nldesign-token-label', token !== null ? token.label : name),
-		)
-		wrap.appendChild(
-			el(
-				'span',
-				'nldesign-token-name',
-				token !== null
-					? name
-					: t('thematiq', 'Not one of your own tokens yet'),
-			),
-		)
-		row.appendChild(wrap)
+		row.appendChild(orgRowLabel(token, name))
 		row.appendChild(
 			el('span', 'nldesign-pg-paints', t('thematiq', 'Your own token')),
 		)
 
 		if (token === null) {
-			var start = resolveValue(state, fallback)
-			var value = start !== '' ? start : '#000000'
-			// The colour it will be, before it is added, on the same
-			// checkerboard as every other colour row.
-			var startWrap = el('span', 'nldesign-own-org-start')
-			if (isColour(value) === true) {
-				var preview = el('span', 'nldesign-color-swatch')
-				preview.setAttribute('aria-hidden', 'true')
-				var previewFill = el('span', 'nldesign-color-swatch-fill')
-				previewFill.style.background = value
-				preview.appendChild(previewFill)
-				startWrap.appendChild(preview)
-			}
-			var startText = el(
-				'span',
-				'',
-				start !== ''
-					? t('thematiq', 'Starts as {value}', { value: start })
-					: '',
-			)
-			startText.setAttribute('role', 'status')
-			startWrap.appendChild(startText)
-			row.appendChild(startWrap)
-
-			var add = el(
-				'button',
-				'nldesign-btn nldesign-btn--small nldesign-reset-btn',
-				t('thematiq', 'Add as own token'),
-			)
-			add.type = 'button'
-			add.disabled = state.orgTokens === undefined || state.orgTokens === null
-			add.addEventListener('click', function () {
-				// Say what is happening while the server stores it: a click
-				// that only greys a button out reads as nothing at all.
-				add.disabled = true
-				add.setAttribute('aria-busy', 'true')
-				add.textContent = t('thematiq', 'Adding…')
-				startText.textContent = t(
-					'thematiq',
-					'Adding {name} to your own tokens, starting as {value}…',
-					{ name: name, value: value },
-				)
-				createOrgToken(state, name, value).then(function (added) {
-					if (added === true) {
-						return
-					}
-					add.disabled = false
-					add.removeAttribute('aria-busy')
-					add.textContent = t('thematiq', 'Add as own token')
-					startText.textContent =
-						start !== ''
-							? t('thematiq', 'Starts as {value}', { value: start })
-							: ''
-				})
-			})
-			row.appendChild(add)
-			return row
+			return orgNewTokenRow(state, row, name, resolveValue(state, fallback))
 		}
 
 		orgControls(state, row, token, resolveValue(state, fallback))
 		return row
+	}
+
+	/**
+	 * The rest of an own-token row for a variable that is not an own token
+	 * yet: what it starts as, and the button that adds it.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Element} row The row, with its label already in.
+	 * @param {string} name The variable.
+	 * @param {string} start The resolved starting value, as written.
+	 * @return {Element} The row.
+	 */
+	function orgNewTokenRow(state, row, name, start) {
+		var value = start !== '' ? start : '#000000'
+		var startText = el(
+			'span',
+			'',
+			start !== '' ? t('thematiq', 'Starts as {value}', { value: start }) : '',
+		)
+		startText.setAttribute('role', 'status')
+		row.appendChild(orgStartWrap(value, startText))
+		row.appendChild(orgAddButton(state, name, start, startText))
+		return row
+	}
+
+	/**
+	 * The label and variable name of an own-token row.
+	 *
+	 * @param {Object|null} token The own token, when it exists.
+	 * @param {string} name The variable.
+	 * @return {Element} The label wrapper.
+	 */
+	function orgRowLabel(token, name) {
+		var own = token !== null
+		var wrap = el('div', 'nldesign-token-label-wrap')
+		wrap.appendChild(
+			el('span', 'nldesign-token-label', own ? token.label : name),
+		)
+		wrap.appendChild(
+			el(
+				'span',
+				'nldesign-token-name',
+				own ? name : t('thematiq', 'Not one of your own tokens yet'),
+			),
+		)
+		return wrap
+	}
+
+	/**
+	 * The colour an own token will start as, before it is added, on the same
+	 * checkerboard as every other colour row, with its status text.
+	 *
+	 * @param {string} value The starting value.
+	 * @param {Element} startText The status text.
+	 * @return {Element} The wrapper.
+	 */
+	function orgStartWrap(value, startText) {
+		var startWrap = el('span', 'nldesign-own-org-start')
+		if (isColour(value) === true) {
+			var preview = el('span', 'nldesign-color-swatch')
+			preview.setAttribute('aria-hidden', 'true')
+			var previewFill = el('span', 'nldesign-color-swatch-fill')
+			previewFill.style.background = value
+			preview.appendChild(previewFill)
+			startWrap.appendChild(preview)
+		}
+		startWrap.appendChild(startText)
+		return startWrap
+	}
+
+	/**
+	 * The button that adds a variable to the user's own tokens.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} name The variable.
+	 * @param {string} start The resolved starting value, as written; black when empty.
+	 * @param {Element} startText The status text to keep in step.
+	 * @return {Element} The button.
+	 */
+	function orgAddButton(state, name, start, startText) {
+		var value = start !== '' ? start : '#000000'
+		var add = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
+			t('thematiq', 'Add as own token'),
+		)
+		add.type = 'button'
+		add.disabled = state.orgTokens === undefined || state.orgTokens === null
+		add.addEventListener('click', function () {
+			// Say what is happening while the server stores it: a click
+			// that only greys a button out reads as nothing at all.
+			add.disabled = true
+			add.setAttribute('aria-busy', 'true')
+			add.textContent = t('thematiq', 'Adding…')
+			startText.textContent = t(
+				'thematiq',
+				'Adding {name} to your own tokens, starting as {value}…',
+				{ name: name, value: value },
+			)
+			createOrgToken(state, name, value).then(function (added) {
+				if (added === true) {
+					return
+				}
+				add.disabled = false
+				add.removeAttribute('aria-busy')
+				add.textContent = t('thematiq', 'Add as own token')
+				startText.textContent =
+					start !== ''
+						? t('thematiq', 'Starts as {value}', { value: start })
+						: ''
+			})
+		})
+		return add
 	}
 
 	/**
