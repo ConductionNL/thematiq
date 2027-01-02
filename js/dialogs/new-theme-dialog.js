@@ -51,6 +51,148 @@
 	}
 
 	/**
+	 * The explanation above the name field.
+	 *
+	 * @param {object} frame The dialog frame.
+	 * @return {Array<Element>} The notice and the lead paragraph.
+	 */
+	function introElements(frame) {
+		return [
+			frame.notice(
+				tr(
+					'This question only comes when you work on the Nextcloud default theme and save.',
+				),
+				'info',
+			),
+			frame.h('p', {
+				class: 'thematiq-admin-dialog__lead',
+				text: tr(
+					'Save the changes as a custom token set, or write them over the Nextcloud theme itself. Writing over Nextcloud changes Nextcloud for everyone; with Back to the Nextcloud theme you undo that later.',
+				),
+			}),
+		]
+	}
+
+	/**
+	 * The name field and the note under it.
+	 *
+	 * @param {object} frame The dialog frame.
+	 * @return {Array<Element>} The field and the note.
+	 */
+	function nameElements(frame) {
+		return [
+			frame.field({
+				id: NAME_ID,
+				label: tr('Name of the new theme'),
+				placeholder: tr('My organisation'),
+				hint: tr('You then choose it in the active token set list.'),
+			}),
+			frame.h('p', {
+				class: 'thematiq-admin-dialog__note',
+				text: tr(
+					'Values that do not fit in a token set are kept as overrides. You then see which.',
+				),
+			}),
+		]
+	}
+
+	/**
+	 * The explanation and the name field of the dialog.
+	 *
+	 * @param {object} frame The dialog frame.
+	 * @return {Array<Element>} The body elements.
+	 */
+	function dialogBody(frame) {
+		return introElements(frame).concat(nameElements(frame))
+	}
+
+	/**
+	 * Save the changes as a new token set under the name the admin typed.
+	 *
+	 * @param {object} dialog The open dialog.
+	 * @param {Function} proceed Called with the chosen route.
+	 * @return {void}
+	 */
+	function saveAsNewTheme(dialog, proceed) {
+		var name = document.getElementById(NAME_ID).value.trim()
+		if (name === '') {
+			showError(tr('Give the new theme a name.'))
+			return
+		}
+		dialog.busy(true)
+		showError('')
+		proceed('new-set', name, {
+			done: function () {
+				dialog.busy(false)
+				dialog.close()
+			},
+			fail: function (message) {
+				dialog.busy(false)
+				showError(message)
+			},
+		})
+	}
+
+	/**
+	 * The Cancel button.
+	 *
+	 * @return {object} The action definition.
+	 */
+	function cancelAction() {
+		return {
+			label: tr('Cancel'),
+			cancel: true,
+			className: 'nldesign-dialog-cancel',
+		}
+	}
+
+	/**
+	 * The link button that writes the changes over the Nextcloud theme.
+	 *
+	 * @param {Function} proceed Called with the chosen route.
+	 * @return {object} The action definition.
+	 */
+	function overwriteAction(proceed) {
+		return {
+			label: tr('Change the Nextcloud theme'),
+			variant: 'link',
+			className: 'nldesign-dialog-overwrite',
+			onClick: function (dialog) {
+				dialog.close()
+				proceed('overrides')
+			},
+		}
+	}
+
+	/**
+	 * The primary button that saves the changes as a new theme.
+	 *
+	 * @param {Function} proceed Called with the chosen route.
+	 * @return {object} The action definition.
+	 */
+	function saveAction(proceed) {
+		return {
+			label: tr('Save as new theme'),
+			variant: 'primary',
+			icon: 'check',
+			className: 'nldesign-dialog-confirm',
+			onClick: function (dialog) {
+				saveAsNewTheme(dialog, proceed)
+			},
+		}
+	}
+
+	/**
+	 * The three buttons of the dialog.
+	 *
+	 * @param {Function} proceed Called with the chosen route.
+	 * @return {Array<object>} The action definitions.
+	 */
+	function dialogActions(proceed) {
+		return [overwriteAction(proceed), cancelAction(), saveAction(proceed)]
+	}
+
+	/**
 	 * Open the dialog.
 	 *
 	 * @param {object} options The dialog.
@@ -63,7 +205,6 @@
 		if (frame === undefined) {
 			return null
 		}
-		var h = frame.h
 
 		return frame.open({
 			id: 'nldesign-save-dialog-overlay',
@@ -71,73 +212,8 @@
 			opener: options.opener,
 			eyebrow: tr('Save'),
 			title: tr('Save these changes as a new theme?'),
-			body: [
-				frame.notice(
-					tr(
-						'This question only comes when you work on the Nextcloud default theme and save.',
-					),
-					'info',
-				),
-				h('p', {
-					class: 'thematiq-admin-dialog__lead',
-					text: tr(
-						'Save the changes as a custom token set, or write them over the Nextcloud theme itself. Writing over Nextcloud changes Nextcloud for everyone; with Back to the Nextcloud theme you undo that later.',
-					),
-				}),
-				frame.field({
-					id: NAME_ID,
-					label: tr('Name of the new theme'),
-					placeholder: tr('My organisation'),
-					hint: tr('You then choose it in the active token set list.'),
-				}),
-				h('p', {
-					class: 'thematiq-admin-dialog__note',
-					text: tr(
-						'Values that do not fit in a token set are kept as overrides. You then see which.',
-					),
-				}),
-			],
-			actions: [
-				{
-					label: tr('Change the Nextcloud theme'),
-					variant: 'link',
-					className: 'nldesign-dialog-overwrite',
-					onClick: function (dialog) {
-						dialog.close()
-						options.proceed('overrides')
-					},
-				},
-				{
-					label: tr('Cancel'),
-					cancel: true,
-					className: 'nldesign-dialog-cancel',
-				},
-				{
-					label: tr('Save as new theme'),
-					variant: 'primary',
-					icon: 'check',
-					className: 'nldesign-dialog-confirm',
-					onClick: function (dialog) {
-						var name = document.getElementById(NAME_ID).value.trim()
-						if (name === '') {
-							showError(tr('Give the new theme a name.'))
-							return
-						}
-						dialog.busy(true)
-						showError('')
-						options.proceed('new-set', name, {
-							done: function () {
-								dialog.busy(false)
-								dialog.close()
-							},
-							fail: function (message) {
-								dialog.busy(false)
-								showError(message)
-							},
-						})
-					},
-				},
-			],
+			body: dialogBody(frame),
+			actions: dialogActions(options.proceed),
 		})
 	}
 
