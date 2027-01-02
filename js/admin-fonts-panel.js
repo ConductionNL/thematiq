@@ -62,19 +62,29 @@
 			var row = document.querySelector(
 				'.thematiq-font-row--' + role[0] + ' .thematiq-font-row__title',
 			)
-			if (row === null) {
-				return
+			if (row !== null) {
+				rows.push(nowEntry(role[1], row.textContent))
 			}
-			var entry = document.createElement('div')
-			var label = document.createElement('span')
-			label.textContent = role[1]
-			var name = document.createElement('strong')
-			name.textContent = row.textContent
-			entry.appendChild(label)
-			entry.appendChild(name)
-			rows.push(entry)
 		})
 		now.replaceChildren.apply(now, rows)
+	}
+
+	/**
+	 * One line of Now in use: the role and the font's name.
+	 *
+	 * @param {string} role The role, as the panel says it.
+	 * @param {string} font The font's name.
+	 * @return {HTMLElement} The line.
+	 */
+	function nowEntry(role, font) {
+		var entry = document.createElement('div')
+		var label = document.createElement('span')
+		label.textContent = role
+		var name = document.createElement('strong')
+		name.textContent = font
+		entry.appendChild(label)
+		entry.appendChild(name)
+		return entry
 	}
 
 	/*
@@ -98,39 +108,69 @@
 	 * @return {Array<object>} The rules: family, source and descriptors.
 	 */
 	function parseFaces(css, base) {
-		var faces = []
 		var blocks = css.match(/@font-face\s*\{[^}]*\}/g) || []
-		blocks.forEach(function (block) {
-			var family = /font-family:\s*['"]([^'"]+)['"]/.exec(block)
-			var src = /src:\s*([^;]+);/.exec(block)
-			if (family === null || src === null) {
-				return
+		return blocks
+			.map(function (block) {
+				return faceOf(block, base)
+			})
+			.filter(function (face) {
+				return face !== null
+			})
+	}
+
+	/**
+	 * One `@font-face` block as a FontFace argument, or null without a family or a source.
+	 *
+	 * @param {string} block The block.
+	 * @param {string} base The stylesheet's absolute URL.
+	 * @return {object|null} The family, source and descriptors.
+	 */
+	function faceOf(block, base) {
+		var family = /font-family:\s*['"]([^'"]+)['"]/.exec(block)
+		var src = /src:\s*([^;]+);/.exec(block)
+		if (family === null || src === null) {
+			return null
+		}
+		return {
+			family: family[1],
+			source: absoluteSources(src[1].trim(), base),
+			descriptors: descriptorsOf(block),
+		}
+	}
+
+	/**
+	 * The FontFace descriptors a block declares.
+	 *
+	 * @param {string} block The block.
+	 * @return {object} The descriptors, by FontFace name.
+	 */
+	function descriptorsOf(block) {
+		var descriptors = {}
+		;[
+			['font-weight', 'weight'],
+			['font-style', 'style'],
+			['font-display', 'display'],
+			['unicode-range', 'unicodeRange'],
+		].forEach(function (pair) {
+			var value = new RegExp(pair[0] + ':\\s*([^;]+);').exec(block)
+			if (value !== null) {
+				descriptors[pair[1]] = value[1].trim()
 			}
-			var descriptors = {}
-			;[
-				['font-weight', 'weight'],
-				['font-style', 'style'],
-				['font-display', 'display'],
-				['unicode-range', 'unicodeRange'],
-			].forEach(function (pair) {
-				var value = new RegExp(pair[0] + ':\\s*([^;]+);').exec(block)
-				if (value !== null) {
-					descriptors[pair[1]] = value[1].trim()
-				}
-			})
-			faces.push({
-				family: family[1],
-				source: src[1]
-					.trim()
-					.replace(/url\(['"]?([^'")]+)['"]?\)/g, function (all, path) {
-						return (
-							'url(' + JSON.stringify(new URL(path, base).href) + ')'
-						)
-					}),
-				descriptors: descriptors,
-			})
 		})
-		return faces
+		return descriptors
+	}
+
+	/**
+	 * A `src` list with every `url()` made absolute against the stylesheet.
+	 *
+	 * @param {string} src The `src` value.
+	 * @param {string} base The stylesheet's absolute URL.
+	 * @return {string} The list.
+	 */
+	function absoluteSources(src, base) {
+		return src.replace(/url\(['"]?([^'")]+)['"]?\)/g, function (all, path) {
+			return 'url(' + JSON.stringify(new URL(path, base).href) + ')'
+		})
 	}
 
 	/**
@@ -142,12 +182,7 @@
 		if (faceRules !== null) {
 			return faceRules
 		}
-		if (
-			typeof window.FontFace !== 'function'
-			|| document.fonts === undefined
-			|| window.OC === undefined
-			|| typeof window.OC.linkTo !== 'function'
-		) {
+		if (!canRegisterFaces()) {
 			faceRules = Promise.resolve([])
 			return faceRules
 		}
@@ -155,7 +190,18 @@
 			window.OC.linkTo('thematiq', FONT_STYLESHEET),
 			window.location.href,
 		).href
-		faceRules = fetch(url)
+		faceRules = fetchFaceRules(url)
+		return faceRules
+	}
+
+	/**
+	 * Fetch and parse the stylesheet's rules; none when it does not answer.
+	 *
+	 * @param {string} url The stylesheet's absolute URL.
+	 * @return {Promise<Array<object>>} The rules.
+	 */
+	function fetchFaceRules(url) {
+		return fetch(url)
 			.then(function (response) {
 				return response.ok ? response.text() : ''
 			})
@@ -165,7 +211,20 @@
 			.catch(function () {
 				return []
 			})
-		return faceRules
+	}
+
+	/**
+	 * Whether the browser can register faces and the page can link to the stylesheet.
+	 *
+	 * @return {boolean} Whether the specimens can get their faces.
+	 */
+	function canRegisterFaces() {
+		return (
+			typeof window.FontFace === 'function'
+			&& document.fonts !== undefined
+			&& window.OC !== undefined
+			&& typeof window.OC.linkTo === 'function'
+		)
 	}
 
 	/**
@@ -180,37 +239,72 @@
 		}
 		return loadFaceRules().then(function (faces) {
 			library.querySelectorAll('.thematiq-font-row').forEach(function (row) {
-				var title = row.querySelector('.thematiq-font-row__title')
-				var sample = row.querySelector('.thematiq-font-row__sample')
-				if (title === null || sample === null) {
-					return
-				}
-				var family = title.textContent
-				if (registered[family] === undefined) {
-					registered[family] = false
-					faces.forEach(function (face) {
-						if (face.family !== family) {
-							return
-						}
-						document.fonts.add(
-							new window.FontFace(
-								SPECIMEN_PREFIX + family,
-								face.source,
-								face.descriptors,
-							),
-						)
-						registered[family] = true
-					})
-				}
-				if (registered[family] === true) {
-					sample.style.fontFamily =
-						JSON.stringify(SPECIMEN_PREFIX + family)
-						+ ', '
-						+ JSON.stringify(family)
-						+ ', var(--font-face)'
-				}
+				drawSpecimen(row, faces)
 			})
 		})
+	}
+
+	/**
+	 * Point one library row's sample at its family's specimen face, once that
+	 * face is registered.
+	 *
+	 * @param {Element} row The library row.
+	 * @param {Array<object>} faces The bundled rules.
+	 * @return {void}
+	 */
+	function drawSpecimen(row, faces) {
+		var title = row.querySelector('.thematiq-font-row__title')
+		var sample = row.querySelector('.thematiq-font-row__sample')
+		if (title === null || sample === null) {
+			return
+		}
+		var family = title.textContent
+		if (registered[family] === undefined) {
+			registered[family] = registerFamily(family, faces)
+		}
+		if (registered[family] === true) {
+			sample.style.fontFamily = specimenStack(family)
+		}
+	}
+
+	/**
+	 * The font stack of a specimen: its own face, the family, then the page's font.
+	 *
+	 * @param {string} family The family.
+	 * @return {string} The `font-family` value.
+	 */
+	function specimenStack(family) {
+		return (
+			JSON.stringify(SPECIMEN_PREFIX + family)
+			+ ', '
+			+ JSON.stringify(family)
+			+ ', var(--font-face)'
+		)
+	}
+
+	/**
+	 * Register the specimen faces of one family under the panel's own name.
+	 *
+	 * @param {string} family The family.
+	 * @param {Array<object>} faces The bundled rules.
+	 * @return {boolean} Whether any face of the family was registered.
+	 */
+	function registerFamily(family, faces) {
+		var found = false
+		faces.forEach(function (face) {
+			if (face.family !== family) {
+				return
+			}
+			document.fonts.add(
+				new window.FontFace(
+					SPECIMEN_PREFIX + family,
+					face.source,
+					face.descriptors,
+				),
+			)
+			found = true
+		})
+		return found
 	}
 
 	/**
