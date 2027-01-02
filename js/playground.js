@@ -879,11 +879,17 @@
 	}
 
 	// Open the tab and component the hash names.
+	function wantedView(inventory) {
+		return (
+			parseHash(window.location.hash, inventory) || {
+				tab: 'content',
+				component: FULL_VIEW,
+			}
+		)
+	}
+
 	function openWantedView(state, tabs, inventory) {
-		var wanted = parseHash(window.location.hash, inventory) || {
-			tab: 'content',
-			component: FULL_VIEW,
-		}
+		var wanted = wantedView(inventory)
 		var wantedBtn = tabs.querySelector(
 			'.nldesign-tab-btn[data-tab="' + wanted.tab + '"]',
 		)
@@ -1171,20 +1177,27 @@
 	 * @return {void}
 	 */
 	function updateCrumb(state) {
-		var component = componentById(state.inventory, state.component)
+		state.crumb.textContent =
+			' · ' + tabLabel(state, state.tab) + ' · ' + crumbTitle(state)
+	}
+
+	/**
+	 * The last part of the crumb: the own component's title, the shipped
+	 * component's title, or the full view.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @return {string} The title.
+	 */
+	function crumbTitle(state) {
 		var own =
 			isOwnId(state.component) === true
 				? ownTitle(state, state.component)
 				: null
-		state.crumb.textContent =
-			' · '
-			+ tabLabel(state, state.tab)
-			+ ' · '
-			+ (own !== null
-				? own
-				: component !== null
-					? component.title
-					: t('thematiq', 'Full view'))
+		if (own !== null) {
+			return own
+		}
+		var component = componentById(state.inventory, state.component)
+		return component !== null ? component.title : t('thematiq', 'Full view')
 	}
 
 	/**
@@ -1201,15 +1214,26 @@
 		if (hash === null) {
 			return
 		}
-		// The first tab's full view is where the preview starts: it leaves the page's tab in the URL.
-		var resting =
+		if (window.location.hash !== hash && isRestingView(state, panel) === false) {
+			window.history.replaceState(null, '', hash)
+		}
+	}
+
+	/**
+	 * Whether the instrument is where the preview starts: the first tab's full
+	 * view, which leaves the page's tab in the URL.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {?Object} panel The open panel, or null.
+	 * @return {boolean} True at the starting view.
+	 */
+	function isRestingView(state, panel) {
+		return (
 			panel === null
 			&& state.tab === 'content'
 			&& state.component === FULL_VIEW
 			&& window.location.hash.indexOf('#preview=') !== 0
-		if (window.location.hash !== hash && resting === false) {
-			window.history.replaceState(null, '', hash)
-		}
+		)
 	}
 
 	/**
@@ -1614,13 +1638,18 @@
 		)
 		dark.type = 'button'
 		dark.setAttribute('aria-pressed', 'false')
+		return { dark: dark, note: ownDarkNote() }
+	}
+
+	// The note under the dark theme switch, hidden until the switch is on.
+	function ownDarkNote() {
 		var note = el(
 			'p',
 			'nldesign-own-dark-note',
 			t('thematiq', "Nextcloud's own variables show your current theme."),
 		)
 		note.hidden = true
-		return { dark: dark, note: note }
+		return note
 	}
 
 	// The sandbox note, the removal report and the contrast list, added to the stage.
@@ -1851,7 +1880,22 @@
 	 * @return {string}
 	 */
 	function removalText(removed) {
-		var labels = {
+		var labels = removalLabels()
+		var parts = Object.keys(removed).map(function (kind) {
+			return removed[kind] + ' ' + (labels[kind] || kind)
+		})
+		return parts.length === 0
+			? ''
+			: t('thematiq', 'Removed: {list}', { list: parts.join(', ') })
+	}
+
+	/**
+	 * What the sanitiser calls each kind of thing it removed, in the user's language.
+	 *
+	 * @return {Object<string, string>} The label of each removal kind.
+	 */
+	function removalLabels() {
+		return {
 			script: t('thematiq', 'script'),
 			'event handler': t('thematiq', 'event handler'),
 			'external address': t('thematiq', 'external address'),
@@ -1862,12 +1906,6 @@
 			import: t('thematiq', 'import'),
 			'style tag': t('thematiq', 'style tag'),
 		}
-		var parts = Object.keys(removed).map(function (kind) {
-			return removed[kind] + ' ' + (labels[kind] || kind)
-		})
-		return parts.length === 0
-			? ''
-			: t('thematiq', 'Removed: {list}', { list: parts.join(', ') })
 	}
 
 	/** The prefix of an administrator's own tokens (openspec/specs/own-tokens). */
@@ -2092,86 +2130,130 @@
 	function orgRow(state, name, fallback) {
 		var token = (state.orgTokens || {})[name] || null
 		var row = el('div', 'nldesign-token-row nldesign-pg-row nldesign-own-org')
-		var wrap = el('div', 'nldesign-token-label-wrap')
-		wrap.appendChild(
-			el('span', 'nldesign-token-label', token !== null ? token.label : name),
-		)
-		wrap.appendChild(
-			el(
-				'span',
-				'nldesign-token-name',
-				token !== null
-					? name
-					: t('thematiq', 'Not one of your own tokens yet'),
-			),
-		)
-		row.appendChild(wrap)
+		row.appendChild(orgRowLabel(token, name))
 		row.appendChild(
 			el('span', 'nldesign-pg-paints', t('thematiq', 'Your own token')),
 		)
 
 		if (token === null) {
-			var start = resolveValue(state, fallback)
-			var value = start !== '' ? start : '#000000'
-			// The colour it will be, before it is added, on the same
-			// checkerboard as every other colour row.
-			var startWrap = el('span', 'nldesign-own-org-start')
-			if (isColour(value) === true) {
-				var preview = el('span', 'nldesign-color-swatch')
-				preview.setAttribute('aria-hidden', 'true')
-				var previewFill = el('span', 'nldesign-color-swatch-fill')
-				previewFill.style.background = value
-				preview.appendChild(previewFill)
-				startWrap.appendChild(preview)
-			}
-			var startText = el(
-				'span',
-				'',
-				start !== ''
-					? t('thematiq', 'Starts as {value}', { value: start })
-					: '',
-			)
-			startText.setAttribute('role', 'status')
-			startWrap.appendChild(startText)
-			row.appendChild(startWrap)
-
-			var add = el(
-				'button',
-				'nldesign-btn nldesign-btn--small nldesign-reset-btn',
-				t('thematiq', 'Add as own token'),
-			)
-			add.type = 'button'
-			add.disabled = state.orgTokens === undefined || state.orgTokens === null
-			add.addEventListener('click', function () {
-				// Say what is happening while the server stores it: a click
-				// that only greys a button out reads as nothing at all.
-				add.disabled = true
-				add.setAttribute('aria-busy', 'true')
-				add.textContent = t('thematiq', 'Adding…')
-				startText.textContent = t(
-					'thematiq',
-					'Adding {name} to your own tokens, starting as {value}…',
-					{ name: name, value: value },
-				)
-				createOrgToken(state, name, value).then(function (added) {
-					if (added === true) {
-						return
-					}
-					add.disabled = false
-					add.removeAttribute('aria-busy')
-					add.textContent = t('thematiq', 'Add as own token')
-					startText.textContent =
-						start !== ''
-							? t('thematiq', 'Starts as {value}', { value: start })
-							: ''
-				})
-			})
-			row.appendChild(add)
-			return row
+			return orgNewTokenRow(state, row, name, resolveValue(state, fallback))
 		}
 
 		orgControls(state, row, token, resolveValue(state, fallback))
 		return row
+	}
+
+	/**
+	 * The rest of an own-token row for a variable that is not an own token
+	 * yet: what it starts as, and the button that adds it.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {Element} row The row, with its label already in.
+	 * @param {string} name The variable.
+	 * @param {string} start The resolved starting value, as written.
+	 * @return {Element} The row.
+	 */
+	function orgNewTokenRow(state, row, name, start) {
+		var value = start !== '' ? start : '#000000'
+		var startText = el(
+			'span',
+			'',
+			start !== '' ? t('thematiq', 'Starts as {value}', { value: start }) : '',
+		)
+		startText.setAttribute('role', 'status')
+		row.appendChild(orgStartWrap(value, startText))
+		row.appendChild(orgAddButton(state, name, start, startText))
+		return row
+	}
+
+	/**
+	 * The label and variable name of an own-token row.
+	 *
+	 * @param {Object|null} token The own token, when it exists.
+	 * @param {string} name The variable.
+	 * @return {Element} The label wrapper.
+	 */
+	function orgRowLabel(token, name) {
+		var own = token !== null
+		var wrap = el('div', 'nldesign-token-label-wrap')
+		wrap.appendChild(
+			el('span', 'nldesign-token-label', own ? token.label : name),
+		)
+		wrap.appendChild(
+			el(
+				'span',
+				'nldesign-token-name',
+				own ? name : t('thematiq', 'Not one of your own tokens yet'),
+			),
+		)
+		return wrap
+	}
+
+	/**
+	 * The colour an own token will start as, before it is added, on the same
+	 * checkerboard as every other colour row, with its status text.
+	 *
+	 * @param {string} value The starting value.
+	 * @param {Element} startText The status text.
+	 * @return {Element} The wrapper.
+	 */
+	function orgStartWrap(value, startText) {
+		var startWrap = el('span', 'nldesign-own-org-start')
+		if (isColour(value) === true) {
+			var preview = el('span', 'nldesign-color-swatch')
+			preview.setAttribute('aria-hidden', 'true')
+			var previewFill = el('span', 'nldesign-color-swatch-fill')
+			previewFill.style.background = value
+			preview.appendChild(previewFill)
+			startWrap.appendChild(preview)
+		}
+		startWrap.appendChild(startText)
+		return startWrap
+	}
+
+	/**
+	 * The button that adds a variable to the user's own tokens.
+	 *
+	 * @param {Object} state The instrument state.
+	 * @param {string} name The variable.
+	 * @param {string} start The resolved starting value, as written; black when empty.
+	 * @param {Element} startText The status text to keep in step.
+	 * @return {Element} The button.
+	 */
+	function orgAddButton(state, name, start, startText) {
+		var value = start !== '' ? start : '#000000'
+		var add = el(
+			'button',
+			'nldesign-btn nldesign-btn--small nldesign-reset-btn',
+			t('thematiq', 'Add as own token'),
+		)
+		add.type = 'button'
+		add.disabled = state.orgTokens === undefined || state.orgTokens === null
+		add.addEventListener('click', function () {
+			// Say what is happening while the server stores it: a click
+			// that only greys a button out reads as nothing at all.
+			add.disabled = true
+			add.setAttribute('aria-busy', 'true')
+			add.textContent = t('thematiq', 'Adding…')
+			startText.textContent = t(
+				'thematiq',
+				'Adding {name} to your own tokens, starting as {value}…',
+				{ name: name, value: value },
+			)
+			createOrgToken(state, name, value).then(function (added) {
+				if (added === true) {
+					return
+				}
+				add.disabled = false
+				add.removeAttribute('aria-busy')
+				add.textContent = t('thematiq', 'Add as own token')
+				startText.textContent =
+					start !== ''
+						? t('thematiq', 'Starts as {value}', { value: start })
+						: ''
+			})
+		})
+		return add
 	}
 
 	/**
@@ -3633,14 +3715,9 @@
 		// The actions trigger is drawn with button(), so it carries the specimen
 		// button class — but it opens a menu rather than answering a press, and
 		// interact() is where that lives.
-		if (
+		var opensMenu =
 			target.closest('.nldesign-pg-actions .action-item__menutoggle') !== null
-		) {
-			interact(stage, target)
-			return
-		}
-
-		var pressed = target.closest('.nldesign-pg-btn')
+		var pressed = opensMenu === true ? null : target.closest('.nldesign-pg-btn')
 		if (pressed !== null) {
 			pressButton(stage, pressed)
 			return
@@ -3796,15 +3873,25 @@
 			var row = target.closest(group.row)
 			var within = row === null ? null : row.closest(group.group)
 			if (within !== null) {
-				pick(within, row, group.row, group.on)
-				say(
-					stage,
-					t('thematiq', '{name} selected', { name: firstLine(row) }),
-				)
+				pickAndSay(stage, within, row, group)
 				return true
 			}
 		}
 		return false
+	}
+
+	/**
+	 * Select a row of a set and tell assistive technology which one.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} within The set the row is in.
+	 * @param {Element} row The clicked row.
+	 * @param {Object} group The pickable group that matched.
+	 * @return {void}
+	 */
+	function pickAndSay(stage, within, row, group) {
+		pick(within, row, group.row, group.on)
+		say(stage, t('thematiq', '{name} selected', { name: firstLine(row) }))
 	}
 
 	/**
@@ -4058,6 +4145,21 @@
 	}
 
 	/**
+	 * The kind of a choice element: radio, switch or checkbox.
+	 *
+	 * @param {Element} choice The choice element.
+	 * @return {string} The kind.
+	 */
+	function choiceKind(choice) {
+		if (choice.classList.contains('checkbox-radio-switch-radio')) {
+			return 'radio'
+		}
+		return choice.classList.contains('checkbox-radio-switch-switch')
+			? 'switch'
+			: 'checkbox'
+	}
+
+	/**
 	 * Flip one checkbox, radio or switch.
 	 *
 	 * A radio turns its siblings off, because a radio group that allows two
@@ -4070,11 +4172,7 @@
 	function toggleChoice(choice) {
 		var control = choice.querySelector('.checkbox-radio-switch__input')
 		var isRadio = control !== null && control.type === 'radio'
-		var kind = choice.classList.contains('checkbox-radio-switch-radio')
-			? 'radio'
-			: choice.classList.contains('checkbox-radio-switch-switch')
-				? 'switch'
-				: 'checkbox'
+		var kind = choiceKind(choice)
 		var on = choice.classList.contains('checkbox-radio-switch--checked')
 
 		if (isRadio === true && on === false) {
@@ -5107,13 +5205,18 @@
 		)
 	}
 
-	function avatarPlate(initials, status, large) {
-		var plate =
+	function avatarSpan(initials, large) {
+		return (
 			'<span class="avatardiv nldesign-pg-avatar'
 			+ (large ? ' nldesign-pg-avatar--lg' : '')
 			+ '">'
 			+ initials
 			+ '</span>'
+		)
+	}
+
+	function avatarPlate(initials, status, large) {
+		var plate = avatarSpan(initials, large)
 
 		if (status !== true) {
 			return plate
@@ -5212,13 +5315,23 @@
 			+ '<path d="'
 			+ HEADER_GLYPHS[name]
 			+ '"></path>'
-			+ (extra
-				? '<path class="nldesign-pg-belldot" d="'
-					+ HEADER_GLYPHS[extra]
-					+ '"></path>'
-				: '')
+			+ glyphDot(extra)
 			+ '</svg></span>'
 		)
+	}
+
+	/**
+	 * The second path of a glyph, the bell's unread dot, or nothing.
+	 *
+	 * @param {string} [extra] A key of HEADER_GLYPHS, or nothing.
+	 * @return {string} The markup.
+	 */
+	function glyphDot(extra) {
+		return extra
+			? '<path class="nldesign-pg-belldot" d="'
+					+ HEADER_GLYPHS[extra]
+					+ '"></path>'
+			: ''
 	}
 
 	/**
