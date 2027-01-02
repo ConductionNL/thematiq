@@ -872,6 +872,7 @@
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
 :root body {
+	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
 	--thematiq-nav-caption-tracking: 0.04em;
@@ -960,19 +961,8 @@
 }
 
 /* The button's 40px row, 12px padding and 15px regular label are the shared
- * --thematiq-nav-settings-button rule (tokens in :root above); its colour
- * follows the scheme, so it stays here. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	> .button-vue {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-text);
-
-	color: var(--frankendesk-workplace-text) !important;
-}
-
+ * --thematiq-nav-settings-button rule (tokens in :root above), which also
+ * draws its colour from --thematiq-nav-settings-button-color, set on body. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -982,7 +972,6 @@
 	:is(.button-vue__text, .button-vue__icon) {
 	margin: 0 !important;
 	padding: 0 !important;
-	color: var(--frankendesk-workplace-text) !important;
 }
 
 :root
