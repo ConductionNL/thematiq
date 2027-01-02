@@ -606,21 +606,7 @@
 		}
 		var line = text(copy, 'footer')
 		if (line !== '') {
-			// Everything before the legal links is Nextcloud's name and slogan.
-			var legal = info.querySelector('.footer__legal-links')
-			var stop = legal ? legal.previousSibling : null
-			while (
-				info.firstChild
-				&& info.firstChild !== stop
-				&& info.firstChild !== legal
-			) {
-				info.removeChild(info.firstChild)
-			}
-			if (stop && stop.nodeName === 'BR') {
-				info.insertBefore(document.createTextNode(line), stop)
-			} else {
-				info.insertBefore(document.createTextNode(line), info.firstChild)
-			}
+			replaceFooterLine(info, line)
 			footer.classList.remove('hidden')
 		}
 
@@ -632,20 +618,7 @@
 			return
 		}
 		if (hint === '' && line !== '') {
-			// A link without a hint closes the footer line: "… · Storing en onderhoud".
-			var closing = document.createElement('a')
-			closing.className = HINT
-			closing.href = linkUrl
-			closing.textContent = linkLabel
-			var after = info.querySelector('.footer__legal-links')
-			var before =
-				after
-				&& after.previousSibling
-				&& after.previousSibling.nodeName === 'BR'
-					? after.previousSibling
-					: after
-			info.insertBefore(document.createTextNode(' · '), before)
-			info.insertBefore(closing, before)
+			closeFooterLine(info, linkUrl, linkLabel)
 			footer.classList.remove('hidden')
 			return
 		}
@@ -662,6 +635,54 @@
 		}
 		footer.appendChild(p)
 		footer.classList.remove('hidden')
+	}
+
+	/**
+	 * Replace Nextcloud's name and slogan before the legal links with the
+	 * set's footer line.
+	 *
+	 * @param {Element} info The footer's info paragraph.
+	 * @param {string} line The footer line.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function replaceFooterLine(info, line) {
+		// Everything before the legal links is Nextcloud's name and slogan.
+		var legal = info.querySelector('.footer__legal-links')
+		var stop = legal ? legal.previousSibling : null
+		while (
+			info.firstChild
+			&& info.firstChild !== stop
+			&& info.firstChild !== legal
+		) {
+			info.removeChild(info.firstChild)
+		}
+		if (stop && stop.nodeName === 'BR') {
+			info.insertBefore(document.createTextNode(line), stop)
+		} else {
+			info.insertBefore(document.createTextNode(line), info.firstChild)
+		}
+	}
+
+	/**
+	 * A link without a hint closes the footer line: "… · Storing en onderhoud".
+	 *
+	 * @param {Element} info The footer's info paragraph.
+	 * @param {string} linkUrl The link target.
+	 * @param {string} linkLabel The link text.
+	 * @spec openspec/specs/workplace-layout/spec.md
+	 */
+	function closeFooterLine(info, linkUrl, linkLabel) {
+		var closing = document.createElement('a')
+		closing.className = HINT
+		closing.href = linkUrl
+		closing.textContent = linkLabel
+		var after = info.querySelector('.footer__legal-links')
+		var before =
+			after && after.previousSibling && after.previousSibling.nodeName === 'BR'
+				? after.previousSibling
+				: after
+		info.insertBefore(document.createTextNode(' · '), before)
+		info.insertBefore(closing, before)
 	}
 
 	/**
