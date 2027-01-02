@@ -530,6 +530,212 @@ function drawnTest(options, ctx) {
 }
 
 /**
+ * Drop the previous run's overlay and name the next run's engine.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @return {string} The engine id.
+ */
+function nextEngineId(ctx) {
+	if (ctx.app !== null) {
+		ctx.app.unmount()
+		ctx.app = null
+	}
+	runs++
+	return APP_ID + '-' + TOUR_ID + '-' + runs
+}
+
+/**
+ * The overlay's classes: reduced motion and the current step.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @return {Array<string>} The classes.
+ */
+function overlayClasses(ctx) {
+	return [
+		reducedMotion() ? REDUCED_MOTION_CLASS : '',
+		ctx.wt && ctx.wt.currentStep.value
+			? STEP_CLASS + ctx.wt.currentStep.value.id
+			: '',
+	]
+}
+
+/**
+ * The overlay over one run's engine, with the page's labels and handlers.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {object} handlers The engine's event handlers.
+ * @param {string} engineId The engine's id.
+ * @param {object} manifest The manifest the engine runs.
+ * @return {object} The vnode.
+ */
+function overlayVnode(ctx, handlers, engineId, manifest) {
+	return h(CnWalkthrough, {
+		appId: engineId,
+		manifest,
+		seenVersion: versionCore(ctx.state.seen),
+		autoStart: false,
+		look: 'board',
+		zIndex: 100000,
+		translate,
+		class: overlayClasses(ctx),
+		...labels(),
+		...handlers,
+	})
+}
+
+/**
+ * Mount a fresh engine for one run, over the steps whose part is drawn
+ * now: an optional step whose part is absent is left out, so the counter
+ * counts only the steps shown. The engine keeps one machine per app id for
+ * the page, so every run takes its own.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {object} handlers The engine's event handlers.
+ * @return {void}
+ * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
+ */
+function mountEngine(ctx, handlers) {
+	const engineId = nextEngineId(ctx)
+	const manifest = manifestFor(ctx.state.appVersion, ctx.present)
+	ctx.wt = useWalkthrough(engineId, manifest, {
+		appVersion: manifest.version,
+		seenVersion: versionCore(ctx.state.seen),
+	})
+	ensureHostStyle()
+	ctx.host = ctx.host || createHost()
+	ctx.app = createApp({ render: () => overlayVnode(ctx, handlers, engineId, manifest) })
+	ctx.app.mount(ctx.host)
+}
+
+/**
+ * Take a start request's options.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {object} request The request.
+ * @return {void}
+ */
+function takeRequest(ctx, request) {
+	ctx.state = { ...ctx.state, ...(request.state || {}) }
+	ctx.onEnd = typeof request.onEnd === 'function' ? request.onEnd : null
+	ctx.parts = { ...(request.parts || {}) }
+}
+
+/**
+ * Put the overlay in its container and keep it over the window.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {Function} follow Keeps the overlay over the window.
+ * @param {Element|undefined} container Where the overlay goes.
+ * @return {void}
+ */
+function placeOverlay(ctx, follow, container) {
+	const target = container && container.appendChild ? container : document.body
+	if (ctx.host.parentElement !== target) {
+		target.appendChild(ctx.host)
+	}
+	if (ctx.frame === null) {
+		follow()
+	}
+}
+
+/**
+ * Run the due steps, at the step left part-way when there is one.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @return {void}
+ */
+function runDueSteps(ctx) {
+	const steps = dueStepsOf(ctx.state, ctx.present)
+	const progress = progressOf(ctx.state.progress)
+	const stepId = progress ? progress.stepId : ''
+	if (steps.length === 0) {
+		// Progress left over from a tour the person has seen since.
+		ctx.wt.resumeAt(TOUR_ID, stepId)
+		return
+	}
+	ctx.wt.start(TOUR_ID, stepIndex(steps, stepId))
+}
+
+/**
+ * Whether a tour is running.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @return {boolean} Whether one runs.
+ */
+function isRunning(ctx) {
+	return !!(ctx.wt && ctx.wt.running.value)
+}
+
+/**
+ * Mount the overlay and run the tour: from the start on a replay, else the due steps.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {object} handlers The engine's event handlers.
+ * @param {boolean} replay Whether this is a replay.
+ * @return {void}
+ */
+function runTour(ctx, handlers, replay) {
+	mountEngine(ctx, handlers)
+	if (replay) {
+		ctx.wt.restart(TOUR_ID)
+	} else {
+		runDueSteps(ctx)
+	}
+}
+
+/**
+ * Start the tour.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {object} handlers The engine's event handlers.
+ * @param {Function} follow Keeps the overlay over the window.
+ * @param {object} request `{ mode: 'auto'|'replay', state, container, parts, onEnd }`:
+ *                         `container` is where the overlay goes, the menu's popover;
+ *                         `parts` says for a part's ref whether it is drawn, where the page
+ *                         cannot tell yet.
+ * @return {boolean} Whether a tour runs.
+ */
+function startTour(ctx, handlers, follow, request) {
+	if (isRunning(ctx)) {
+		return true
+	}
+	takeRequest(ctx, request)
+	const replay = request.mode === 'replay'
+	if (!replay && !isDue(ctx.state)) {
+		return false
+	}
+	runTour(ctx, handlers, replay)
+	placeOverlay(ctx, follow, request.container)
+	return true
+}
+
+/**
+ * Close the running tour as the close button does.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @param {object} handlers The engine's event handlers.
+ * @return {boolean} Whether a tour was running.
+ */
+function closeTour(ctx, handlers) {
+	if (!isRunning(ctx)) {
+		return false
+	}
+	ctx.wt.pause()
+	handlers.onPause()
+	return true
+}
+
+/**
+ * The id of the step on show, or an empty string.
+ *
+ * @param {object} ctx The walkthrough's state.
+ * @return {string} The step id.
+ */
+function currentStepId(ctx) {
+	return ctx.wt && ctx.wt.currentStep.value ? ctx.wt.currentStep.value.id : ''
+}
+
+/**
  * The walkthrough controller for this page. One per page: the engine keeps
  * one machine per app id.
  *
@@ -542,190 +748,12 @@ export function createMenuWalkthrough(options = {}) {
 	const ctx = walkthroughState(options)
 	const follow = () => followWindow(ctx, follow)
 	const handlers = walkthroughHandlers(ctx)
-	/**
-	 * Drop the previous run's overlay and name the next run's engine.
-	 *
-	 * @return {string} The engine id.
-	 */
-	const nextEngineId = () => {
-		if (ctx.app !== null) {
-			ctx.app.unmount()
-			ctx.app = null
-		}
-		runs++
-		return APP_ID + '-' + TOUR_ID + '-' + runs
+	return {
+		start: (request = {}) => startTour(ctx, handlers, follow, request),
+		close: () => closeTour(ctx, handlers),
+		isRunning: () => isRunning(ctx),
+		currentStepId: () => currentStepId(ctx),
 	}
-
-	/**
-	 * The overlay over one run's engine, with the page's labels and handlers.
-	 *
-	 * @param {string} engineId The engine's id.
-	 * @param {object} manifest The manifest the engine runs.
-	 * @return {object} The vnode.
-	 */
-	const overlay = (engineId, manifest) =>
-		h(CnWalkthrough, {
-			appId: engineId,
-			manifest,
-			seenVersion: versionCore(ctx.state.seen),
-			autoStart: false,
-			look: 'board',
-			zIndex: 100000,
-			translate,
-			class: overlayClasses(),
-			...labels(),
-			...handlers,
-		})
-
-	/**
-	 * Mount a fresh engine for one run, over the steps whose part is drawn
-	 * now: an optional step whose part is absent is left out, so the counter
-	 * counts only the steps shown. The engine keeps one machine per app id for
-	 * the page, so every run takes its own.
-	 *
-	 * @return {void}
-	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
-	 */
-	const mount = () => {
-		const engineId = nextEngineId()
-		const manifest = manifestFor(ctx.state.appVersion, ctx.present)
-		ctx.wt = useWalkthrough(engineId, manifest, {
-			appVersion: manifest.version,
-			seenVersion: versionCore(ctx.state.seen),
-		})
-		ensureHostStyle()
-		ctx.host = ctx.host || createHost()
-		ctx.app = createApp({ render: () => overlay(engineId, manifest) })
-		ctx.app.mount(ctx.host)
-	}
-
-	/**
-	 * Take a start request's options.
-	 *
-	 * @param {object} request The request.
-	 * @return {void}
-	 */
-	const take = (request) => {
-		ctx.state = { ...ctx.state, ...(request.state || {}) }
-		ctx.onEnd = typeof request.onEnd === 'function' ? request.onEnd : null
-		ctx.parts = { ...(request.parts || {}) }
-	}
-
-	/**
-	 * Put the overlay in its container and keep it over the window.
-	 *
-	 * @param {Element|undefined} container Where the overlay goes.
-	 * @return {void}
-	 */
-	const place = (container) => {
-		const target = container && container.appendChild ? container : document.body
-		if (ctx.host.parentElement !== target) {
-			target.appendChild(ctx.host)
-		}
-		if (ctx.frame === null) {
-			follow()
-		}
-	}
-
-	/**
-	 * Run the due steps, at the step left part-way when there is one.
-	 *
-	 * @return {void}
-	 */
-	const runDue = () => {
-		const steps = dueSteps()
-		const progress = progressOf(ctx.state.progress)
-		const stepId = progress ? progress.stepId : ''
-		if (steps.length === 0) {
-			// Progress left over from a tour the person has seen since.
-			ctx.wt.resumeAt(TOUR_ID, stepId)
-			return
-		}
-		ctx.wt.start(TOUR_ID, stepIndex(steps, stepId))
-	}
-
-	/**
-	 * The steps due for this person, without optional steps whose part is not drawn.
-	 *
-	 * @return {Array<object>} The steps.
-	 */
-	const dueSteps = () => dueStepsOf(ctx.state, ctx.present)
-
-	/**
-	 * The overlay's classes: reduced motion and the current step.
-	 *
-	 * @return {Array<string>} The classes.
-	 */
-	const overlayClasses = () => [
-		reducedMotion() ? REDUCED_MOTION_CLASS : '',
-		ctx.wt && ctx.wt.currentStep.value
-			? STEP_CLASS + ctx.wt.currentStep.value.id
-			: '',
-	]
-
-	/**
-	 * Whether a tour is running.
-	 *
-	 * @return {boolean} Whether one runs.
-	 */
-	const isRunning = () => !!(ctx.wt && ctx.wt.running.value)
-
-	/**
-	 * Mount the overlay and run the tour: from the start on a replay, else the due steps.
-	 *
-	 * @param {boolean} replay Whether this is a replay.
-	 * @return {void}
-	 */
-	const run = (replay) => {
-		mount()
-		if (replay) {
-			ctx.wt.restart(TOUR_ID)
-		} else {
-			runDue()
-		}
-	}
-
-	/**
-	 * Start the tour.
-	 *
-	 * @param {object} request `{ mode: 'auto'|'replay', state, container, parts, onEnd }`:
-	 *                         `container` is where the overlay goes, the menu's popover;
-	 *                         `parts` says for a part's ref whether it is drawn, where the page
-	 *                         cannot tell yet.
-	 * @return {boolean} Whether a tour runs.
-	 */
-	const start = (request = {}) => {
-		if (isRunning()) {
-			return true
-		}
-		take(request)
-		const replay = request.mode === 'replay'
-		if (!replay && !isDue(ctx.state)) {
-			return false
-		}
-		run(replay)
-		place(request.container)
-		return true
-	}
-
-	/**
-	 * Close the running tour as the close button does.
-	 *
-	 * @return {boolean} Whether a tour was running.
-	 */
-	const close = () => {
-		if (!isRunning()) {
-			return false
-		}
-		ctx.wt.pause()
-		handlers.onPause()
-		return true
-	}
-
-	const currentStepId = () =>
-		ctx.wt && ctx.wt.currentStep.value ? ctx.wt.currentStep.value.id : ''
-
-	return { start, close, isRunning, currentStepId }
 }
 
 if (typeof window !== 'undefined' && !window.thematiqMenuWalkthrough) {
