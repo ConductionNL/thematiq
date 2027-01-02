@@ -126,6 +126,34 @@ class CoreThemingCatchUpTest extends TestCase {
 	}//end testBackToTheDefaultAfterASyncIsApplied()
 
 	/**
+	 * A set synced before sets could name Nextcloud is applied again once, so it gets its name.
+	 *
+	 * @return void
+	 */
+	public function testASyncedSetThatNeverGotItsNameIsAppliedAgain(): void {
+		$this->store = ['token_set' => 'zuiddrecht', 'core_theming_follows_set' => '1', CoreThemingFollow::SYNCED_KEY => 'zuiddrecht'];
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
+		$coreSync->method('nameBehind')->with('zuiddrecht')->willReturn(true);
+		$coreSync->expects($this->once())->method('sync')->with('zuiddrecht')->willReturn(['name']);
+
+		$this->assertSame(expected: ['name'], actual: $this->make(coreSync: $coreSync)->catchUpNextcloud());
+	}//end testASyncedSetThatNeverGotItsNameIsAppliedAgain()
+
+	/**
+	 * A synced set whose name is already written is left alone.
+	 *
+	 * @return void
+	 */
+	public function testASyncedSetWhoseNameIsWrittenIsLeftAlone(): void {
+		$this->store = ['token_set' => 'zuiddrecht', 'core_theming_follows_set' => '1', CoreThemingFollow::SYNCED_KEY => 'zuiddrecht'];
+		$coreSync = $this->createMock(type: ScheduledCoreThemingSync::class);
+		$coreSync->method('nameBehind')->willReturn(false);
+		$coreSync->expects($this->never())->method('sync');
+
+		$this->assertSame(expected: [], actual: $this->make(coreSync: $coreSync)->catchUpNextcloud());
+	}//end testASyncedSetWhoseNameIsWrittenIsLeftAlone()
+
+	/**
 	 * The job runs the catch-up.
 	 *
 	 * @return void
