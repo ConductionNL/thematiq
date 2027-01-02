@@ -3533,89 +3533,146 @@
 	 * @return {void}
 	 */
 	function interact(stage, target) {
-		// The actions menu: its trigger is the whole point of an actions menu,
-		// and it did nothing at all.
-		var toggle = target.closest('.nldesign-pg-actions .action-item__menutoggle')
-		if (toggle !== null) {
-			var menu = toggle.closest('.nldesign-pg-actions')
-			var closed = menu.classList.toggle('is-closed')
-			toggle.setAttribute('aria-expanded', closed ? 'false' : 'true')
-			say(
-				stage,
-				closed ? t('thematiq', 'Menu closed') : t('thematiq', 'Menu opened'),
-			)
-			return
-		}
-
-		// Choosing from the select writes the choice into the field.
-		var option = target.closest('.nldesign-pg-option')
-		if (option !== null) {
-			var field = stage.querySelector('.nldesign-pg-select')
-			if (field !== null) {
-				setLabel(field, firstLine(option))
-			}
-			var options = option.closest(OPTIONS.group)
-			if (options !== null) {
-				pick(options, option, OPTIONS.row, OPTIONS.on)
-			}
-			// The name is the specimen's own label and stays in the language the
-			// drawing is in; the sentence around it is the instrument speaking.
-			say(
-				stage,
-				t('thematiq', '{name} selected', {
-					name: firstLine(option),
-				}),
-			)
-			return
-		}
-
-		// Picking a menu item closes the menu behind it, the way a menu does.
-		var item = target.closest('.nldesign-pg-action')
-		if (item !== null) {
-			var owner = item.closest('.nldesign-pg-actions')
-			if (owner !== null) {
-				owner.classList.add('is-closed')
-			}
-			say(stage, t('thematiq', '{name} selected', { name: firstLine(item) }))
-			return
-		}
-
-		var choice = target.closest('.nldesign-pg-choice')
-		if (choice !== null) {
-			// A click on the label is followed by the browser's own click on
-			// the input it names, which lands here as well. Answering both
-			// flipped the choice twice and left it where it was.
-			var label = target.closest('label')
-			if (label !== null && choice.contains(label) && label.htmlFor !== '') {
+		// Tried in this order; the first that recognises the clicked element answers it.
+		var handlers = [
+			toggleActionsMenu,
+			chooseOption,
+			pickMenuItem,
+			flipChoice,
+			pickInSet,
+		]
+		for (var i = 0; i < handlers.length; i++) {
+			if (handlers[i](stage, target)) {
 				return
 			}
-			toggleChoice(choice)
-			say(
-				stage,
-				choice.classList.contains('checkbox-radio-switch--checked')
-					? t('thematiq', 'Switched on')
-					: t('thematiq', 'Switched off'),
-			)
-			return
 		}
+	}
 
-		// Everything that is one of a set: rows, entries, tabs, crumbs.
+	/**
+	 * The actions menu: its trigger is the whole point of an actions menu,
+	 * and it did nothing at all.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was the menu's trigger.
+	 */
+	function toggleActionsMenu(stage, target) {
+		var toggle = target.closest('.nldesign-pg-actions .action-item__menutoggle')
+		if (toggle === null) {
+			return false
+		}
+		var menu = toggle.closest('.nldesign-pg-actions')
+		var closed = menu.classList.toggle('is-closed')
+		toggle.setAttribute('aria-expanded', closed ? 'false' : 'true')
+		say(
+			stage,
+			closed ? t('thematiq', 'Menu closed') : t('thematiq', 'Menu opened'),
+		)
+		return true
+	}
+
+	/**
+	 * Choosing from the select writes the choice into the field.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was on an option.
+	 */
+	function chooseOption(stage, target) {
+		var option = target.closest('.nldesign-pg-option')
+		if (option === null) {
+			return false
+		}
+		var field = stage.querySelector('.nldesign-pg-select')
+		if (field !== null) {
+			setLabel(field, firstLine(option))
+		}
+		var options = option.closest(OPTIONS.group)
+		if (options !== null) {
+			pick(options, option, OPTIONS.row, OPTIONS.on)
+		}
+		// The name is the specimen's own label and stays in the language the
+		// drawing is in; the sentence around it is the instrument speaking.
+		say(
+			stage,
+			t('thematiq', '{name} selected', {
+				name: firstLine(option),
+			}),
+		)
+		return true
+	}
+
+	/**
+	 * Picking a menu item closes the menu behind it, the way a menu does.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was on a menu item.
+	 */
+	function pickMenuItem(stage, target) {
+		var item = target.closest('.nldesign-pg-action')
+		if (item === null) {
+			return false
+		}
+		var owner = item.closest('.nldesign-pg-actions')
+		if (owner !== null) {
+			owner.classList.add('is-closed')
+		}
+		say(stage, t('thematiq', '{name} selected', { name: firstLine(item) }))
+		return true
+	}
+
+	/**
+	 * A checkbox, radio or switch flips.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click was on a choice.
+	 */
+	function flipChoice(stage, target) {
+		var choice = target.closest('.nldesign-pg-choice')
+		if (choice === null) {
+			return false
+		}
+		// A click on the label is followed by the browser's own click on
+		// the input it names, which lands here as well. Answering both
+		// flipped the choice twice and left it where it was.
+		var label = target.closest('label')
+		if (label !== null && choice.contains(label) && label.htmlFor !== '') {
+			return true
+		}
+		toggleChoice(choice)
+		say(
+			stage,
+			choice.classList.contains('checkbox-radio-switch--checked')
+				? t('thematiq', 'Switched on')
+				: t('thematiq', 'Switched off'),
+		)
+		return true
+	}
+
+	/**
+	 * Everything that is one of a set: rows, entries, tabs, crumbs.
+	 *
+	 * @param {Element} stage The stage element.
+	 * @param {Element} target The clicked element.
+	 * @return {boolean} Whether the click selected a row of a set.
+	 */
+	function pickInSet(stage, target) {
 		for (var i = 0; i < PICKABLE.length; i++) {
 			var group = PICKABLE[i]
 			var row = target.closest(group.row)
-			if (row === null) {
-				continue
+			var within = row === null ? null : row.closest(group.group)
+			if (within !== null) {
+				pick(within, row, group.row, group.on)
+				say(
+					stage,
+					t('thematiq', '{name} selected', { name: firstLine(row) }),
+				)
+				return true
 			}
-
-			var within = row.closest(group.group)
-			if (within === null) {
-				continue
-			}
-
-			pick(within, row, group.row, group.on)
-			say(stage, t('thematiq', '{name} selected', { name: firstLine(row) }))
-			return
 		}
+		return false
 	}
 
 	/**
