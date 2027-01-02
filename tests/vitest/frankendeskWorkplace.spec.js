@@ -801,7 +801,10 @@ describe('the La Frankendesk navigation create button', () => {
 				})
 			}
 		})
-		expect(out.height).toBe('40px')
+		// The set has no create button rule of its own: the 40px and the fill are
+		// the shared --thematiq-nav-create-button-sized and -fill rules, by tokens
+		// (tests/vitest/navCreateButtonBox.spec.js).
+		expect(out).toEqual({})
 		// The 15px type is the shared --thematiq-nav-create-button-type rule, by tokens.
 		const tokens = {}
 		CSS.walkRules((rule) => {
@@ -813,9 +816,9 @@ describe('the La Frankendesk navigation create button', () => {
 		})
 		expect(tokens['--thematiq-nav-create-button-type']).toBe('1')
 		expect(tokens['--thematiq-nav-create-button-font-size']).toBe('15px')
-		expect(out['font-size']).toBeUndefined()
-		expect(out['background-color']).toBe('var(--frankendesk-workplace-button)')
-		expect(out.color).toBe('var(--frankendesk-workplace-button-text)')
+		expect(tokens['--thematiq-nav-create-button-sized']).toBe('1')
+		expect(tokens['--thematiq-nav-create-button-height']).toBe('40px')
+		expect(tokens['--thematiq-nav-create-button-fill']).toBe('1')
 	})
 })
 

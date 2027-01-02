@@ -529,15 +529,19 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(open.body).toContain('background-color: transparent !important')
-		const create = nav.find((rule) =>
-			rule.selector.endsWith('.cn-app-nav__primary-action .button-vue'),
+		// The set has no create button rule: the fill and the full width are the
+		// shared --thematiq-nav-create-button-fill and -full rules, by token
+		// (tests/vitest/navCreateButtonBox.spec.js), and 48px and square the
+		// shared --thematiq-nav-new-sized rule (tests/vitest/navNewSized.spec.js).
+		expect(
+			nav.find((rule) =>
+				rule.selector.endsWith('.cn-app-nav__primary-action .button-vue'),
+			),
+		).toBeUndefined()
+		expect(overrides).toContain('--thematiq-nav-create-button-fill: 1')
+		expect(overrides).toContain(
+			'--thematiq-nav-create-button-fill-color: var(--nldesign-color-primary)',
 		)
-		// 48px and square come from the shared --thematiq-nav-new-sized rule
-		// (tests/vitest/navNewSized.spec.js); the set draws the fill.
-		expect(create.body).toContain(
-			'background-color: var(--nldesign-color-primary) !important',
-		)
-		expect(create.body).not.toContain('border-radius')
 	})
 
 	it('draws a navigation count as a 24px pill on the primary, the attention count donkergeel 500 with ink figures', () => {
@@ -603,7 +607,8 @@ describe('the Rijkshuisstijl override layer', () => {
 		expect(
 			rules.find(
 				(rule) =>
-					rule.selector === `${NAV} #app-navigation-vue .app-navigation-entry__name`,
+					rule.selector
+					=== `${NAV} #app-navigation-vue .app-navigation-entry__name`,
 			),
 		).toBeUndefined()
 		const idle = rules.find((rule) =>
