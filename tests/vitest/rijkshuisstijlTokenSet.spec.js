@@ -617,13 +617,13 @@ describe('the Rijkshuisstijl override layer', () => {
 			),
 		)
 		expect(open.body).toContain('font-weight: 700 !important')
-		const advanced = find(
-			`${NAV} #app-navigation-vue [data-testid='cn-nav-settings'] > div:first-child > .button-vue`,
-		)
-		expect(advanced.body).toContain('height: 54px !important')
-		expect(advanced.body).toContain('font-size: 20px !important')
-		expect(advanced.body).toContain(
-			'color: var(--rijkshuisstijl-color-foreground-link) !important',
+		// its 54px row and 20px label are the shared --thematiq-nav-settings-button rule
+		const sheet = read('css/token-overrides/rijkshuisstijl.css')
+		expect(sheet).toMatch(/--thematiq-nav-settings-button:\s*1;/)
+		expect(sheet).toMatch(/--thematiq-nav-settings-button-height:\s*54px;/)
+		expect(sheet).toMatch(/--thematiq-nav-settings-button-font-size:\s*20px;/)
+		expect(sheet).toMatch(
+			/--thematiq-nav-settings-button-color:\s*var\(--rijkshuisstijl-color-foreground-link\);/,
 		)
 	})
 
@@ -642,12 +642,11 @@ describe('the Rijkshuisstijl override layer', () => {
 			expect(rule.body, rule.selector).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i)
 			expect(rule.body, rule.selector).not.toMatch(/border-radius:\s*[1-9]/)
 		}
-		const title = cards.find((rule) =>
-			rule.selector.endsWith('.cn-widget-wrapper__title'),
-		)
-		expect(title.body).toContain('font-size: 24px !important')
-		expect(title.body).toContain(
-			'color: var(--nldesign-color-primary) !important',
+		// The title is the shared rule (--thematiq-widget-title-text), fed by tokens.
+		const css = read('css/token-overrides/rijkshuisstijl.css')
+		expect(css).toContain('--thematiq-widget-title-size: 24px;')
+		expect(css).toContain(
+			'--thematiq-widget-title-color: var(--nldesign-color-primary);',
 		)
 	})
 

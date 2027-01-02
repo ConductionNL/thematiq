@@ -139,6 +139,8 @@
    css/ depth, not to this file (LogoLayerService explains the rule), so it
    is ../img/, not ../../img/. */
 :root {
+	/* Navigation: the settings foldout's 20px icon (--thematiq-nav-settings-icon-fixed). */
+	--thematiq-nav-settings-icon-fixed: 1;
 	/* Widgets: a list card's body inset under a rule (--thematiq-widget-list-ruled). */
 	--thematiq-widget-list-ruled: 1;
 	/* Brand: the login title in the workplace ink (--thematiq-login-title-colored). */
@@ -159,6 +161,8 @@
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-caption-capitals: 1;
+	--thematiq-nav-caption-inset-fixed: 1;
+	--thematiq-nav-caption-inset-start: 10px;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-launchpad-column-fixed: 1;
 	--thematiq-launchpad-column-pad: 24px;
@@ -174,8 +178,17 @@
 	--thematiq-nav-caption-spaced: 1;
 	--thematiq-nav-caption-margin-top: 22px;
 	--thematiq-nav-list-gap-fixed: 1;
+	--thematiq-nav-list-padded: 1;
+	--thematiq-nav-list-padding: 8px 14px;
 	--thematiq-nav-primary-inset: 1;
 	--thematiq-nav-primary-pad: 20px 14px 14px;
+	--thematiq-nav-settings-button: 1;
+	--thematiq-nav-settings-button-height: 40px;
+	--thematiq-nav-settings-button-padding: 0 0 0 12px;
+	--thematiq-nav-settings-button-font-size: 15px;
+	--thematiq-nav-create-button-type: 1;
+	--thematiq-nav-create-button-font-size: 15px;
+	--thematiq-nav-create-button-font-weight: 500;
 	--frankendesk-workplace-ground: #f6f6f6;
 	--thematiq-page-watermark-image: url('../img/illustrations/europe_opensource-tone.svg');
 	--thematiq-page-watermark-width: 440px;
@@ -435,6 +448,9 @@
 /* ---------------------------------------------------------------- */
 
 :root body#body-login {
+	/* The hairline above the intro's "this device" button. */
+	--thematiq-login-device-rule: 1px solid var(--frankendesk-workplace-line);
+
 	background-color: var(--frankendesk-workplace-ground) !important;
 }
 
@@ -544,11 +560,11 @@
 	--thematiq-login-sso-radius: 0;
 	--thematiq-login-sso-font-size: 15px;
 	--thematiq-login-sso-font-weight: 500;
+	--thematiq-login-sso-text: var(--frankendesk-workplace-button-text);
 
-	/* Brand: the button colours and the label flush with the icon. */
+	/* Brand: the button colour and the label flush with the icon. */
 	padding-inline: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
 }
 
 :root
@@ -557,15 +573,6 @@
 	> #alternative-logins
 	.button-vue:hover {
 	background-color: var(--frankendesk-workplace-button-hover) !important;
-}
-
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-sso]:not(#header)
-	> #alternative-logins
-	.button-vue__text {
-	color: var(--frankendesk-workplace-button-text) !important;
-	font-weight: 500 !important;
 }
 
 /* The SSO icon 10px before the button's words (board SignIn). */
@@ -675,14 +682,6 @@
 	color: var(--frankendesk-workplace-link) !important;
 }
 
-:root
-	body#body-login
-	.guest-box.login-box[data-thematiq-login-intro]:not(#header)
-	.login-box__wrapper
-	> .button-vue--vue-tertiary:not(#lost-password) {
-	border-top-color: var(--frankendesk-workplace-line) !important;
-}
-
 /* The parts under the card: white tiles with a hairline, blue icons. */
 :root body#body-login .thematiq-login-parts__icon {
 	border-color: var(--frankendesk-workplace-line);
@@ -713,6 +712,63 @@
 	/* The menu footer and its settings link: shared rules in app-menu.css. */
 	--thematiq-app-menu-active-label-weight: 500;
 	--thematiq-app-menu-entry-fixed: 1;
+	/* The menu panel, its cards and its entries: shared rules in app-menu.css,
+	   tokens here on the body so the dark scheme's values apply. */
+	--thematiq-app-menu-width: 760px;
+	--thematiq-app-menu-padding: 20px 24px 18px;
+	--thematiq-app-menu-glyph-size: 26px;
+	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
+	--thematiq-app-menu-radius: 0;
+	--thematiq-app-menu-title-margin: 0;
+	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
+	--thematiq-app-menu-title-size: 18px;
+	--thematiq-app-menu-title-row-end: 6px;
+	--thematiq-app-menu-section-fixed: 1;
+	--thematiq-app-menu-section-margin-start: 6px;
+	--thematiq-app-menu-section-pad: 18px;
+	--thematiq-app-menu-section-band: var(--frankendesk-workplace-band) top / 100%
+		var(--frankendesk-workplace-band-height) no-repeat;
+	--thematiq-app-menu-section-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-section-size: 12px;
+	--thematiq-app-menu-section-tracking: 0.04em;
+	--thematiq-app-menu-note-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-count-size: 14px;
+	--thematiq-app-menu-shadow:
+		0 8px 24px
+			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
+		0 2px 6px
+			color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
+	--thematiq-app-menu-card-fixed: 1;
+	--thematiq-app-menu-card-line: var(--frankendesk-workplace-line);
+	--thematiq-app-menu-card-ground: var(--frankendesk-workplace-card);
+	--thematiq-app-menu-card-hover-line: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-card-active-line: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-card-active-ground: var(--frankendesk-workplace-active);
+	--thematiq-app-menu-entry-tokens: 1;
+	--thematiq-app-menu-entry-square: 1;
+	--thematiq-app-menu-entry-box: border-box;
+	--thematiq-app-menu-entry-size: 44px;
+	--thematiq-app-menu-entry-margin: 0;
+	--thematiq-app-menu-entry-ground: var(--frankendesk-workplace-soft);
+	--thematiq-app-menu-entry-ink: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-entry-svg-size: 26px;
+	--thematiq-app-menu-entry-label-ink: var(--frankendesk-workplace-ink);
+	--thematiq-app-menu-entry-note-ink: var(--frankendesk-workplace-muted);
+	--thematiq-app-menu-entry-note-wrap: normal;
+	--thematiq-app-menu-entry-active-ground: var(--frankendesk-workplace-card);
+	--thematiq-app-menu-entry-active-ink: var(--frankendesk-workplace-link);
+	--thematiq-app-menu-entry-external-ground: var(--frankendesk-workplace-hover);
+	--thematiq-app-menu-entry-external-ink: var(--frankendesk-workplace-text);
+	--thematiq-app-menu-tile-display: flex;
+	--thematiq-app-menu-tile-direction: column;
+	--thematiq-app-menu-tile-align: center;
+	--thematiq-app-menu-tile-justify: flex-start;
+	--thematiq-app-menu-tile-gap: 6px;
+	--thematiq-app-menu-tile-min-height: 0;
+	--thematiq-app-menu-tile-padding: 14px 10px 12px;
+	--thematiq-app-menu-tile-radius: 0;
+	--thematiq-app-menu-tile-text-align: center;
+	--thematiq-app-menu-tile-text-self: center;
 	--thematiq-app-menu-footer-fixed: 1;
 	--thematiq-app-menu-footer-gap: 6px;
 	--thematiq-app-menu-footer-pad: 12px;
@@ -815,15 +871,15 @@
 /* A group caption: 12px bold capitals in the subtle grey, tracked 0.04em.
  * The NL Design text sheet paints every span with an id-strength rule that
  * reads --nldesign-color-on-surface first. */
-:root :is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+:root body {
+	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
 	--thematiq-nav-caption-tracking: 0.04em;
-
-	padding-inline: 10px 0 !important;
 }
 
-/* The create button at the top: 40px, blue with white 15px medium words,
+/* The create button at the top: 40px, blue with white 15px medium words (the
+ * 15px medium type is the shared --thematiq-nav-create-button-type rule),
  * square corners (board Sidebar). The light workplace layout draws it 34px and
  * 14px. */
 :root
@@ -838,8 +894,6 @@
 	border-radius: 0 !important;
 	background-color: var(--frankendesk-workplace-button) !important;
 	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -849,8 +903,6 @@
 	.button-vue
 	:is(.button-vue__text, .button-vue__icon) {
 	color: var(--frankendesk-workplace-button-text) !important;
-	font-size: 15px !important;
-	font-weight: 500 !important;
 }
 
 :root
@@ -882,13 +934,9 @@
  * 14px, so the create button and every row stand 14px in from the panel's
  * sides, the button 20px from its top and 22px above the first row; rows
  * follow each other with only their own 2px (no list gap); a caption's words
- * start 10px into the row column, level with the rows' icons. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	:is(.app-navigation__list, .cn-app-nav__footer-list) {
-	padding: 8px 14px !important;
-}
+ * start 10px into the row column, level with the rows' icons. The lists'
+ * 8px 14px padding is the shared --thematiq-nav-list-padded rule (tokens in
+ * :root above). */
 
 /* The foot opens with the seam's own 12px, not the list's 8px. */
 :root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
@@ -912,25 +960,9 @@
 	padding-inline: 0 !important;
 }
 
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	> .button-vue {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-text);
-
-	width: 100% !important;
-	height: 40px !important;
-	min-height: 40px !important;
-	padding: 0 0 0 12px !important;
-	border: 0 !important;
-	background: transparent !important;
-	color: var(--frankendesk-workplace-text) !important;
-	font-size: 15px !important;
-	font-weight: 400 !important;
-}
-
+/* The button's 40px row, 12px padding and 15px regular label are the shared
+ * --thematiq-nav-settings-button rule (tokens in :root above), which also
+ * draws its colour from --thematiq-nav-settings-button-color, set on body. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue
@@ -940,18 +972,6 @@
 	:is(.button-vue__text, .button-vue__icon) {
 	margin: 0 !important;
 	padding: 0 !important;
-	color: var(--frankendesk-workplace-text) !important;
-	font-size: 15px !important;
-	font-weight: 400 !important;
-}
-
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	[data-testid='cn-nav-settings']
-	> :first-child
-	.button-vue__icon {
-	height: 20px !important;
 }
 
 :root
@@ -1347,11 +1367,10 @@ html {
 	--lp-title-summary-size: 16px;
 }
 
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__date {
-	font-size: 14px;
-	color: var(--frankendesk-workplace-subtle) !important;
+body {
+	--thematiq-title-band-text: 1;
+	--thematiq-title-band-date-color: var(--frankendesk-workplace-subtle);
+	--thematiq-title-band-summary-color: var(--frankendesk-workplace-text);
 }
 
 #app-content-vue
@@ -1361,13 +1380,6 @@ html {
 	line-height: 1.25 !important;
 	letter-spacing: 0 !important;
 	color: var(--frankendesk-workplace-ink) !important;
-}
-
-#app-content-vue
-	.lp-title-widget:has(.lp-title-widget__figures)
-	.lp-title-widget__summary {
-	font-weight: 400;
-	color: var(--frankendesk-workplace-text) !important;
 }
 
 /* The status pills in a card's record list (board LpToday's "Mijn zaken": .f
@@ -2347,123 +2359,6 @@ html {
    is a set token, so the dark scheme follows. Only this set loads the file:
    kvk, zuiddrecht and every other set keep their menu.
    ================================================================ */
-:root body:not(#body-login) .app-menu__popover-base {
-	--thematiq-app-menu-width: 760px;
-	--thematiq-app-menu-padding: 20px 24px 18px;
-	--thematiq-app-menu-glyph-size: 26px;
-	--thematiq-app-menu-border-color: var(--frankendesk-workplace-line);
-	--thematiq-app-menu-radius: 0;
-	--thematiq-app-menu-title-margin: 0;
-	--thematiq-app-menu-title-color: var(--frankendesk-workplace-ink);
-	--thematiq-app-menu-title-size: 18px;
-	--thematiq-app-menu-title-row-end: 6px;
-	--thematiq-app-menu-section-fixed: 1;
-	--thematiq-app-menu-section-margin-start: 6px;
-	--thematiq-app-menu-section-pad: 18px;
-	--thematiq-app-menu-section-band: var(--frankendesk-workplace-band) top / 100%
-		var(--frankendesk-workplace-band-height) no-repeat;
-	--thematiq-app-menu-section-ink: var(--frankendesk-workplace-muted);
-	--thematiq-app-menu-section-size: 12px;
-	--thematiq-app-menu-section-tracking: 0.04em;
-	--thematiq-app-menu-note-ink: var(--frankendesk-workplace-muted);
-	--thematiq-app-menu-count-size: 14px;
-	--thematiq-app-menu-shadow:
-		0 8px 24px
-			color-mix(in srgb, var(--frankendesk-workplace-ink) 10%, transparent),
-		0 2px 6px
-			color-mix(in srgb, var(--frankendesk-workplace-ink) 6%, transparent);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item {
-	/* Shape: the shared stacked tile in css/app-menu.css reads these. */
-	--thematiq-app-menu-tile-display: flex;
-	--thematiq-app-menu-tile-direction: column;
-	--thematiq-app-menu-tile-align: center;
-	--thematiq-app-menu-tile-justify: flex-start;
-	--thematiq-app-menu-tile-gap: 6px;
-	--thematiq-app-menu-tile-min-height: 0;
-	--thematiq-app-menu-tile-padding: 14px 10px 12px;
-	--thematiq-app-menu-tile-radius: 0;
-	--thematiq-app-menu-tile-text-align: center;
-	--thematiq-app-menu-tile-text-self: center;
-
-	/* Brand: the card's line and ground. */
-	border: 1px solid var(--frankendesk-workplace-line);
-	background: var(--frankendesk-workplace-card);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item:hover {
-	border-color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__circle {
-	box-sizing: border-box;
-	width: 44px;
-	height: 44px;
-	margin: 0;
-	border-radius: 0;
-	background: var(--frankendesk-workplace-soft);
-	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__circle
-	svg {
-	width: 26px;
-	height: 26px;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.app-item__label {
-	color: var(--frankendesk-workplace-ink);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item
-	.thematiq-app-menu__description {
-	color: var(--frankendesk-workplace-muted);
-	white-space: normal;
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item.app-item--active {
-	border-color: var(--frankendesk-workplace-link);
-	background: var(--frankendesk-workplace-active);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.app-item--active
-	.app-item__circle,
 :root
 	body:not(#body-login)
 	.app-menu__popover-base
@@ -2482,16 +2377,6 @@ html {
 	.app-item__circle {
 	background: var(--frankendesk-workplace-soft);
 	color: var(--frankendesk-workplace-link);
-}
-
-:root
-	body:not(#body-login)
-	.app-menu__popover-base
-	.app-menu__grid[data-thematiq-app-menu]
-	> a.thematiq-app-menu__external
-	.app-item__circle {
-	background: var(--frankendesk-workplace-hover);
-	color: var(--frankendesk-workplace-text);
 }
 
 /* An external entry's name in the ink like every other tile (board AppMenu);

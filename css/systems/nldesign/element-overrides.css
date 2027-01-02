@@ -1425,6 +1425,35 @@ body:not(#body-login) #notifications .header-menu__wrapper {
 	}
 }
 
+/* NAVIGATION CREATE BUTTON TYPE: `--thematiq-nav-new-font: 1` (1 Jan 2027,
+ * from baarn and kvk). Both sets drew the create button's label in their own
+ * size and weight, each with a copy of the same two rules for both markups.
+ * With the flag the button takes --thematiq-nav-new-font-size and
+ * --thematiq-nav-new-font-weight, and its label the same; a set that
+ * sets the flag sets both tokens. `:root` lifts the rule above the shell
+ * canon's 14px semibold, which loads later. The weight carries !important as
+ * the sets' own rules did. tests/vitest/navNewFont.spec.js holds it. */
+@container style(--thematiq-nav-new-font: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-new, .cn-app-nav__primary-action)
+		.button-vue {
+		font-size: var(--thematiq-nav-new-font-size);
+		font-weight: var(--thematiq-nav-new-font-weight) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation-new, .cn-app-nav__primary-action)
+		.button-vue
+		:is(.button-vue__text, span) {
+		font-size: var(--thematiq-nav-new-font-size);
+		font-weight: var(--thematiq-nav-new-font-weight) !important;
+	}
+}
+
 /* NAVIGATION FOOTER ENTRIES: `--thematiq-nav-footer-sized: 1` (23 Dec 2026,
  * from baarn and zuiddrecht). The entries under the navigation (Settings,
  * Help) in the shared app shell's `.cn-app-nav__footer-list`: one row height

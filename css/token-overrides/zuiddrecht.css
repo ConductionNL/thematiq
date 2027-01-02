@@ -70,11 +70,16 @@
 	--thematiq-header-title-tight: 1;
 	--thematiq-nav-settings-entry: 1;
 	--thematiq-nav-count-badge: 1;
+	--thematiq-nav-count-background: var(
+		--nldesign-component-navigation-badge-background-color
+	);
+	--thematiq-nav-count-color: var(--nldesign-component-navigation-badge-color);
 	--thematiq-nav-workspace-grey: 1;
 	--thematiq-nav-icon-size: 20px;
 	--thematiq-nav-icon-fixed: 1;
 	--thematiq-nav-caption-fixed: 1;
 	--thematiq-nav-caption-block: 1;
+	--thematiq-nav-caption-ellipsis: 1;
 	--thematiq-nav-caption-capitals: 1;
 	--thematiq-nav-link-fixed: 1;
 	--thematiq-nav-column-fixed: 1;
@@ -129,16 +134,14 @@ body {
  * initials (17-22px radius on 34-44px) and round status marks, and Ruben's
  * 27 Nov decision keeps avatars round on every surface. */
 
-/* The captions: small capitals in grey. */
-#app-navigation-vue .app-navigation-caption__name,
-.app-navigation .app-navigation-caption__name {
+/* The captions: small capitals in grey (the capitals flag is in the block
+ * above). */
+:root body {
 	--thematiq-nav-caption-color: var(
 		--nldesign-color-text-muted,
 		var(--color-text-maxcontrast)
 	);
 	--thematiq-nav-caption-tracking: 0.06em;
-
-	text-transform: uppercase;
 }
 
 /* The card at the foot of the navigation (DqSidebar "Dag afsluiten"): its
@@ -336,14 +339,6 @@ body {
 /* A group caption: 12px small capitals in grey, 6px above its first entry
  * and 20px under the group before it. */
 
-/* The caption's box (a plain 16px line, also for a caption drawn as a
- * heading) comes from --thematiq-nav-caption-block in css/component-scopes.css. */
-:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
 /* An entry: 10px in from its edge, a 20px icon 12px from the label; the selected
  * one is the soft style's (navigation-active-soft.css). The 34px row comes from
  * the shared layer (workplace-layout.css, --tq-row), so it is not repeated here. */
@@ -364,17 +359,8 @@ body {
 }
 
 /* The count: light blue with deep-blue figures. Its 22px circle (a pill past
- * two figures) comes from `--thematiq-nav-count-badge: 1`. The NL Design
- * element sheet paints every `div` outside the header with an id-strength
- * rule, so this carries three. */
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.counter-bubble__counter:not(#header *) {
-	background-color: var(
-		--nldesign-component-navigation-badge-background-color
-	) !important;
-	color: var(--nldesign-component-navigation-badge-color) !important;
-}
+ * two figures) and its colours come from `--thematiq-nav-count-badge: 1` and
+ * the count colour tokens in the root block above. */
 
 /* The card ("Dag afsluiten") sits at the foot of the column
  * (`--thematiq-nav-card-docked: 1`), on the workspace grey with the cards'

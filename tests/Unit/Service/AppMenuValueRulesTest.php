@@ -83,10 +83,10 @@ class AppMenuValueRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPinnedIsCapped(): void {
-		$keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+		$keys = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 		$result = (new AppMenuValueRules(null))->check('pinned', $keys);
 		self::assertCount(AppMenuSettings::MAX_PINNED, $result);
-		self::assertSame(['a', 'b', 'c', 'd', 'e'], $result);
+		self::assertSame(['a', 'b', 'c', 'd', 'e', 'f'], $result);
 	}//end testPinnedIsCapped()
 
 	/**

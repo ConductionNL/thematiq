@@ -333,26 +333,26 @@ final class AppMenuPolicyTest extends TestCase {
 	}//end testTheAdministratorsPinsStay()
 
 	/**
-	 * Scenario: five pins in total, the administrator's first.
+	 * Scenario: six pins in total, the administrator's first.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/apps-menu-personal-policy/specs/apps-menu-settings/spec.md#requirement-an-additive-list-keeps-the-administrators-entries-req-tqpp-003
 	 */
-	public function testFivePinsInTotal(): void {
+	public function testSixPinsInTotal(): void {
 		$settings = $this->settings();
 		$settings->saveDefaults(
 			values: ['pinned' => ['intranet', 'mail', 'calendar', 'files'], 'personalPolicy' => ['pinned' => 'additive']],
 			known: self::KNOWN
 		);
-		$stored = $settings->saveOverrides(userId: 'anna', values: ['pinned' => ['deck', 'talk']], known: self::KNOWN);
-		$this->assertSame(expected: ['deck'], actual: $stored['pinned']);
-		$this->assertSame(expected: ['intranet', 'mail', 'calendar', 'files', 'deck'], actual: $settings->effective(userId: 'anna')['pinned']);
+		$stored = $settings->saveOverrides(userId: 'anna', values: ['pinned' => ['deck', 'talk', 'photos']], known: self::KNOWN);
+		$this->assertSame(expected: ['deck', 'talk'], actual: $stored['pinned']);
+		$this->assertSame(expected: ['intranet', 'mail', 'calendar', 'files', 'deck', 'talk'], actual: $settings->effective(userId: 'anna')['pinned']);
 
 		// Pins stored while the key was free are cut too.
 		$this->user['anna']['menu.pinned'] = '["talk","deck","photos"]';
-		$this->assertSame(expected: ['intranet', 'mail', 'calendar', 'files', 'talk'], actual: $settings->effective(userId: 'anna')['pinned']);
-	}//end testFivePinsInTotal()
+		$this->assertSame(expected: ['intranet', 'mail', 'calendar', 'files', 'talk', 'deck'], actual: $settings->effective(userId: 'anna')['pinned']);
+	}//end testSixPinsInTotal()
 
 	/**
 	 * Scenario: an app the administrator hid stays hidden.

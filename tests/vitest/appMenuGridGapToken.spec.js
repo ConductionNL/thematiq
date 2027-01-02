@@ -33,7 +33,7 @@ function bodies(css, end) {
 }
 
 const GRID = /\.app-menu__grid\[data-thematiq-app-menu\]\s*$/
-const PANEL = /\.app-menu__popover-base\s*$/
+const PANEL = /:root body:not\(#body-login\)$/
 
 describe('the gap between the tiles of the apps menu', () => {
 	it('is read from --thematiq-app-menu-grid-gap by the base, 8px by default', () => {

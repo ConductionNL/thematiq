@@ -83,6 +83,53 @@ describe('shared login card rules read tokens', () => {
 		expect(d['font-weight']).toBe(
 			'var(--thematiq-login-sso-font-weight, 600) !important',
 		)
+		expect(d.color).toMatch(
+			/^var\(\s*--thematiq-login-sso-text,\s*var\(--color-primary-element-text\)\s*\) !important$/,
+		)
+	})
+
+	it('the SSO button label follows the button tokens', () => {
+		const d = shared('> #alternative-logins .button-vue__text')
+		expect(d['font-weight']).toBe(
+			'var(--thematiq-login-sso-font-weight, 600) !important',
+		)
+		expect(d.color).toMatch(
+			/^var\(\s*--thematiq-login-sso-text,\s*var\(--color-primary-element-text\)\s*\) !important$/,
+		)
+	})
+
+	it('no set repeats the SSO label rule', () => {
+		for (const set of ['frankendesk', 'rijkshuisstijl']) {
+			const d = declsFor(
+				`css/token-overrides/${set}.css`,
+				(s) => s.endsWith('> #alternative-logins .button-vue__text'),
+			)
+			expect(d).toEqual({})
+		}
+		const f = declsFor(
+			'css/token-overrides/frankendesk.css',
+			(s) => s.endsWith('> #alternative-logins .button-vue'),
+		)
+		expect(f['--thematiq-login-sso-text']).toBe(
+			'var(--frankendesk-workplace-button-text)',
+		)
+	})
+
+	it('frankendesk draws the device button rule with the token', () => {
+		const rule = declsFor(
+			'css/token-overrides/frankendesk.css',
+			(s) => s.endsWith('.button-vue--vue-tertiary:not(#lost-password)'),
+		)
+		expect(rule).toEqual({})
+		const body = declsFor(
+			'css/token-overrides/frankendesk.css',
+			(s) => s === ':root body#body-login',
+		)
+		expect(body['--thematiq-login-device-rule']).toBe(
+			'1px solid var(--frankendesk-workplace-line)',
+		)
+		expect(shared('.button-vue--vue-tertiary:not(#lost-password)')['border-top'])
+			.toMatch(/^var\(\s*--thematiq-login-device-rule,\s*1px solid var\(--color-border\)\s*\) !important$/)
 	})
 })
 
@@ -127,5 +174,63 @@ describe('sets keep token values, not their own shape declarations', () => {
 		for (const p of gone) {
 			expect(d[p]).toBeUndefined()
 		}
+	})
+})
+
+describe('the submit button words are one shared rule behind two flags', () => {
+	const WORDS = "body#body-login .login-form button[type='submit'] .button-vue__text"
+
+	/** The declarations of the shared words rule inside `@container <params>`. */
+	const flagged = (params) => {
+		const out = {}
+		postcss.parse(read('css/workplace-login.css')).walkAtRules('container', (at) => {
+			if (at.params !== params) {
+				return
+			}
+			at.walkRules((rule) => {
+				if (rule.selector.replace(/\s+/g, ' ').endsWith(WORDS)) {
+					rule.walkDecls((d) => {
+						out[d.prop] = d.value + (d.important ? ' !important' : '')
+					})
+				}
+			})
+		})
+		return out
+	}
+
+	it('sets size and weight from tokens, defaulting to 16px at 500, without !important', () => {
+		expect(flagged('style(--thematiq-login-submit-text-sized: 1)')).toEqual({
+			'font-size': 'var(--thematiq-login-submit-text-size, 16px)',
+			'font-weight': 'var(--thematiq-login-submit-text-weight, 500)',
+		})
+	})
+
+	it('sets the colour from a token only under its own flag', () => {
+		expect(flagged('style(--thematiq-login-submit-text-colored: 1)')).toEqual({
+			color: 'var(--thematiq-login-submit-text-color) !important',
+		})
+	})
+
+	it('has no unflagged copy, so a set without a flag keeps what it has today', () => {
+		expect(shared("button[type='submit'] .button-vue__text")).toEqual({})
+	})
+
+	it.each(['conduction-new', 'rijkshuisstijl'])('%s no longer declares the words rule', (set) => {
+		const found = []
+		postcss.parse(read(`css/token-overrides/${set}.css`)).walkRules((rule) => {
+			if (rule.selectors.some((s) => s.replace(/\s+/g, ' ').endsWith(WORDS))) {
+				found.push(rule.selector)
+			}
+		})
+		expect(found).toEqual([])
+	})
+
+	it('conduction-new raises only the size flag; rijkshuisstijl the colour flag with lintblauw', () => {
+		const cn = read('css/token-overrides/conduction-new.css')
+		const rk = read('css/token-overrides/rijkshuisstijl.css')
+		expect(cn).toMatch(/--thematiq-login-submit-text-sized: 1;/)
+		expect(cn).not.toMatch(/--thematiq-login-submit-text-colored/)
+		expect(rk).toMatch(/--thematiq-login-submit-text-colored: 1;/)
+		expect(rk).toMatch(/:root body#body-login \{[^}]*--thematiq-login-submit-text-color: var\(--nldesign-color-primary\);/)
 	})
 })

@@ -135,6 +135,7 @@ describe('pinned apps in the top bar', () => {
 
 	afterEach(() => {
 		vi.useRealTimers()
+		vi.restoreAllMocks()
 		if (window.thematiqAppMenuObserver) {
 			window.thematiqAppMenuObserver.disconnect()
 			delete window.thematiqAppMenuObserver
@@ -350,20 +351,48 @@ describe('pinned apps in the top bar', () => {
 		expect(posted[1].body.pins).toEqual([])
 	})
 
-	it('pins at most five apps', async () => {
+	it('pins at most six apps', async () => {
 		const grid = page()
 		installState({
 			labels: LABELS,
 			order: [],
-			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail'],
+			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts'],
 		})
 		await loadScript()
 
 		const deck = grid.querySelector('a[href*="/apps/deck/"]')
 		deck.focus()
 		altP(deck)
-		expect(pinned()).toHaveLength(5)
-		expect(live()).toBe('Je kunt maximaal 5 apps vastzetten.')
+		expect(pinned()).toHaveLength(6)
+		expect(live()).toBe('Je kunt maximaal 6 apps vastzetten.')
+	})
+
+	it('shows the chip and no drop slot when an app is dragged over a full bar, and pins nothing on release', async () => {
+		const grid = page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'dossiq', 'calendar', 'pipelinq', 'mail', 'contacts'],
+		})
+		await loadScript()
+		document.elementsFromPoint = () => []
+
+		const deck = grid.querySelector('a[href*="/apps/deck/"]')
+		pointer(deck, 'pointerdown', 300, 300)
+		pointer(document, 'pointermove', 300, 200)
+		pointer(document, 'pointermove', 300, 30)
+		expect(bar().querySelector('.thematiq-app-pins__drop')).toBeNull()
+		expect(document.querySelector('.thematiq-app-pins__drop-hint')).toBeNull()
+		expect(
+			document.querySelector('.thematiq-app-pins__ghost-hint').textContent,
+		).toBe('Je kunt maximaal 6 apps vastzetten.')
+
+		pointer(document, 'pointerup', 300, 30)
+		expect(document.querySelector('.thematiq-app-pins__ghost')).toBeNull()
+		expect(pinned()).toHaveLength(6)
+		expect(pinned()).not.toContain('deck')
+		vi.advanceTimersByTime(500)
+		expect(posted.filter((p) => p.url.endsWith('/pins'))).toHaveLength(0)
 	})
 
 	it('pins an app dragged onto the bar, with a drop slot and its hint', async () => {
@@ -451,6 +480,113 @@ describe('pinned apps in the top bar', () => {
 		const click = new MouseEvent('click', { bubbles: true, cancelable: true })
 		deck.dispatchEvent(click)
 		expect(click.defaultPrevented).toBe(true)
+	})
+
+	/** Give each drawn pin a 100px-wide box in drawn order, as a flex row would. */
+	function layOut() {
+		const original = HTMLElement.prototype.getBoundingClientRect
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+			function () {
+				if (this.matches('nav.thematiq-app-pins')) {
+					return { left: 0, right: 1000, width: 1000, top: 14, bottom: 54 }
+				}
+				if (!this.hasAttribute('data-thematiq-pin')) {
+					return original.call(this)
+				}
+				const i = Array.from(this.parentNode.children).indexOf(this)
+				return {
+					left: i * 100,
+					right: i * 100 + 100,
+					width: 100,
+					top: 14,
+					bottom: 54,
+				}
+			},
+		)
+		// jsdom has no layout, so the fold judged every pin unseen before the boxes existed.
+		Array.from(bar().querySelectorAll('a[data-thematiq-pin]')).forEach((a) => {
+			a.inert = false
+			a.removeAttribute('data-thematiq-folded')
+		})
+	}
+
+	it('moves a pin dragged along the bar, says so and saves the order', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck', 'mail'] })
+		await loadScript()
+		layOut()
+
+		const files = bar().querySelector('[data-thematiq-pin="files"]')
+		pointer(files, 'pointerdown', 50, 30)
+		pointer(document, 'pointermove', 150, 30)
+		pointer(document, 'pointermove', 260, 30)
+		expect(pinned()).toEqual(['deck', 'mail', 'files'])
+
+		pointer(document, 'pointerup', 260, 30)
+		expect(pinned()).toEqual(['deck', 'mail', 'files'])
+		expect(live()).toBe('Files staat nu op plaats 3 van 3.')
+		vi.advanceTimersByTime(500)
+		expect(posted.filter((p) => p.url.endsWith('/pins'))[0].body.pins).toEqual([
+			'deck',
+			'mail',
+			'files',
+		])
+	})
+
+	it('keeps a pin released on the bar after the last one', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck'] })
+		await loadScript()
+		layOut()
+
+		const files = bar().querySelector('[data-thematiq-pin="files"]')
+		pointer(files, 'pointerdown', 50, 30)
+		pointer(document, 'pointermove', 150, 30)
+		pointer(document, 'pointermove', 900, 30)
+		pointer(document, 'pointerup', 900, 30)
+		expect(pinned()).toEqual(['deck', 'files'])
+	})
+
+	it('keeps the place of a pin that is not drawn', async () => {
+		page()
+		installState({
+			labels: LABELS,
+			order: [],
+			pins: ['files', 'nosuchapp', 'deck'],
+		})
+		await loadScript()
+		expect(pinned()).toEqual(['files', 'deck'])
+		layOut()
+
+		const deck = bar().querySelector('[data-thematiq-pin="deck"]')
+		pointer(deck, 'pointerdown', 150, 30)
+		pointer(document, 'pointermove', 100, 30)
+		pointer(document, 'pointermove', 20, 30)
+		pointer(document, 'pointerup', 20, 30)
+		expect(pinned()).toEqual(['deck', 'files'])
+		vi.advanceTimersByTime(500)
+		expect(posted.filter((p) => p.url.endsWith('/pins'))[0].body.pins).toEqual([
+			'deck',
+			'nosuchapp',
+			'files',
+		])
+	})
+
+	it('changes nothing when a pin drag along the bar is cancelled', async () => {
+		page()
+		installState({ labels: LABELS, order: [], pins: ['files', 'deck', 'mail'] })
+		await loadScript()
+		layOut()
+
+		const files = bar().querySelector('[data-thematiq-pin="files"]')
+		pointer(files, 'pointerdown', 50, 30)
+		pointer(document, 'pointermove', 150, 30)
+		pointer(document, 'pointermove', 260, 30)
+		expect(pinned()).toEqual(['deck', 'mail', 'files'])
+		pointer(document, 'pointercancel', 260, 30)
+		expect(pinned()).toEqual(['files', 'deck', 'mail'])
+		vi.advanceTimersByTime(500)
+		expect(posted.filter((p) => p.url.endsWith('/pins'))).toHaveLength(0)
 	})
 
 	it('moves a pin with Alt and an arrow key and unpins it with Alt+P', async () => {

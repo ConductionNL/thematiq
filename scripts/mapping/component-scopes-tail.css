@@ -212,6 +212,32 @@
 	}
 }
 
+/* `--thematiq-nav-caption-inset-fixed: 1` (1 Jan 2027, from frankendesk): a
+ * navigation group caption is set in from its inline start by
+ * `--thematiq-nav-caption-inset-start` (0 by default) and not at its end. The
+ * !important keeps the set's earlier !important padding as it was.
+ * Sets without the flag keep the caption's own padding. */
+@container style(--thematiq-nav-caption-inset-fixed: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-caption__name {
+		padding-inline: var(--thematiq-nav-caption-inset-start, 0) 0 !important;
+	}
+}
+
+/* `--thematiq-nav-caption-ellipsis: 1` (1 Jan 2027, from zuiddrecht): a long
+ * navigation group caption stays on one line and ends in an ellipsis. Sets
+ * without the flag let it wrap. The selector has no :root, like the caption
+ * block above, so the collapsed rail still wins. */
+@container style(--thematiq-nav-caption-ellipsis: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .app-navigation-caption__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
 /* `--thematiq-launchpad-column-fixed: 1`: the dashboard page as a centred
  * column, from `--thematiq-launchpad-column-pad` and `-item-margin`. */
 @container style(--thematiq-launchpad-column-fixed: 1) {
@@ -418,6 +444,60 @@
 	}
 }
 
+/* `--thematiq-title-band-text: 1` (1 Jan 2027, from frankendesk and kvk): the
+ * date line and the sentence of a launchpad title widget with figures beside
+ * it (the greeting band). Date: --thematiq-title-band-date-size (14px) and
+ * --thematiq-title-band-date-color (the muted text colour). Sentence:
+ * --thematiq-title-band-summary-size (the title widget's own summary size, 16px),
+ * -weight (400) and -color (the main text colour). A set without the flag keeps
+ * the library's band. */
+@container style(--thematiq-title-band-text: 1) {
+	#app-content-vue
+		.lp-title-widget:has(.lp-title-widget__figures)
+		.lp-title-widget__date {
+		font-size: var(--thematiq-title-band-date-size, 14px);
+		color: var(
+			--thematiq-title-band-date-color,
+			var(--color-text-maxcontrast)
+		) !important;
+	}
+
+	#app-content-vue
+		.lp-title-widget:has(.lp-title-widget__figures)
+		.lp-title-widget__summary {
+		font-size: var(
+			--thematiq-title-band-summary-size,
+			var(--lp-title-summary-size, 16px)
+		);
+		font-weight: var(--thematiq-title-band-summary-weight, 400);
+		color: var(
+			--thematiq-title-band-summary-color,
+			var(--color-main-text)
+		) !important;
+	}
+}
+
+/* `--thematiq-widget-title-text: 1` (1 Jan 2027, from kvk and rijkshuisstijl):
+ * a widget card's title is bold (700) and takes its colour from
+ * --thematiq-widget-title-color (the main text colour), its size from
+ * --thematiq-widget-title-size, else --cn-widget-title-size, else 20px, and its
+ * line height from --thematiq-widget-title-line-height (1.2). The set keeps its
+ * own font. A set without the flag keeps the library's title. */
+@container style(--thematiq-widget-title-text: 1) {
+	:root #app-content-vue .cn-widget-wrapper .cn-widget-wrapper__title {
+		font-size: var(
+			--thematiq-widget-title-size,
+			var(--cn-widget-title-size, 20px)
+		) !important;
+		font-weight: 700 !important;
+		line-height: var(--thematiq-widget-title-line-height, 1.2) !important;
+		color: var(
+			--thematiq-widget-title-color,
+			var(--color-main-text)
+		) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-entry: 1` (29 Dec 2026, from baarn and
  * zuiddrecht): the sidebar's settings foldout is drawn as one of the footer
  * entries, with no margin or padding of its own, a 10px side padding on its button
@@ -447,6 +527,109 @@
 		padding: 0;
 		font-size: 15px;
 		font-weight: 400 !important;
+	}
+}
+
+/* `--thematiq-nav-settings-button: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the button of the sidebar's settings foldout is a plain
+ * full-width row, --thematiq-nav-settings-button-height high with
+ * --thematiq-nav-settings-button-padding, no border or fill, its label at
+ * --thematiq-nav-settings-button-font-size and regular weight. A set that sets
+ * the flag sets the three tokens. The colour
+ * (--thematiq-nav-settings-button-color, for the button, its label and its
+ * icon) is declared by the set on `body`: the sets redefine their colours
+ * there for the dark scheme, and a token declared on :root would keep the
+ * light value. `:root` and !important keep
+ * the strength the sets' own rules had. A set without the flag keeps the
+ * library's button. tests/vitest/navSettingsButton.spec.js
+ * holds it. */
+@container style(--thematiq-nav-settings-button: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		> .button-vue {
+		width: 100% !important;
+		height: var(--thematiq-nav-settings-button-height) !important;
+		min-height: var(--thematiq-nav-settings-button-height) !important;
+		padding: var(--thematiq-nav-settings-button-padding) !important;
+		border: 0 !important;
+		background: transparent !important;
+		color: var(--thematiq-nav-settings-button-color, inherit) !important;
+		font-size: var(--thematiq-nav-settings-button-font-size) !important;
+		font-weight: 400 !important;
+		--nldesign-color-on-surface: var(--thematiq-nav-settings-button-color, inherit);
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		> .button-vue
+		:is(.button-vue__text, .button-vue__icon) {
+		color: var(--thematiq-nav-settings-button-color, inherit) !important;
+		font-size: var(--thematiq-nav-settings-button-font-size) !important;
+		font-weight: 400 !important;
+	}
+}
+
+/* `--thematiq-nav-create-button-type: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the sidebar's create button and its label and icon are
+ * drawn at --thematiq-nav-create-button-font-size and
+ * --thematiq-nav-create-button-font-weight. A set that sets the flag sets both
+ * tokens. The colours stay in the set's own rules, because they change with the
+ * scheme on `body`. `:root` and !important keep the strength the sets' own
+ * rules had. A set without the flag keeps the library's button.
+ * tests/vitest/navCreateButtonType.spec.js holds it. */
+@container style(--thematiq-nav-create-button-type: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		font-size: var(--thematiq-nav-create-button-font-size) !important;
+		font-weight: var(--thematiq-nav-create-button-font-weight) !important;
+	}
+
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue
+		:is(.button-vue__text, .button-vue__icon) {
+		font-size: var(--thematiq-nav-create-button-font-size) !important;
+		font-weight: var(--thematiq-nav-create-button-font-weight) !important;
+	}
+}
+
+/* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk
+ * and kvk): the icon of the sidebar's settings foldout is
+ * --thematiq-nav-settings-icon-size high (20px by default). The set keeps its
+ * own icon width and colour. A set without the flag keeps the library's icon. */
+@container style(--thematiq-nav-settings-icon-fixed: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		[data-testid='cn-nav-settings']
+		> :first-child
+		.button-vue__icon {
+		height: var(--thematiq-nav-settings-icon-size, 20px) !important;
+	}
+}
+
+/* `--thematiq-nav-list-padded: 1` (1 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the navigation list and the footer list take
+ * --thematiq-nav-list-padding as their padding; a set that sets the flag sets
+ * the token. No `:root` lift: this sheet loads after the sets' own files, and
+ * a set's stronger rule for one side (frankendesk's footer `padding-top: 0`)
+ * must keep winning. A set without the flag keeps the library's padding.
+ * tests/vitest/navListPadded.spec.js holds it. */
+@container style(--thematiq-nav-list-padded: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		:is(.app-navigation__list, .cn-app-nav__footer-list) {
+		padding: var(--thematiq-nav-list-padding) !important;
 	}
 }
 
@@ -534,7 +717,9 @@
  * grows into a pill past two figures. The NL Design element sheet paints every
  * `div` outside the header with an id-strength rule, so this carries three.
  * `--thematiq-nav-count-radius` rounds it (11px default; 0 draws a square).
- * The colours stay with each set. */
+ * `--thematiq-nav-count-background` and `--thematiq-nav-count-color` (1 Jan
+ * 2027, from baarn, kvk and zuiddrecht) colour it; a set that names neither
+ * keeps the navigation-badge scope's own pair. */
 @container style(--thematiq-nav-count-badge: 1) {
 	:is(#content, #content-vue)
 		#app-navigation-vue
@@ -547,6 +732,14 @@
 		font-size: 12px;
 		font-weight: 700;
 		line-height: 22px;
+		background-color: var(
+			--thematiq-nav-count-background,
+			var(--color-primary-element-light)
+		) !important;
+		color: var(
+			--thematiq-nav-count-color,
+			var(--color-primary-element-light-text)
+		) !important;
 	}
 }
 
@@ -618,5 +811,52 @@
 
 	:root body:not(#body-login) #header:not(#x) .thematiq-user-chip__role {
 		color: var(--thematiq-bar-muted) !important;
+	}
+}
+
+/* The apps button in the top bar (1 Jan 2027, from kvk and rijkshuisstijl):
+ * its ground while the menu is closed (`--thematiq-app-menu-waffle-ground: 1`,
+ * --thematiq-app-menu-waffle-ground-color), while hovered
+ * (`--thematiq-app-menu-waffle-hover: 1`, -hover-color) and while the menu is
+ * open (`--thematiq-app-menu-waffle-open: 1`, -open-color), and the ring round
+ * it while open (`--thematiq-app-menu-waffle-ring: 1`, -ring-color). Each flag
+ * is its own, so a set names only the states it draws. The tokens sit on
+ * `body`, so the dark scheme's colours apply. tests/vitest/appMenuWaffle.spec.js
+ * holds it. */
+@container style(--thematiq-app-menu-waffle-ground: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue:not([aria-expanded='true']) {
+		background-color: var(--thematiq-app-menu-waffle-ground-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-hover: 1) {
+	/* Carries the closed state's :not(), so it is as strong as the closed
+	 * ground above and wins it by coming later. */
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue:hover:not([aria-expanded='true']) {
+		background-color: var(--thematiq-app-menu-waffle-hover-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-open: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue[aria-expanded='true'] {
+		background-color: var(--thematiq-app-menu-waffle-open-color) !important;
+	}
+}
+
+@container style(--thematiq-app-menu-waffle-ring: 1) {
+	:root
+		body:not(#body-login)
+		#header
+		.app-menu__waffle.button-vue[aria-expanded='true'] {
+		box-shadow: inset 0 0 0 2px var(--thematiq-app-menu-waffle-ring-color);
 	}
 }
