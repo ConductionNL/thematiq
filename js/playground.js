@@ -5942,16 +5942,14 @@
 	 */
 	function button(kind, state, label, options) {
 		var settings = options || {}
-		var hasIcon = Boolean(settings.icon)
-		var hasText = Boolean(label)
 		var classes = buttonClasses(
 			kind,
 			state,
-			buttonShape(hasIcon, hasText),
+			buttonShape(Boolean(settings.icon), Boolean(label)),
 			settings,
 		)
 
-		var element =
+		return (
 			'<button type="button" class="'
 			+ classes.join(' ')
 			+ '" data-done="'
@@ -5961,15 +5959,27 @@
 			+ (settings.attrs || '')
 			+ (state === 'disabled' ? ' disabled' : '')
 			+ '><span class="button-vue__wrapper">'
-			+ (hasIcon
+			+ buttonSpans(label, settings.icon)
+			+ '</span></button>'
+		)
+	}
+
+	/**
+	 * The icon and text spans of a specimen button; a part it lacks has no span.
+	 *
+	 * @param {string} label Its label.
+	 * @param {string} [icon] Markup for the icon slot.
+	 * @return {string} The markup.
+	 */
+	function buttonSpans(label, icon) {
+		return (
+			(icon
 				? '<span aria-hidden="true" class="button-vue__icon">'
-					+ settings.icon
+					+ icon
 					+ '</span>'
 				: '')
-			+ (hasText ? '<span class="button-vue__text">' + label + '</span>' : '')
-			+ '</span></button>'
-
-		return element
+			+ (label ? '<span class="button-vue__text">' + label + '</span>' : '')
+		)
 	}
 
 	/* ---------------------------------------------------------------- */
