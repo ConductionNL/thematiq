@@ -283,47 +283,15 @@
 			return
 		}
 		deckCards.loading = true
-		var token =
-			(window.OC && window.OC.requestToken)
-			|| (document.head && document.head.getAttribute('data-requesttoken'))
-			|| ''
-		var webroot = (window.OC && window.OC.webroot) || ''
-		fetch(
-			webroot
-				+ '/ocs/v2.php/apps/deck/api/v1.0/stacks/'
-				+ encodeURIComponent(board)
-				+ '?format=json',
-			{
-				credentials: 'same-origin',
-				headers: {
-					'OCS-APIRequest': 'true',
-					requesttoken: token,
-					Accept: 'application/json',
-				},
-			},
-		)
+		fetch(deckStacksUrl(board), deckStacksRequest())
 			.then(function (response) {
 				return response.ok ? response.json() : null
 			})
 			.then(function (body) {
-				var stacks = body && body.ocs ? body.ocs.data : body
-				var byId = {}
-				;(Array.isArray(stacks) ? stacks : []).forEach(function (stack) {
-					;(stack.cards || []).forEach(function (card) {
-						var lines = cardLines(card.description)
-						lines.people = (card.assignedUsers || []).map(
-							function (user) {
-								var who = user.participant || {}
-								return initials(who.displayname || who.uid || '')
-							},
-						)
-						byId[String(card.id)] = lines
-					})
-				})
 				deckCards = {
 					board: board,
 					at: Date.now(),
-					byId: byId,
+					byId: deckCardsById(body),
 					loading: false,
 				}
 				drawDeckCards()
@@ -333,6 +301,65 @@
 				deckCards.at = Date.now()
 				deckCards.board = board
 			})
+	}
+
+	/**
+	 * The address of a board's stacks with their cards in Deck's OCS API.
+	 *
+	 * @param {string} board The board id.
+	 * @return {string} The address.
+	 */
+	function deckStacksUrl(board) {
+		var webroot = (window.OC && window.OC.webroot) || ''
+		return (
+			webroot
+			+ '/ocs/v2.php/apps/deck/api/v1.0/stacks/'
+			+ encodeURIComponent(board)
+			+ '?format=json'
+		)
+	}
+
+	/**
+	 * The fetch options for Deck's API: same origin, OCS headers and the page's request token.
+	 *
+	 * @return {object} The options.
+	 */
+	function deckStacksRequest() {
+		var token =
+			(window.OC && window.OC.requestToken)
+			|| (document.head && document.head.getAttribute('data-requesttoken'))
+			|| ''
+		return {
+			credentials: 'same-origin',
+			headers: {
+				'OCS-APIRequest': 'true',
+				requesttoken: token,
+				Accept: 'application/json',
+			},
+		}
+	}
+
+	/**
+	 * The lines of every card in Deck's stacks answer, by card id, each with
+	 * the initials of the people on the card.
+	 *
+	 * @param {object|null} body Deck's answer, or null when the request failed.
+	 * @return {object} The lines by card id.
+	 */
+	function deckCardsById(body) {
+		var stacks = body && body.ocs ? body.ocs.data : body
+		var byId = {}
+		;(Array.isArray(stacks) ? stacks : []).forEach(function (stack) {
+			;(stack.cards || []).forEach(function (card) {
+				var lines = cardLines(card.description)
+				lines.people = (card.assignedUsers || []).map(function (user) {
+					var who = user.participant || {}
+					return initials(who.displayname || who.uid || '')
+				})
+				byId[String(card.id)] = lines
+			})
+		})
+		return byId
 	}
 
 	/**
@@ -386,87 +413,7 @@
 			loadDeckCards(board, false)
 		}
 		document.querySelectorAll('.app-deck .card').forEach(function (card) {
-			var labels = card.querySelector('.card-labels .labels')
-			var number = card.querySelector('.cardid span')
-			if (labels !== null) {
-				setData(
-					labels,
-					'data-thematiq-number',
-					number !== null
-						? (number.textContent || '').trim() || null
-						: null,
-				)
-			}
-			var id =
-				number !== null
-					? (number.textContent || '').replace(/[^0-9]/g, '')
-					: ''
-			var lines = deckCards.byId[id] || null
-			if (id !== '' && lines === null && board !== null) {
-				loadDeckCards(board, true)
-			}
-			var upper = card.querySelector('.card-upper')
-			var controls = card.querySelector('.card-controls')
-			if (upper !== null) {
-				setData(
-					upper,
-					'data-thematiq-project',
-					lines !== null ? lines.project : null,
-				)
-			}
-			if (controls !== null) {
-				var from =
-					lines !== null && lines.mail !== null
-						? typeof t === 'function'
-							? t('thematiq', 'From mail: {sender}', {
-									sender: lines.mail,
-								})
-							: 'From mail: ' + lines.mail
-						: null
-				setData(controls, 'data-thematiq-mail', from)
-			}
-			card.querySelectorAll('.avatars .avatardiv').forEach(
-				function (avatar, index) {
-					var person =
-						lines !== null && lines.people ? lines.people[index] : null
-					setData(avatar, 'data-thematiq-initials', person || null)
-				},
-			)
-			var high = false
-			card.querySelectorAll('.card-labels .labels li').forEach(
-				function (label) {
-					var priority =
-						PRIORITY_LABELS.indexOf(
-							(label.textContent || '').trim().toLowerCase(),
-						) >= 0
-					high = high || priority
-					setData(
-						label,
-						'data-thematiq-priority',
-						priority ? 'high' : null,
-					)
-				},
-			)
-			var head = card.querySelector('.card-labels')
-			if (head !== null) {
-				setData(
-					head,
-					'data-thematiq-priority',
-					high
-						? typeof t === 'function'
-							? t('thematiq', 'Priority high')
-							: 'Priority high'
-						: null,
-				)
-			}
-			var due = card.querySelector('.duedate .due')
-			if (due !== null) {
-				setData(
-					due,
-					'data-thematiq-due',
-					shortDate(due.getAttribute('name'), locale),
-				)
-			}
+			decorateDeckCard(card, board, locale)
 		})
 		var title = document.querySelector('.app-deck .controls .board-title')
 		if (title !== null) {
@@ -481,6 +428,112 @@
 				title,
 				'data-thematiq-open',
 				document.querySelector('.app-deck .stack') !== null ? words : null,
+			)
+		}
+	}
+
+	/**
+	 * One Deck card: its number on the labels, the project and mail lines read
+	 * from its description, the initials of its people, the priority and the
+	 * due date as a short date.
+	 *
+	 * @param {Element} card The card.
+	 * @param {string|null} board The open board's id.
+	 * @param {string} locale The page's locale.
+	 */
+	function decorateDeckCard(card, board, locale) {
+		var number = card.querySelector('.cardid span')
+		var text = number !== null ? (number.textContent || '').trim() : ''
+		var labels = card.querySelector('.card-labels .labels')
+		if (labels !== null) {
+			setData(labels, 'data-thematiq-number', text || null)
+		}
+		var id = text.replace(/[^0-9]/g, '')
+		var lines = deckCards.byId[id] || null
+		if (id !== '' && lines === null && board !== null) {
+			loadDeckCards(board, true)
+		}
+		drawDeckCardLines(card, lines)
+		markDeckCardPriority(card)
+		var due = card.querySelector('.duedate .due')
+		if (due !== null) {
+			setData(
+				due,
+				'data-thematiq-due',
+				shortDate(due.getAttribute('name'), locale),
+			)
+		}
+	}
+
+	/**
+	 * The lines read from a card's description: its project, the mail it was
+	 * made from and the initials of the people on it.
+	 *
+	 * @param {Element} card The card.
+	 * @param {{project: string|null, mail: string|null, people: string[]}|null} lines The lines, or null while unknown.
+	 */
+	function drawDeckCardLines(card, lines) {
+		var upper = card.querySelector('.card-upper')
+		if (upper !== null) {
+			setData(
+				upper,
+				'data-thematiq-project',
+				lines !== null ? lines.project : null,
+			)
+		}
+		var controls = card.querySelector('.card-controls')
+		if (controls !== null) {
+			setData(controls, 'data-thematiq-mail', deckMailLine(lines))
+		}
+		var people = lines !== null && lines.people ? lines.people : []
+		card.querySelectorAll('.avatars .avatardiv').forEach(
+			function (avatar, index) {
+				setData(avatar, 'data-thematiq-initials', people[index] || null)
+			},
+		)
+	}
+
+	/**
+	 * The "From mail" line of a card that was made from a mail.
+	 *
+	 * @param {{mail: string|null}|null} lines The lines read from the card's description.
+	 * @return {string|null} The line, or null without a mail.
+	 */
+	function deckMailLine(lines) {
+		if (lines === null || lines.mail === null) {
+			return null
+		}
+		return typeof t === 'function'
+			? t('thematiq', 'From mail: {sender}', { sender: lines.mail })
+			: 'From mail: ' + lines.mail
+	}
+
+	/**
+	 * Marks the labels that name a high priority and, when there is one, the
+	 * card's label row with the words for it.
+	 *
+	 * @param {Element} card The card.
+	 */
+	function markDeckCardPriority(card) {
+		var high = false
+		card.querySelectorAll('.card-labels .labels li').forEach(function (label) {
+			var priority =
+				PRIORITY_LABELS.indexOf(
+					(label.textContent || '').trim().toLowerCase(),
+				) >= 0
+			high = high || priority
+			setData(label, 'data-thematiq-priority', priority ? 'high' : null)
+		})
+		var head = card.querySelector('.card-labels')
+		if (head !== null) {
+			setData(
+				head,
+				'data-thematiq-priority',
+				high
+					? typeof t === 'function'
+						? t('thematiq', 'Priority high')
+						: 'Priority high'
+					: null,
 			)
 		}
 	}
@@ -630,6 +683,23 @@
 		}
 		var locale = (document.documentElement.lang || 'en').replace('_', '-')
 
+		var row = calendarTitleRow(wrapper)
+		var heading = row.querySelectorAll('h2 > span')
+		setTextIfChanged(heading[0], calendarMonthName(locale, route.date))
+		setTextIfChanged(heading[1], String(route.date.getFullYear()))
+		setTextIfChanged(row.children[1], calendarWeekWords(route))
+		moveCalendarTools(row.children[2], header)
+
+		drawMiniMonth(header, route, locale)
+	}
+
+	/**
+	 * Calendar's title row, made once in front of the calendar wrapper's content.
+	 *
+	 * @param {Element} wrapper Calendar's wrapper.
+	 * @return {Element} The title row.
+	 */
+	function calendarTitleRow(wrapper) {
 		var row = wrapper.querySelector(':scope > .thematiq-calendar-title')
 		if (row === null) {
 			row = document.createElement('div')
@@ -638,18 +708,42 @@
 				'<h2><span></span> <span></span></h2><span></span><div></div>'
 			wrapper.insertBefore(row, wrapper.firstChild)
 		}
-		var heading = row.querySelectorAll('h2 > span')
-		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(
-			route.date,
-		)
-		month = month.charAt(0).toUpperCase() + month.slice(1)
-		if (heading[0].textContent !== month) {
-			heading[0].textContent = month
+		return row
+	}
+
+	/**
+	 * Sets a node's text only when it differs, so the observers watching the
+	 * page see no change.
+	 *
+	 * @param {Element} node The node.
+	 * @param {string} text The text it should hold.
+	 */
+	function setTextIfChanged(node, text) {
+		if (node.textContent !== text) {
+			node.textContent = text
 		}
-		var year = String(route.date.getFullYear())
-		if (heading[1].textContent !== year) {
-			heading[1].textContent = year
-		}
+	}
+
+	/**
+	 * The long month name of a date with a capital first letter.
+	 *
+	 * @param {string} locale The page's locale.
+	 * @param {Date} date The date.
+	 * @return {string} The month name.
+	 */
+	function calendarMonthName(locale, date) {
+		var month = new Intl.DateTimeFormat(locale, { month: 'long' }).format(date)
+		return month.charAt(0).toUpperCase() + month.slice(1)
+	}
+
+	/**
+	 * "Week 12" in the week view, read from the date picker's text; empty in any
+	 * other view or without a picker.
+	 *
+	 * @param {{view: string}} route The open route.
+	 * @return {string} The words for the week.
+	 */
+	function calendarWeekWords(route) {
 		var picker = document.querySelector(
 			'.app-calendar .datepicker-button-section .dp__input',
 		)
@@ -657,16 +751,21 @@
 			route.view === 'timeGridWeek' && picker
 				? /\d+/.exec(picker.value || '')
 				: null
-		var weekWords = week
-			? (typeof t === 'function'
-					? t('thematiq', 'Week %s')
-					: 'Week %s'
-				).replace('%s', week[0])
-			: ''
-		if (row.children[1].textContent !== weekWords) {
-			row.children[1].textContent = weekWords
+		if (!week) {
+			return ''
 		}
-		var tools = row.children[2]
+		var template = typeof t === 'function' ? t('thematiq', 'Week %s') : 'Week %s'
+		return template.replace('%s', week[0])
+	}
+
+	/**
+	 * Moves Calendar's view menu, Today and arrows out of the navigation into
+	 * the title row's tools, keeping their order.
+	 *
+	 * @param {Element} tools The tools cell of the title row.
+	 * @param {Element} header Calendar's navigation head.
+	 */
+	function moveCalendarTools(tools, header) {
 		var section = header.querySelector('.new-event-today-view-section')
 		var views = section
 			? section.querySelector(':scope > :not(.new-event):not(.today)')
@@ -678,8 +777,6 @@
 				tools.insertBefore(control, tools.children[index] || null)
 			}
 		})
-
-		drawMiniMonth(header, route, locale)
 	}
 
 	/**
@@ -696,48 +793,7 @@
 	function drawMiniMonth(header, route, locale) {
 		var box = header.querySelector(':scope > .thematiq-calendar-month')
 		if (box === null) {
-			box = document.createElement('div')
-			box.className = 'thematiq-calendar-month'
-			box.setAttribute('role', 'group')
-			box.innerHTML =
-				'<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
-			header.appendChild(box)
-			var label = function (text) {
-				return typeof t === 'function' ? t('calendar', text) : text
-			}
-			var page = function (step) {
-				return function () {
-					var shown = box.thematiqMonth
-					box.thematiqMonth = new Date(
-						shown.getFullYear(),
-						shown.getMonth() + step,
-						1,
-					)
-					box.thematiqKey = ''
-					drawMiniMonth(header, box.thematiqRoute, locale)
-				}
-			}
-			var arrowButtons = box.firstChild.querySelectorAll('button')
-			arrowButtons[0].setAttribute('aria-label', label('Previous month'))
-			arrowButtons[0].textContent = '‹'
-			arrowButtons[0].addEventListener('click', page(-1))
-			arrowButtons[1].setAttribute('aria-label', label('Next month'))
-			arrowButtons[1].textContent = '›'
-			arrowButtons[1].addEventListener('click', page(1))
-			box.lastChild.addEventListener('click', function (event) {
-				var day = event.target.closest('button[data-date]')
-				if (day !== null) {
-					var parts = day.getAttribute('data-date').split('-')
-					calendarGo(
-						box.thematiqRoute,
-						new Date(
-							Number(parts[0]),
-							Number(parts[1]) - 1,
-							Number(parts[2]),
-						),
-					)
-				}
-			})
+			box = buildMiniMonth(header, locale)
 		}
 		var routeKey = route.view + ymd(route.date)
 		if (box.thematiqRouteKey !== routeKey) {
@@ -765,13 +821,93 @@
 		box.firstChild.children[1].textContent = name
 		var firstDay = typeof window.firstDay === 'number' ? window.firstDay : 1
 		var weeks = monthWeeks(shown.getFullYear(), shown.getMonth(), firstDay)
+		drawMiniMonthWeekDays(box, weeks[0], locale)
+		drawMiniMonthDays(box, weeks, route, todayKey, locale)
+	}
+
+	/**
+	 * The mini month's frame with its two arrows and the click on a day, added
+	 * to Calendar's navigation head once.
+	 *
+	 * @param {Element} header Calendar's navigation head.
+	 * @param {string} locale The page's locale.
+	 * @return {Element} The new month box.
+	 */
+	function buildMiniMonth(header, locale) {
+		var box = document.createElement('div')
+		box.className = 'thematiq-calendar-month'
+		box.setAttribute('role', 'group')
+		box.innerHTML =
+			'<div><button type="button"></button><span></span><button type="button"></button></div><div></div><div></div>'
+		header.appendChild(box)
+		var label = function (text) {
+			return typeof t === 'function' ? t('calendar', text) : text
+		}
+		var page = function (step) {
+			return function () {
+				var shown = box.thematiqMonth
+				box.thematiqMonth = new Date(
+					shown.getFullYear(),
+					shown.getMonth() + step,
+					1,
+				)
+				box.thematiqKey = ''
+				drawMiniMonth(header, box.thematiqRoute, locale)
+			}
+		}
+		var arrowButtons = box.firstChild.querySelectorAll('button')
+		arrowButtons[0].setAttribute('aria-label', label('Previous month'))
+		arrowButtons[0].textContent = '‹'
+		arrowButtons[0].addEventListener('click', page(-1))
+		arrowButtons[1].setAttribute('aria-label', label('Next month'))
+		arrowButtons[1].textContent = '›'
+		arrowButtons[1].addEventListener('click', page(1))
+		box.lastChild.addEventListener('click', function (event) {
+			var day = event.target.closest('button[data-date]')
+			if (day !== null) {
+				var parts = day.getAttribute('data-date').split('-')
+				calendarGo(
+					box.thematiqRoute,
+					new Date(
+						Number(parts[0]),
+						Number(parts[1]) - 1,
+						Number(parts[2]),
+					),
+				)
+			}
+		})
+		return box
+	}
+
+	/**
+	 * The narrow week day names above the days of the mini month.
+	 *
+	 * @param {Element} box The month box.
+	 * @param {Date[]} firstWeek The days of the month's first week.
+	 * @param {string} locale The page's locale.
+	 */
+	function drawMiniMonthWeekDays(box, firstWeek, locale) {
 		var dayName = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
 		box.children[1].innerHTML = ''
-		weeks[0].forEach(function (date) {
+		firstWeek.forEach(function (date) {
 			var span = document.createElement('span')
 			span.textContent = dayName.format(date)
 			box.children[1].appendChild(span)
 		})
+	}
+
+	/**
+	 * The weeks of the mini month, a row each, with every day a button that
+	 * shows that day in the open view.
+	 *
+	 * @param {Element} box The month box.
+	 * @param {Date[][]} weeks The weeks of the shown month.
+	 * @param {{view: string, date: Date}} route The open route.
+	 * @param {string} todayKey Today as ymd.
+	 * @param {string} locale The page's locale.
+	 */
+	function drawMiniMonthDays(box, weeks, route, todayKey, locale) {
+		var shown = box.thematiqMonth
 		var long = new Intl.DateTimeFormat(locale, {
 			weekday: 'long',
 			day: 'numeric',

@@ -117,10 +117,8 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/specs/mobile-logo-and-touch-icon/spec.md#requirement-the-mobile-logo-and-the-touch-icon-reach-every-page
 	 */
 	public function register(IRegistrationContext $context): void {
-		// The API contract (version header, deprecation of unversioned paths,
-		// problem details). Registered first: Nextcloud runs afterController in
-		// reverse order, so it sees the final response of every other middleware.
-		$context->registerMiddleware(class: ApiContractMiddleware::class);
+		$this->registerMiddleware(context: $context);
+
 		// Make this app's own classes resolvable process-wide, not only inside
 		// this app's container, so a cross-app event listener (e.g. the
 		// OpenRegister federated-config type) can be constructed by another
@@ -134,6 +132,44 @@ class Application extends App implements IBootstrap {
 		// openspec/changes/archive/2026-12-01-no-vendor-autoload-at-runtime.
 		(new OwnClassAutoloader(libDir: $this->libDirectory()))->register();
 
+		$this->registerServices(context: $context);
+		$this->registerListeners(context: $context);
+	}//end register()
+
+	/**
+	 * Register the middleware, in the order Nextcloud runs them.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
+	 */
+	private function registerMiddleware(IRegistrationContext $context): void {
+		// The API contract (version header, deprecation of unversioned paths,
+		// problem details). Registered first: Nextcloud runs afterController in
+		// reverse order, so it sees the final response of every other middleware.
+		$context->registerMiddleware(class: ApiContractMiddleware::class);
+
+		// Theme as code (openspec/specs/theme-as-code/spec.md): while
+		// thematiq.config_source_lock is on, configuration setters answer 423.
+		$context->registerMiddleware(ConfigSourceLockMiddleware::class);
+
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(ParameterRangeMiddleware::class);
+	}//end registerMiddleware()
+
+	/**
+	 * Register the capability, the runtime file store and the contract bindings.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/theming-capability/spec.md
+	 */
+	private function registerServices(IRegistrationContext $context): void {
 		// Health endpoint served by Controller\HealthController, which drives
 		// the AppHost engine by composition — no explicit registration needed.
 		// Public huisstijl capability — see lib/Capabilities.php.
@@ -156,20 +192,10 @@ class Application extends App implements IBootstrap {
 			TokenSetAudits::class,
 			static fn (ContainerInterface $container): TokenSetAudits => new TokenSetAudits(container: $container)
 		);
-
-		// Theme as code (openspec/specs/theme-as-code/spec.md): while
-		// thematiq.config_source_lock is on, configuration setters answer 423.
-		$context->registerMiddleware(ConfigSourceLockMiddleware::class);
-
-		// Nextcloud range-checks every int parameter named `limit` (1..500) before
-		// the controller runs; out of range is a 400, not a bare 500 page.
-		$context->registerMiddleware(ParameterRangeMiddleware::class);
-
-		$this->registerListeners(context: $context);
-	}//end register()
+	}//end registerServices()
 
 	/**
-	 * Register the page listeners and the federated configuration type.
+	 * Register the page listeners, then the federated configuration type.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -189,37 +215,51 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, WorkspaceIconListener::class);
 		$context->registerEventListener(BeforeLoginTemplateRenderedEvent::class, WorkspaceIconListener::class);
 
-		// Federated configuration sharing (openregister): contribute the NL Design
-		// theme as a shareable config type so a theme can be published to and
-		// installed from GitHub over OpenRegister's one fleet mechanism.
-		//
-		// THE PRELUDE IS KEPT ON PURPOSE (ADR-040).
-		//
-		// `Coordinator::registerApps()` walks the SORTED app list, calling
-		// `OC_App::registerAutoloading()` and then `register()` for one app at
-		// a time. Under the app's OLD id, `nldesign` sorted BEFORE
-		// `openregister`, so this method ran while the `OCA\OpenRegister\`
-		// PSR-4 prefix did not yet exist — on a completely healthy instance
-		// with OpenRegister installed and enabled — and the prelude was
-		// strictly required.
-		//
-		// Without the prelude below, the `class_exists()` on the next line
-		// answered FALSE every time, the listener was never registered, and
-		// the app contributed NO shareable config type at all. Nothing
-		// reported it: the app stayed enabled, every route resolved, the
-		// theme still applied — the only symptom was that federated config
-		// sharing (openspec/specs/federated-config-sharing/spec.md) silently
-		// did nothing.
-		//
-		// Under the new id, `thematiq` sorts AFTER `openregister`, so the
-		// `class_exists()` guard would usually answer TRUE on its own. The
-		// prelude stays anyway: app sort order is not a contract to rely on
-		// (it moves with the app id, and moved once already), and the call is
-		// idempotent and cheap.
-		//
-		// See lib/AppInfo/OpenRegisterAutoloader.php: idempotent, swallows a
-		// missing/disabled OpenRegister, and returns false in that case so the
-		// guard below answers FALSE truthfully.
+		$this->registerFederatedConfigType(context: $context);
+	}//end registerListeners()
+
+	/**
+	 * Contribute the theme as a shareable configuration type, when OpenRegister is there.
+	 *
+	 * Federated configuration sharing (openregister): contribute the NL Design
+	 * theme as a shareable config type so a theme can be published to and
+	 * installed from GitHub over OpenRegister's one fleet mechanism.
+	 *
+	 * THE PRELUDE IS KEPT ON PURPOSE (ADR-040).
+	 *
+	 * `Coordinator::registerApps()` walks the SORTED app list, calling
+	 * `OC_App::registerAutoloading()` and then `register()` for one app at
+	 * a time. Under the app's OLD id, `nldesign` sorted BEFORE
+	 * `openregister`, so this method ran while the `OCA\OpenRegister\`
+	 * PSR-4 prefix did not yet exist — on a completely healthy instance
+	 * with OpenRegister installed and enabled — and the prelude was
+	 * strictly required.
+	 *
+	 * Without the prelude below, the `class_exists()` on the next line
+	 * answered FALSE every time, the listener was never registered, and
+	 * the app contributed NO shareable config type at all. Nothing
+	 * reported it: the app stayed enabled, every route resolved, the
+	 * theme still applied — the only symptom was that federated config
+	 * sharing (openspec/specs/federated-config-sharing/spec.md) silently
+	 * did nothing.
+	 *
+	 * Under the new id, `thematiq` sorts AFTER `openregister`, so the
+	 * `class_exists()` guard would usually answer TRUE on its own. The
+	 * prelude stays anyway: app sort order is not a contract to rely on
+	 * (it moves with the app id, and moved once already), and the call is
+	 * idempotent and cheap.
+	 *
+	 * See lib/AppInfo/OpenRegisterAutoloader.php: idempotent, swallows a
+	 * missing/disabled OpenRegister, and returns false in that case so the
+	 * guard below answers FALSE truthfully.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	private function registerFederatedConfigType(IRegistrationContext $context): void {
 		(new OpenRegisterAutoloader())->ensure();
 
 		if (class_exists(\OCA\OpenRegister\Service\Config\RegisterShareableConfigTypesEvent::class) === true) {
@@ -228,7 +268,7 @@ class Application extends App implements IBootstrap {
 				\OCA\Thematiq\Listener\ShareableConfigTypeListener::class
 			);
 		}
-	}//end registerListeners()
+	}//end registerFederatedConfigType()
 
 	/**
 	 * The directory holding this app's `OCA\Thematiq\` classes.

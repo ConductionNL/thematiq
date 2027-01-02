@@ -348,7 +348,10 @@ function partDrawn(parts, ref) {
  * @return {number} The step's index.
  */
 function stepIndex(steps, stepId) {
-	return Math.max(0, steps.findIndex((step) => step.id === stepId))
+	return Math.max(
+		0,
+		steps.findIndex((step) => step.id === stepId),
+	)
 }
 
 /**
@@ -359,8 +362,171 @@ function stepIndex(steps, stepId) {
  * @return {Array<object>} The steps.
  */
 function dueStepsOf(state, present) {
-	const steps = stepsFor(tourSteps(), { seen: state.seen, appVersion: state.appVersion })
+	const steps = stepsFor(tourSteps(), {
+		seen: state.seen,
+		appVersion: state.appVersion,
+	})
 	return steps.filter((step) => !step.optional || present(step.target.ref))
+}
+
+/**
+ * The manifest one run takes: the tour without the optional steps whose part is not drawn.
+ *
+ * @param {string} appVersion The app version.
+ * @param {Function} present Whether a part is drawn, by ref.
+ * @return {object} The manifest.
+ */
+function manifestFor(appVersion, present) {
+	const tours = data.walkthrough.tours.map((tour) => ({
+		...tour,
+		steps: tour.steps.filter(
+			(step) => !step.optional || present(step.target.ref),
+		),
+	}))
+	return {
+		version: versionCore(appVersion) || '0.0.0',
+		walkthrough: { ...data.walkthrough, tours },
+	}
+}
+
+/**
+ * Add the overlay host's stylesheet once.
+ *
+ * @return {void}
+ */
+function ensureHostStyle() {
+	if (
+		document.querySelector('style[data-thematiq-menu-walkthrough-host]') !== null
+	) {
+		return
+	}
+	const style = document.createElement('style')
+	style.setAttribute('data-thematiq-menu-walkthrough-host', '')
+	style.textContent = HOST_CSS
+	document.head.appendChild(style)
+}
+
+/**
+ * Create the overlay's host element in the page.
+ *
+ * @return {HTMLElement} The host.
+ */
+function createHost() {
+	const element = document.createElement('div')
+	element.className = HOST_CLASS + ' cn-look-board'
+	document.body.appendChild(element)
+	return element
+}
+
+/**
+ * Keep the overlay over the window while it sits in a moved container.
+ *
+ * @param {object} ctx The walkthrough's shared state.
+ * @param {Function} again The callback for the next animation frame.
+ * @return {void}
+ */
+function followWindow(ctx, again) {
+	const parent = ctx.host.parentElement
+	const box =
+		parent && parent !== document.body
+			? parent.getBoundingClientRect()
+			: { top: 0, left: 0 }
+	ctx.host.style.setProperty('--thematiq-wt-top', -box.top + 'px')
+	ctx.host.style.setProperty('--thematiq-wt-left', -box.left + 'px')
+	ctx.frame = ctx.wt.running.value ? window.requestAnimationFrame(again) : null
+}
+
+/**
+ * Record the seen version, clear the progress and call the run's end callback.
+ *
+ * @param {object} ctx The walkthrough's shared state.
+ * @return {void}
+ */
+function finishRun(ctx) {
+	const version = versionCore(ctx.state.appVersion)
+	ctx.state.seen = version
+	ctx.state.progress = ''
+	persistWalkthroughSeenVersion(APP_ID, SEEN_KEY, version, ctx.io)
+	persistWalkthroughProgress(APP_ID, SEEN_KEY, null, ctx.io)
+	if (typeof ctx.onEnd === 'function') {
+		const done = ctx.onEnd
+		ctx.onEnd = null
+		done()
+	}
+}
+
+/**
+ * Store where a running tour is, so a later start resumes there.
+ *
+ * @param {object} ctx The walkthrough's shared state.
+ * @param {object} where `{ tourId, stepId, index }` from the engine.
+ * @return {void}
+ */
+function recordProgress(ctx, where) {
+	if (!ctx.wt || !ctx.wt.running.value) {
+		return
+	}
+	const progress = {
+		tourId: where.tourId,
+		stepId: where.stepId,
+		index: where.index,
+		version: versionCore(ctx.state.appVersion),
+	}
+	ctx.state.progress = JSON.stringify(progress)
+	persistWalkthroughProgress(APP_ID, SEEN_KEY, progress, ctx.io)
+}
+
+/**
+ * The engine's completion, pause and progress handlers over the shared state.
+ *
+ * @param {object} ctx The walkthrough's shared state.
+ * @return {object} `{ onComplete, onPause, onProgress }`.
+ */
+function walkthroughHandlers(ctx) {
+	return {
+		onComplete: () => finishRun(ctx),
+		onPause: () => {
+			if (ctx.wt) {
+				ctx.wt.dismiss()
+			}
+			finishRun(ctx)
+		},
+		onProgress: (where) => recordProgress(ctx, where),
+	}
+}
+
+/**
+ * The shared state of one page's walkthrough controller.
+ *
+ * @param {object} options `{ http, storage, present }`, as createMenuWalkthrough takes them.
+ * @return {object} The state: engine, overlay app, person state, host and the drawn-part test.
+ */
+function walkthroughState(options) {
+	const ctx = {
+		io: { http: options.http, storage: options.storage },
+		wt: null,
+		app: null,
+		state: { seen: '', progress: '', appVersion: '' },
+		onEnd: null,
+		host: null,
+		frame: null,
+		parts: {},
+	}
+	ctx.present = drawnTest(options, ctx)
+	return ctx
+}
+
+/**
+ * Whether a part is drawn: the caller's test, else a look in the page and the start request's parts.
+ *
+ * @param {object} options `{ present }`, as createMenuWalkthrough takes it.
+ * @param {object} ctx The walkthrough's shared state.
+ * @return {Function} `present(ref)`.
+ */
+function drawnTest(options, ctx) {
+	return typeof options.present === 'function'
+		? options.present
+		: (ref) => partDrawn(ctx.parts, ref)
 }
 
 /**
@@ -373,71 +539,44 @@ function dueStepsOf(state, present) {
  * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-finishing-or-closing-records-the-seen-version-req-tqwt-004
  */
 export function createMenuWalkthrough(options = {}) {
-	const io = { http: options.http, storage: options.storage }
-	let wt = null
-	let app = null
-	let state = { seen: '', progress: '', appVersion: '' }
-	let onEnd = null
-	let host = null
-	let frame = null
+	const ctx = walkthroughState(options)
+	const follow = () => followWindow(ctx, follow)
+	const handlers = walkthroughHandlers(ctx)
+	/**
+	 * Drop the previous run's overlay and name the next run's engine.
+	 *
+	 * @return {string} The engine id.
+	 */
+	const nextEngineId = () => {
+		if (ctx.app !== null) {
+			ctx.app.unmount()
+			ctx.app = null
+		}
+		runs++
+		return APP_ID + '-' + TOUR_ID + '-' + runs
+	}
 
 	/**
-	 * Keep the overlay over the window while it sits in a moved container.
+	 * The overlay over one run's engine, with the page's labels and handlers.
 	 *
-	 * @return {void}
+	 * @param {string} engineId The engine's id.
+	 * @param {object} manifest The manifest the engine runs.
+	 * @return {object} The vnode.
 	 */
-	const follow = () => {
-		const parent = host.parentElement
-		const box =
-			parent && parent !== document.body
-				? parent.getBoundingClientRect()
-				: { top: 0, left: 0 }
-		host.style.setProperty('--thematiq-wt-top', -box.top + 'px')
-		host.style.setProperty('--thematiq-wt-left', -box.left + 'px')
-		frame = wt.running.value ? window.requestAnimationFrame(follow) : null
-	}
+	const overlay = (engineId, manifest) =>
+		h(CnWalkthrough, {
+			appId: engineId,
+			manifest,
+			seenVersion: versionCore(ctx.state.seen),
+			autoStart: false,
+			look: 'board',
+			zIndex: 100000,
+			translate,
+			class: overlayClasses(),
+			...labels(),
+			...handlers,
+		})
 
-	const finish = () => {
-		const version = versionCore(state.appVersion)
-		state.seen = version
-		state.progress = ''
-		persistWalkthroughSeenVersion(APP_ID, SEEN_KEY, version, io)
-		persistWalkthroughProgress(APP_ID, SEEN_KEY, null, io)
-		if (typeof onEnd === 'function') {
-			const done = onEnd
-			onEnd = null
-			done()
-		}
-	}
-
-	const handlers = {
-		onComplete: () => finish(),
-		onPause: () => {
-			if (wt) {
-				wt.dismiss()
-			}
-			finish()
-		},
-		onProgress: (where) => {
-			if (!wt || !wt.running.value) {
-				return
-			}
-			const progress = {
-				tourId: where.tourId,
-				stepId: where.stepId,
-				index: where.index,
-				version: versionCore(state.appVersion),
-			}
-			state.progress = JSON.stringify(progress)
-			persistWalkthroughProgress(APP_ID, SEEN_KEY, progress, io)
-		},
-	}
-
-	let parts = {}
-	const present =
-		typeof options.present === 'function'
-			? options.present
-			: (ref) => partDrawn(parts, ref)
 	/**
 	 * Mount a fresh engine for one run, over the steps whose part is drawn
 	 * now: an optional step whose part is absent is left out, so the counter
@@ -448,56 +587,16 @@ export function createMenuWalkthrough(options = {}) {
 	 * @spec openspec/specs/apps-menu-walkthrough/spec.md#requirement-the-apps-menu-has-a-walkthrough-with-one-step-per-feature-req-tqwt-001
 	 */
 	const mount = () => {
-		if (app !== null) {
-			app.unmount()
-			app = null
-		}
-		runs++
-		const engineId = APP_ID + '-' + TOUR_ID + '-' + runs
-		const tours = data.walkthrough.tours.map((tour) => ({
-			...tour,
-			steps: tour.steps.filter(
-				(step) => !step.optional || present(step.target.ref),
-			),
-		}))
-		const manifest = {
-			version: versionCore(state.appVersion) || '0.0.0',
-			walkthrough: { ...data.walkthrough, tours },
-		}
-		wt = useWalkthrough(engineId, manifest, {
+		const engineId = nextEngineId()
+		const manifest = manifestFor(ctx.state.appVersion, ctx.present)
+		ctx.wt = useWalkthrough(engineId, manifest, {
 			appVersion: manifest.version,
-			seenVersion: versionCore(state.seen),
+			seenVersion: versionCore(ctx.state.seen),
 		})
-		if (
-			document.querySelector('style[data-thematiq-menu-walkthrough-host]')
-			=== null
-		) {
-			const style = document.createElement('style')
-			style.setAttribute('data-thematiq-menu-walkthrough-host', '')
-			style.textContent = HOST_CSS
-			document.head.appendChild(style)
-		}
-		if (host === null) {
-			host = document.createElement('div')
-			host.className = HOST_CLASS + ' cn-look-board'
-			document.body.appendChild(host)
-		}
-		app = createApp({
-			render: () =>
-				h(CnWalkthrough, {
-					appId: engineId,
-					manifest,
-					seenVersion: versionCore(state.seen),
-					autoStart: false,
-					look: 'board',
-					zIndex: 100000,
-					translate,
-					class: overlayClasses(),
-					...labels(),
-					...handlers,
-				}),
-		})
-		app.mount(host)
+		ensureHostStyle()
+		ctx.host = ctx.host || createHost()
+		ctx.app = createApp({ render: () => overlay(engineId, manifest) })
+		ctx.app.mount(ctx.host)
 	}
 
 	/**
@@ -507,9 +606,9 @@ export function createMenuWalkthrough(options = {}) {
 	 * @return {void}
 	 */
 	const take = (request) => {
-		state = { ...state, ...(request.state || {}) }
-		onEnd = typeof request.onEnd === 'function' ? request.onEnd : null
-		parts = { ...(request.parts || {}) }
+		ctx.state = { ...ctx.state, ...(request.state || {}) }
+		ctx.onEnd = typeof request.onEnd === 'function' ? request.onEnd : null
+		ctx.parts = { ...(request.parts || {}) }
 	}
 
 	/**
@@ -520,10 +619,10 @@ export function createMenuWalkthrough(options = {}) {
 	 */
 	const place = (container) => {
 		const target = container && container.appendChild ? container : document.body
-		if (host.parentElement !== target) {
-			target.appendChild(host)
+		if (ctx.host.parentElement !== target) {
+			target.appendChild(ctx.host)
 		}
-		if (frame === null) {
+		if (ctx.frame === null) {
 			follow()
 		}
 	}
@@ -535,14 +634,14 @@ export function createMenuWalkthrough(options = {}) {
 	 */
 	const runDue = () => {
 		const steps = dueSteps()
-		const progress = progressOf(state.progress)
+		const progress = progressOf(ctx.state.progress)
 		const stepId = progress ? progress.stepId : ''
 		if (steps.length === 0) {
 			// Progress left over from a tour the person has seen since.
-			wt.resumeAt(TOUR_ID, stepId)
+			ctx.wt.resumeAt(TOUR_ID, stepId)
 			return
 		}
-		wt.start(TOUR_ID, stepIndex(steps, stepId))
+		ctx.wt.start(TOUR_ID, stepIndex(steps, stepId))
 	}
 
 	/**
@@ -550,7 +649,7 @@ export function createMenuWalkthrough(options = {}) {
 	 *
 	 * @return {Array<object>} The steps.
 	 */
-	const dueSteps = () => dueStepsOf(state, present)
+	const dueSteps = () => dueStepsOf(ctx.state, ctx.present)
 
 	/**
 	 * The overlay's classes: reduced motion and the current step.
@@ -559,7 +658,9 @@ export function createMenuWalkthrough(options = {}) {
 	 */
 	const overlayClasses = () => [
 		reducedMotion() ? REDUCED_MOTION_CLASS : '',
-		wt && wt.currentStep.value ? STEP_CLASS + wt.currentStep.value.id : '',
+		ctx.wt && ctx.wt.currentStep.value
+			? STEP_CLASS + ctx.wt.currentStep.value.id
+			: '',
 	]
 
 	/**
@@ -567,7 +668,7 @@ export function createMenuWalkthrough(options = {}) {
 	 *
 	 * @return {boolean} Whether one runs.
 	 */
-	const isRunning = () => !!(wt && wt.running.value)
+	const isRunning = () => !!(ctx.wt && ctx.wt.running.value)
 
 	/**
 	 * Mount the overlay and run the tour: from the start on a replay, else the due steps.
@@ -578,7 +679,7 @@ export function createMenuWalkthrough(options = {}) {
 	const run = (replay) => {
 		mount()
 		if (replay) {
-			wt.restart(TOUR_ID)
+			ctx.wt.restart(TOUR_ID)
 		} else {
 			runDue()
 		}
@@ -599,7 +700,7 @@ export function createMenuWalkthrough(options = {}) {
 		}
 		take(request)
 		const replay = request.mode === 'replay'
-		if (!replay && !isDue(state)) {
+		if (!replay && !isDue(ctx.state)) {
 			return false
 		}
 		run(replay)
@@ -616,12 +717,13 @@ export function createMenuWalkthrough(options = {}) {
 		if (!isRunning()) {
 			return false
 		}
-		wt.pause()
+		ctx.wt.pause()
 		handlers.onPause()
 		return true
 	}
 
-	const currentStepId = () => (wt && wt.currentStep.value ? wt.currentStep.value.id : '')
+	const currentStepId = () =>
+		ctx.wt && ctx.wt.currentStep.value ? ctx.wt.currentStep.value.id : ''
 
 	return { start, close, isRunning, currentStepId }
 }
