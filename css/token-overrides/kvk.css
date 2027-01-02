@@ -431,6 +431,8 @@
 	--thematiq-nav-count-badge: 1;
 	/* The active line is the box shadow on the entry, straight and the full height of the row; Nextcloud's own bar would draw a second, shorter one. */
 	--thematiq-nav-active-bar-hidden: 1;
+	/* The selected entry's fill and line (--thematiq-nav-active-entry); the two colours are declared on body. */
+	--thematiq-nav-active-entry: 1;
 	/* The board draws every count orange. */
 	--thematiq-nav-count-background: var(--nldesign-component-badge-background-color);
 	--thematiq-nav-count-color: var(--nldesign-component-badge-color);
@@ -544,6 +546,8 @@
 /* KPI tiles are square like the widgets they sit beside. The library
    declares this one on `:root` itself, so the set says it one step lower. */
 body {
+	--thematiq-nav-active-entry-background: var(--nldesign-color-primary-light);
+	--thematiq-nav-active-entry-stripe: inset 3px 0 0 var(--nldesign-color-primary);
 	/* A card's title: 700 in the heading colour, its size from --cn-widget-title-size (--thematiq-widget-title-text). */
 	--thematiq-widget-title-text: 1;
 	--thematiq-widget-title-color: var(--kvk-basis-heading-color);
@@ -1096,13 +1100,6 @@ body .cn-files-browser .cn-files-browser__bar {
 	svg {
 	width: 20px !important;
 	height: 20px !important;
-}
-
-:is(#content, #content-vue)
-	#app-navigation-vue
-	.app-navigation-entry:not(.app-navigation-entry--legacy).active {
-	background-color: var(--nldesign-color-primary-light) !important;
-	box-shadow: inset 3px 0 0 var(--nldesign-color-primary) !important;
 }
 
 :is(#content, #content-vue)
