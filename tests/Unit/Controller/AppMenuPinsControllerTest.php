@@ -107,6 +107,8 @@ final class AppMenuPinsControllerTest extends TestCase {
 	 */
 	public function testWithoutASessionNothingIsWritten(): void {
 		$this->assertSame(expected: 401, actual: $this->controller(uid: null)->save(pins: ['files'])->getStatus());
+		$this->assertSame(expected: 401, actual: $this->controller(uid: null)->sync()->getStatus());
+		$this->assertSame(expected: ['pins' => null], actual: $this->controller(uid: 'anna')->sync()->getData());
 		$this->assertSame(expected: [], actual: $this->stored);
 	}//end testWithoutASessionNothingIsWritten()
 

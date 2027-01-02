@@ -12,8 +12,9 @@ their accessible name. A pin of the page's own app MUST carry `aria-current="pag
 the person cannot see MUST be left out. Dragging an entry of the open apps menu onto the top bar MUST
 show a dashed drop slot after the pins with the hint "Drop to pin" (a status) and a chip with the
 app under the pointer; releasing it there MUST pin the app at the end. With focus on an entry of the
-menu, Alt+P MUST pin it, or unpin it when it is pinned. At most 5 apps MAY be pinned: a sixth MUST
-NOT be added and the live region MUST say "You can pin up to 5 apps." A pin or unpin MUST be said in
+menu, Alt+P MUST pin it, or unpin it when it is pinned. At most 6 apps MAY be pinned: a seventh MUST
+NOT be added, the live region MUST say "You can pin up to 6 apps.", and while an app is dragged over
+the full bar its chip MUST show the same text. A pin or unpin MUST be said in
 a polite live region. The footer MUST read "Drag an app to reorder it or pin it to the top bar." and
 "Alt with an arrow key moves, Alt+P pins or unpins."
 
@@ -23,6 +24,12 @@ a polite live region. The footer MUST read "Drag an app to reorder it or pin it 
 - WHEN Deck is dragged onto the top bar
 - THEN a dashed slot with "Drop to pin" MUST show
 - AND after release Deck MUST be pinned after Files
+
+#### Scenario: Pin an app that links to another program
+@e2e exclude covered by tests/vitest/appMenuPins.spec.js::pins an app whose navigation entry links to another program, under the id the server knows (vitest)
+- GIVEN the navigation entry `integration_openproject` links to `https://openproject.example.org`, an address without `/apps/`
+- WHEN the person pins its tile
+- THEN the pin is stored as `integration_openproject`, the id of the navigation entry, and leads to that address
 
 #### Scenario: Pin with the keyboard
 @e2e exclude covered by tests/vitest/appMenuPins.spec.js::pins and unpins the focused app with Alt+P, says so and saves (vitest)
@@ -49,7 +56,7 @@ through `POST /apps/thematiq/app-menu/pins` with `{pins: [keys]}`, and MUST be i
 `thematiq/app-menu` initial state as `pins`. The endpoint MUST take no user id and MUST refuse a request
 without a session. Before storing, the server MUST keep only keys of entries the person can see: an
 app in their Nextcloud navigation, by its id or the app id in its address, or an external app of the
-menu. Malformed keys and duplicates MUST be dropped, at most 5 kept, and an empty list MUST remove the
+menu. Malformed keys and duplicates MUST be dropped, at most 6 kept, and an empty list MUST remove the
 value.
 
 #### Scenario: What may not be pinned is dropped
@@ -62,6 +69,28 @@ value.
 @e2e exclude covered by tests/Unit/Controller/AppMenuPinsControllerTest.php::testItWritesOnlyTheSignedInUsersKnownApps (phpunit)
 - GIVEN a person saves pins
 - THEN only that person's user value MUST change
+
+### Requirement: The pins and the bar in OpenProject are the same
+For a person who connected their account in the OpenProject integration, whose OpenProject offers
+`/api/v3/thematiq_bar`, and whose pins the administrator leaves free, the pins and the bar there MUST be kept the
+same. A change here MUST be sent when it is saved; a change there MUST show here on the next page, and when the
+person returns to an open one. The first time both lists MUST be joined, the pins here first, at most 6. A pin that bar
+cannot hold MUST stay here. When both changed, the pins here win. When OpenProject does not answer, the pins
+MUST stay as they are, a page MUST leave it alone for 15 minutes, and a later change or page MUST send what it
+missed. Nothing MUST be asked for anyone else.
+
+#### Scenario: A bar changed in OpenProject
+@e2e exclude covered by tests/Unit/Service/AppMenuSharedPinsTest.php::testABarChangedInOpenProjectComesBackAndKeepsThePinsItCannotHold (phpunit)
+- GIVEN Files and Dashboard pinned and shared, and a bar that cannot hold Dashboard
+- WHEN the person makes the bar in OpenProject Mail and Files
+- THEN the pins MUST be Mail, Dashboard and Files, and nothing MUST be sent back
+
+#### Scenario: OpenProject does not answer
+@e2e exclude covered by tests/Unit/Service/AppMenuSharedPinsTest.php::testWithoutAnAnswerThePinsStayAndTheChangeIsSentLater (phpunit)
+- GIVEN shared pins and an OpenProject that is down
+- WHEN the person pins Mail
+- THEN Mail MUST be pinned
+- AND it MUST be sent once OpenProject answers again
 
 ### Requirement: A link tile can be pinned
 A pinned key that is neither a navigation entry nor an external app MUST be drawn as a pin when the menu's groups
