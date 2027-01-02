@@ -189,6 +189,10 @@
 	--thematiq-nav-settings-button-font-size: 15px;
 	--thematiq-nav-create-button-type: 1;
 	--thematiq-nav-create-button-ink: 1;
+	--thematiq-nav-new-sized: 1;
+	--thematiq-nav-new-height: 40px;
+	--thematiq-nav-new-radius: 0;
+	--thematiq-nav-create-button-fill: 1;
 	--thematiq-nav-create-button-font-size: 15px;
 	--thematiq-nav-create-button-font-weight: 500;
 	--frankendesk-workplace-ground: #f6f6f6;
@@ -875,6 +879,7 @@
  * reads --nldesign-color-on-surface first. */
 :root body {
 	--thematiq-nav-create-button-ink-color: var(--frankendesk-workplace-button-text);
+	--thematiq-nav-create-button-fill-color: var(--frankendesk-workplace-button);
 	--thematiq-nav-settings-button-color: var(--frankendesk-workplace-text);
 	--thematiq-nav-caption-color: var(--frankendesk-workplace-subtle);
 	--thematiq-nav-caption-weight: 700;
@@ -883,23 +888,11 @@
 
 /* The create button at the top: 40px, blue with white 15px medium words (the
  * 15px medium type is the shared --thematiq-nav-create-button-type rule, the
- * label and icon colour the shared --thematiq-nav-create-button-ink rule),
- * square corners (board Sidebar). The light workplace layout draws it 34px and
- * 14px. */
-:root
-	:is(#content, #content-vue)
-	#app-navigation-vue
-	.cn-app-nav__primary-action
-	.button-vue {
-	--nldesign-color-on-surface: var(--frankendesk-workplace-button-text);
-
-	height: 40px !important;
-	min-height: 40px !important;
-	border-radius: 0 !important;
-	background-color: var(--frankendesk-workplace-button) !important;
-	color: var(--frankendesk-workplace-button-text) !important;
-}
-
+ * label and icon colour the shared --thematiq-nav-create-button-ink rule, its
+ * fill the shared --thematiq-nav-create-button-fill rule),
+ * square corners (board Sidebar; the 40px and the corners are the shared
+ * --thematiq-nav-new-sized rule, tokens in :root above). The light workplace
+ * layout draws it 34px and 14px; the shared rule's `:root` outranks it. */
 :root
 	:is(#content, #content-vue)
 	#app-navigation-vue

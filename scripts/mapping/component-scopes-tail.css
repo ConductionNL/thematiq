@@ -623,6 +623,28 @@
 	}
 }
 
+/* `--thematiq-nav-create-button-fill: 1` (2 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the sidebar's create button is filled with
+ * --thematiq-nav-create-button-fill-color and its words and icon are drawn in
+ * --thematiq-nav-create-button-ink-color, also for NL Design's on-surface
+ * colour. A set that sets the flag declares both colours on `body`, like the
+ * ink token, because they change with the scheme there. `:root` and !important
+ * keep the strength the sets' own rules had; a set's own size, corners and
+ * hover fill stay in the set. A set without the flag keeps the library's
+ * button. tests/vitest/navCreateButtonFill.spec.js holds it. */
+@container style(--thematiq-nav-create-button-fill: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue {
+		--nldesign-color-on-surface: var(--thematiq-nav-create-button-ink-color);
+
+		background-color: var(--thematiq-nav-create-button-fill-color) !important;
+		color: var(--thematiq-nav-create-button-ink-color) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk
  * and kvk): the icon of the sidebar's settings foldout is
  * --thematiq-nav-settings-icon-size high (20px by default). The set keeps its
