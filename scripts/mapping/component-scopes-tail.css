@@ -604,6 +604,25 @@
 	}
 }
 
+/* `--thematiq-nav-create-button-ink: 1` (2 Jan 2027, from frankendesk and
+ * rijkshuisstijl): the label and icon of the sidebar's create button are drawn
+ * in --thematiq-nav-create-button-ink-color. A set that sets the flag declares
+ * the token on `body`, like --thematiq-nav-settings-button-color, because the
+ * colours change with the scheme there and a token declared on :root would
+ * keep the light value. `:root` and !important keep the strength the sets' own
+ * rules had. A set without the flag keeps the library's button.
+ * tests/vitest/navCreateButtonInk.spec.js holds it. */
+@container style(--thematiq-nav-create-button-ink: 1) {
+	:root
+		:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__primary-action
+		.button-vue
+		:is(.button-vue__text, .button-vue__icon) {
+		color: var(--thematiq-nav-create-button-ink-color) !important;
+	}
+}
+
 /* `--thematiq-nav-settings-icon-fixed: 1` (1 Jan 2027, from baarn, frankendesk
  * and kvk): the icon of the sidebar's settings foldout is
  * --thematiq-nav-settings-icon-size high (20px by default). The set keeps its
@@ -630,6 +649,39 @@
 		#app-navigation-vue
 		:is(.app-navigation__list, .cn-app-nav__footer-list) {
 		padding: var(--thematiq-nav-list-padding) !important;
+	}
+}
+
+/* The footer list's seam with the list above it (2 Jan 2027, from frankendesk
+ * and kvk). `--thematiq-nav-footer-flush: 1`: the footer list drops its top
+ * padding, because the seam above it brings its own space (frankendesk). The
+ * `:root` lift keeps it stronger than the --thematiq-nav-list-padded rule
+ * above. `--thematiq-nav-footer-raised: 1`: the footer list sits
+ * --thematiq-nav-footer-raise (8px by default) higher, taking back the list's
+ * bottom padding (kvk). `--thematiq-nav-footer-rounded: 1`: the footer list and
+ * its rows keep a --thematiq-nav-footer-radius (4px by default) corner, also
+ * where square entries are set; the two-class row selector outweighs the
+ * entry rule. A set without a flag keeps the library's footer.
+ * tests/vitest/navFooterSeam.spec.js holds it. */
+@container style(--thematiq-nav-footer-flush: 1) {
+	:root :is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
+		padding-top: 0 !important;
+	}
+}
+
+@container style(--thematiq-nav-footer-raised: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list {
+		margin-top: calc(-1 * var(--thematiq-nav-footer-raise, 8px));
+	}
+}
+
+@container style(--thematiq-nav-footer-rounded: 1) {
+	:is(#content, #content-vue) #app-navigation-vue .cn-app-nav__footer-list,
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		.cn-app-nav__footer-list
+		:is(li, .app-navigation-entry, .app-navigation-entry-link) {
+		border-radius: var(--thematiq-nav-footer-radius, 4px) !important;
 	}
 }
 
@@ -858,5 +910,17 @@
 		#header
 		.app-menu__waffle.button-vue[aria-expanded='true'] {
 		box-shadow: inset 0 0 0 2px var(--thematiq-app-menu-waffle-ring-color);
+	}
+}
+
+/* `--thematiq-nav-active-bar-hidden: 1` (2 Jan 2027, from kvk and
+ * rijkshuisstijl): the leading bar Nextcloud draws on the selected navigation
+ * entry (`::before`) is not drawn, because the set draws its own line as a box
+ * shadow. */
+@container style(--thematiq-nav-active-bar-hidden: 1) {
+	:is(#content, #content-vue)
+		#app-navigation-vue
+		.app-navigation-entry.active::before {
+		display: none !important;
 	}
 }

@@ -107,6 +107,7 @@ implementation of "what an edit is" and it cannot disagree with itself.
 - AND the response MUST include only tokens present in `custom-overrides.css` (not defaults or resolved values)
 
 #### Scenario: Write new overrides
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testValidSaveReportsAndAuditsWhatWasWritten and tests/Unit/Service/RuntimeFile/AppDataRuntimeFileStoreTest.php::testAWriteReplacesAnExistingFileInPlace (phpunit)
 - GIVEN the admin clicks Save with a new set of token values
 - WHEN a POST request is made to `/settings/overrides` with the token map
 - THEN the backend MUST validate each token name against the editable token registry

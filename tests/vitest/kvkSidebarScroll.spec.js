@@ -43,9 +43,10 @@ describe('the KVK navigation column', () => {
 	})
 
 	it('puts the footer 14px under the last entry (22px column gap less 8px)', () => {
-		expect(kvk).toMatch(
-			/#app-navigation-vue \.cn-app-nav__footer-list \{\s*margin-top: -8px;/,
-		)
+		// The 8px lift is the shared --thematiq-nav-footer-raised rule (8px by default).
+		expect(kvk).toMatch(/--thematiq-nav-footer-raised: 1;/)
+		expect(kvk).not.toMatch(/--thematiq-nav-footer-raise:/)
+		expect(kvk).not.toMatch(/\.cn-app-nav__footer-list \{\s*margin-top/)
 	})
 
 	it('draws Advanced with the filled cog from the shared sheet', () => {

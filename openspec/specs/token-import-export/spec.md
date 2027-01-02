@@ -146,10 +146,19 @@ On upload, the importer MUST validate each CSS custom property against the canon
 - AND it MUST be counted in the "imported" total
 
 #### Scenario: File is not valid CSS
-- GIVEN the admin uploads a file that is not parseable CSS (e.g. a JSON file or empty file)
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testEachUploadRefusal (phpunit: 'not css by its name' and 'an image named css' answer 415, 'no declarations' answers 400)
+- GIVEN the admin uploads a file that is not a CSS file, by its name (for example `tokens.json`) or by its content detected on the server
+- WHEN the import endpoint receives the file
+- THEN the server MUST return HTTP 415 (Unsupported Media Type)
+- AND the error MUST state that only .css files are accepted, or that the file does not appear to be a CSS file
+- AND `custom-overrides.css` MUST remain unchanged
+
+#### Scenario: Stylesheet without custom properties
+@e2e exclude covered by tests/Unit/Controller/OverridesControllerValidationTest.php::testEachUploadRefusal (phpunit: 'no declarations' answers 400 with the message below)
+- GIVEN the admin uploads a .css file that holds no custom property declarations (for example only a comment)
 - WHEN the import endpoint receives the file
 - THEN the server MUST return HTTP 400
-- AND the error MUST state the file could not be parsed as CSS
+- AND the error MUST state that no CSS custom property declarations were found in the uploaded file
 - AND `custom-overrides.css` MUST remain unchanged
 
 #### Scenario: File exceeds size limit
