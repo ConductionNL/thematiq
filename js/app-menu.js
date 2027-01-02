@@ -2463,53 +2463,52 @@
 				drag = { el: el, x: event.clientX, y: event.clientY, moved: false }
 			}
 		})
-		var onMove = function (event) {
-			if (drag === null) {
-				return
+		// Whether the pointer has moved far enough to be a drag; marks the drag
+		// as started the first time it has.
+		var dragging = function (event) {
+			if (drag.moved) {
+				return true
 			}
-			if (!drag.moved) {
-				if (
-					Math.abs(event.clientX - drag.x)
-						+ Math.abs(event.clientY - drag.y)
-					< DRAG_START
-				) {
-					return
-				}
-				drag.moved = true
-				drag.el.setAttribute('data-thematiq-dragging', '')
-				window.thematiqAppMenuDragging = true
-				hideTip()
+			if (
+				Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y)
+				< DRAG_START
+			) {
+				return false
 			}
-			var bar = menu.pinBar
-			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
-			if (bar) {
-				var dragKey = keyOf(drag.el, menu, grid)
-				var overFull = drag.overBar && !bar.has(dragKey) && bar.full()
-				var pinnable = drag.overBar && !bar.has(dragKey) && !overFull
-				bar.slot(pinnable)
-				bar.ghost(
-					pinnable || overFull ? resolvePin(menu, dragKey) : null,
-					event.clientX,
-					event.clientY,
-					overFull ? bar.fullText() : '',
-				)
-			}
-			if (drag.overBar) {
-				return
-			}
+			drag.moved = true
+			drag.el.setAttribute('data-thematiq-dragging', '')
+			window.thematiqAppMenuDragging = true
+			hideTip()
+			return true
+		}
+		// The pin bar's slot and ghost while the drag is over it.
+		var showPinTarget = function (bar, event) {
+			var dragKey = keyOf(drag.el, menu, grid)
+			var overFull = drag.overBar && !bar.has(dragKey) && bar.full()
+			var pinnable = drag.overBar && !bar.has(dragKey) && !overFull
+			bar.slot(pinnable)
+			bar.ghost(
+				pinnable || overFull ? resolvePin(menu, dragKey) : null,
+				event.clientX,
+				event.clientY,
+				overFull ? bar.fullText() : '',
+			)
+		}
+		// The grid entry under the pointer, other than the one being dragged.
+		var entryUnder = function (event) {
 			var under = document.elementsFromPoint
 				? document.elementsFromPoint(event.clientX, event.clientY)
 				: []
-			var over = under
+			return under
 				.map(function (node) {
 					return entryAt(grid, node)
 				})
 				.filter(function (node) {
 					return node !== null && node !== drag.el
 				})[0]
-			if (!over) {
-				return
-			}
+		}
+		// Put the dragged entry before or after the one under the pointer.
+		var moveBeside = function (over, event) {
 			var keys = sorted(collect(grid, menu).entries, menu.order).map(
 				function (entry) {
 					return entry.key
@@ -2524,6 +2523,23 @@
 			keys.splice(at, 0, key)
 			menu.order = keys
 			arrange(grid, menu, save)
+		}
+		var onMove = function (event) {
+			if (drag === null || !dragging(event)) {
+				return
+			}
+			var bar = menu.pinBar
+			drag.overBar = !!bar && bar.over(event.clientX, event.clientY)
+			if (bar) {
+				showPinTarget(bar, event)
+			}
+			if (drag.overBar) {
+				return
+			}
+			var over = entryUnder(event)
+			if (over) {
+				moveBeside(over, event)
+			}
 		}
 		var onEnd = function () {
 			if (drag === null) {
